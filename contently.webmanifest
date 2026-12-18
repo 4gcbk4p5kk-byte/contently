@@ -1,0 +1,19 @@
+{
+  "name": "Contently",
+  "short_name": "Contently",
+  "description": "Planning équestre, suivi des chevaux, exercices, finances et salon d'écurie.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16120F",
+  "theme_color": "#16120F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icone.png?v=8",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

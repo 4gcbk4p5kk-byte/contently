@@ -6,14 +6,14 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="contently-version" content="1.7">
+    <meta name="contently-version" content="1.8">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Contently">
     <meta name="application-name" content="Contently">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" id="meta-theme-color" content="#16120F">
     <title>Contently</title>
-    <link rel="manifest" href='data:application/manifest+json,{"name":"Contently","short_name":"Contently","display":"standalone","background_color":"#E0D4C2","theme_color":"#EFECE6","orientation":"portrait-primary"}'>
+    <link rel="manifest" href="./contently.webmanifest">
     <link rel="icon" type="image/png" href="./icone.png?v=8">
     <link rel="apple-touch-icon" href="./icone.png?v=8">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -547,6 +547,7 @@
                         </select>
                         <button type="button" id="btn-test-notif-sound" class="h-[42px] px-3 rounded-xl theme-bg text-xs font-bold shrink-0" title="Écouter le son">🔊</button>
                     </div>
+                    <button type="button" id="btn-test-lockscreen-push" class="w-full py-2 px-2.5 rounded-xl liquid-card text-[11px] font-bold text-center">🧪 Tester une notif (dans 5s)</button>
                 </div>
             </div>
 
@@ -554,7 +555,7 @@
             <div class="liquid-pill rounded-2xl p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between text-[11px]">
                     <span class="font-bold opacity-70">Version installée</span>
-                    <span id="app-version-pill" class="px-2.5 py-0.5 rounded-full theme-soft font-extrabold">v1.7</span>
+                    <span id="app-version-pill" class="px-2.5 py-0.5 rounded-full theme-soft font-extrabold">v1.8</span>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
                     <button type="button" id="btn-check-update" class="py-2 px-2.5 rounded-xl liquid-card text-[11px] font-bold text-center">🔄 Mises à jour</button>
@@ -7456,11 +7457,11 @@
                     if (e.target && !e.target.closest('input, textarea')) e.preventDefault();
                 }, { passive: false });
 
-                const APP_VERSION = '1.7';
+                const APP_VERSION = '1.8';
                 const APP_CHANGELOG = [
-                    '📱 Vrai plein écran bord-à-bord sur iPhone (plus de barre beige derrière l’heure et la batterie !)',
-                    '✨ Date raccourcie proprement en haut sur téléphone + nouvelles icônes de navigation',
-                    '🔔 Notifications Push écran verrouillé + 5 sons personnalisables'
+                    '🔔 Correction des notifications Push iPhone (écran verrouillé + vrai manifeste iOS + bouton de test 5s)',
+                    '📱 Vrai plein écran bord-à-bord sur iPhone (sans barre beige en haut)',
+                    '✨ Nouvelles icônes de navigation et 5 sons de notification'
                 ];
                 const SEEN_VERSION_KEY = 'contently_seen_version';
 
@@ -7485,7 +7486,7 @@
                     if (location.protocol !== 'https:' && location.hostname !== 'localhost') return null;
                     if (swRegistration) return swRegistration;
                     try {
-                        swRegistration = await navigator.serviceWorker.register('./sw.js');
+                        swRegistration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
                         await navigator.serviceWorker.ready;
                         return swRegistration;
                     } catch (e) {
@@ -7501,15 +7502,15 @@
                         const room = (state.groupCode || '').trim().toUpperCase();
                         if (room) {
                             const key = getCurrentSenderId().replace(/[.#$/[\]]/g, '_');
-                            const patch = {};
-                            patch['pushSubs.' + key] = {
+                            const pushSubsMap = {};
+                            pushSubsMap[key] = {
                                 senderId: getCurrentSenderId(),
                                 name: state.riderName || 'Cavalier',
                                 sub: subObj,
                                 enabled: safeGet('contently_notif_salon', 'true') !== 'false',
                                 updatedAt: Date.now()
                             };
-                            await fbDb.collection('salons').doc(room).set(patch, { merge: true });
+                            await fbDb.collection('salons').doc(room).set({ pushSubs: pushSubsMap }, { merge: true });
                         }
                     } catch (e) {}
                 }
@@ -7561,10 +7562,48 @@
                     } catch (e) {}
                 }
 
+                async function sendSelfPushNotification(title, body) {
+                    const sub = await subscribeWebPushIfGranted();
+                    const workerUrl = PUSH_WORKER_URL || safeGet('contently_push_worker_url', '');
+                    if (sub && workerUrl) {
+                        try {
+                            const r = await fetch(workerUrl, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    subscriptions: [sub],
+                                    title: title || 'Contently',
+                                    body: body || 'Test notification Push réussi 🐴',
+                                    url: getPublicBaseUrl(),
+                                    tag: 'contently-test-' + Date.now()
+                                })
+                            });
+                            const j = await r.json();
+                            if (j && j.sent > 0) return { ok: true, mode: 'push' };
+                            const status = j && j.results && j.results[0] ? j.results[0].status : r.status;
+                            return { ok: false, reason: 'Push HTTP ' + status };
+                        } catch (err) {
+                            return { ok: false, reason: 'Réseau Push indisponible' };
+                        }
+                    }
+                    const reg = await ensureServiceWorker();
+                    if (reg && reg.showNotification) {
+                        try {
+                            await reg.showNotification(title || 'Contently', { body: body || 'Notifications activées ! 🐴', icon: './icone.png?v=8' });
+                            return { ok: true, mode: 'sw' };
+                        } catch (_) {}
+                    }
+                    try {
+                        new Notification(title || 'Contently', { body: body || 'Notifications activées ! 🐴', icon: './icone.png?v=8' });
+                        return { ok: true, mode: 'local' };
+                    } catch (_) {}
+                    return { ok: false, reason: 'Ajoute Contently sur l\'écran d\'accueil iPhone' };
+                }
+
                 async function enableWebPushNotifications() {
                     document.getElementById('notif-popover').classList.add('hidden');
                     if (!('Notification' in window)) {
-                        showUndo('Sur iPhone, ajoute d\'abord Contently « Sur l\'écran d\'accueil » pour activer les notifications.', null);
+                        showUndo('Sur iPhone, supprime puis réajoute Contently « Sur l\'écran d\'accueil » (v1.8) pour activer les notifications.', null);
                         return;
                     }
                     if (Notification.permission === 'denied') {
@@ -7576,24 +7615,12 @@
                         updateNotifStatusUI();
                         if (res === 'granted') {
                             try { playContentlyChime(); } catch (e) {}
-                            const sub = await subscribeWebPushIfGranted();
-                            const workerUrl = PUSH_WORKER_URL || safeGet('contently_push_worker_url', '');
-                            if (sub && workerUrl) {
-                                fetch(workerUrl, {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({
-                                        subscriptions: [sub],
-                                        title: 'Contently',
-                                        body: 'Notifications push activées ! Tu recevras les messages même écran verrouillé 🐴',
-                                        url: getPublicBaseUrl(),
-                                        tag: 'contently-test'
-                                    })
-                                }).catch(function () {});
+                            const testRes = await sendSelfPushNotification('Contently', 'Notifications Push activées ! Tu recevras les messages même écran verrouillé 🐴');
+                            if (testRes.ok) {
+                                showUndo(testRes.mode === 'push' ? 'Notifications Push activées & vérifiées ✓' : 'Notifications activées ✓', null);
                             } else {
-                                try { new Notification('Contently', { body: 'Notifications activées ! 🐴', icon: './icone.png?v=8' }); } catch (e) {}
+                                showUndo('Activé mais test échoué : ' + testRes.reason, null);
                             }
-                            showUndo('Notifications activées ✓', null);
                         } else {
                             showUndo('Notifications refusées', null);
                         }
@@ -7601,6 +7628,19 @@
                         showUndo('Impossible d\'activer les notifications ici', null);
                     }
                 }
+
+                document.getElementById('btn-test-lockscreen-push').addEventListener('click', function () {
+                    document.getElementById('notif-popover').classList.add('hidden');
+                    if (!('Notification' in window) || Notification.permission !== 'granted') {
+                        enableWebPushNotifications();
+                        return;
+                    }
+                    showUndo('Notif de test dans 5s — verrouille ton écran pour voir ! 🔒', null);
+                    setTimeout(async function () {
+                        const r = await sendSelfPushNotification('Contently 🐴', 'Super ! Tes notifications écran verrouillé fonctionnent parfaitement !');
+                        if (!r.ok) showUndo('Échec test Push : ' + r.reason, null);
+                    }, 5000);
+                });
 
                 setTimeout(function () {
                     if (state.isLoggedIn && fbUser) subscribeWebPushIfGranted();
