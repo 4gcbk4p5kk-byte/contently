@@ -6,12 +6,12 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="contently-version" content="1.6">
+    <meta name="contently-version" content="1.7">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Contently">
     <meta name="application-name" content="Contently">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="theme-color" id="meta-theme-color" content="#EFECE6">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" id="meta-theme-color" content="#16120F">
     <title>Contently</title>
     <link rel="manifest" href='data:application/manifest+json,{"name":"Contently","short_name":"Contently","display":"standalone","background_color":"#E0D4C2","theme_color":"#EFECE6","orientation":"portrait-primary"}'>
     <link rel="icon" type="image/png" href="./icone.png?v=8">
@@ -212,7 +212,7 @@
             -webkit-user-select: none;
             user-select: none;
             min-height: 100dvh;
-            padding-top: 0;
+            padding-top: env(safe-area-inset-top);
             padding-bottom: env(safe-area-inset-bottom);
             padding-left: env(safe-area-inset-left);
             padding-right: env(safe-area-inset-right);
@@ -231,6 +231,20 @@
         body.modal-open {
             overflow: hidden;
             touch-action: none;
+        }
+        /* Voile ultra-doux derrière l'heure iPhone en mode clair plein écran (pour que l'heure blanche reste lisible) */
+        @media (display-mode: standalone) {
+            html:not(.dark) body::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: calc(env(safe-area-inset-top) + 6px);
+                background: linear-gradient(to bottom, rgba(45, 32, 23, 0.34), rgba(45, 32, 23, 0));
+                pointer-events: none;
+                z-index: 60;
+            }
         }
 
         /* iOS / iPadOS Safari & Android input/select alignment: prevent auto-zoom & mismatched heights */
@@ -540,7 +554,7 @@
             <div class="liquid-pill rounded-2xl p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between text-[11px]">
                     <span class="font-bold opacity-70">Version installée</span>
-                    <span id="app-version-pill" class="px-2.5 py-0.5 rounded-full theme-soft font-extrabold">v1.6</span>
+                    <span id="app-version-pill" class="px-2.5 py-0.5 rounded-full theme-soft font-extrabold">v1.7</span>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
                     <button type="button" id="btn-check-update" class="py-2 px-2.5 rounded-xl liquid-card text-[11px] font-bold text-center">🔄 Mises à jour</button>
@@ -4166,7 +4180,8 @@
                    14. RENDU GLOBAL & PLANNING (SEMAINE + MOIS + MOBILE STRIP)
                    ============================================================= */
                 function renderApp() {
-                    document.getElementById('header-date-label').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+                    const isNarrowPhone = window.innerWidth < 460;
+                    document.getElementById('header-date-label').textContent = new Date().toLocaleDateString('fr-FR', isNarrowPhone ? { day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' });
                     updateHeaderAvatarUI();
                     if (state.activeTab === 'planning') renderPlanning();
                     else if (state.activeTab === 'horses') renderHorsesAndVideos();
@@ -7441,11 +7456,11 @@
                     if (e.target && !e.target.closest('input, textarea')) e.preventDefault();
                 }, { passive: false });
 
-                const APP_VERSION = '1.6';
+                const APP_VERSION = '1.7';
                 const APP_CHANGELOG = [
-                    '✨ Nouvelles icônes en bas beaucoup plus cohérentes (Cheval, Obstacle, Euro €, Bloc-notes, Bulle Salon)',
-                    '🔔 Notifications Web Push prêtes pour l’écran verrouillé (iPhone écran d’accueil, Android & Mac)',
-                    '👤 Espace Mon Compte (photo, infos perso & mot de passe) + 12 thèmes Liquid Glass'
+                    '📱 Vrai plein écran bord-à-bord sur iPhone (plus de barre beige derrière l’heure et la batterie !)',
+                    '✨ Date raccourcie proprement en haut sur téléphone + nouvelles icônes de navigation',
+                    '🔔 Notifications Push écran verrouillé + 5 sons personnalisables'
                 ];
                 const SEEN_VERSION_KEY = 'contently_seen_version';
 
