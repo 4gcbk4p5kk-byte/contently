@@ -1,0 +1,18 @@
+{
+  "name": "Contentia — The Equestrian World",
+  "short_name": "Contentia",
+  "description": "Planning équestre, suivi des chevaux, dépenses/revenus, vidéos de séances et salon d'écurie.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#EFECE6",
+  "theme_color": "#EFECE6",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icone.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
