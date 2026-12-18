@@ -6,7 +6,7 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="contently-version" content="1.8">
+    <meta name="contently-version" content="1.9.1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Contently">
     <meta name="application-name" content="Contently">
@@ -555,7 +555,7 @@
             <div class="liquid-pill rounded-2xl p-3 flex flex-col gap-2">
                 <div class="flex items-center justify-between text-[11px]">
                     <span class="font-bold opacity-70">Version installée</span>
-                    <span id="app-version-pill" class="px-2.5 py-0.5 rounded-full theme-soft font-extrabold">v1.8</span>
+                    <span id="app-version-pill" class="px-2.5 py-0.5 rounded-full theme-soft font-extrabold">v1.9</span>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
                     <button type="button" id="btn-check-update" class="py-2 px-2.5 rounded-xl liquid-card text-[11px] font-bold text-center">🔄 Mises à jour</button>
@@ -2588,6 +2588,7 @@
                         };
 
                         await fbDb.collection('users').doc(uid).set(docPayload, { merge: true });
+                        if (typeof syncAnonymousStats === 'function') syncAnonymousStats();
 
                         for (let i = 0; i < mediaToWrite.length; i++) {
                             const item = mediaToWrite[i];
@@ -2692,6 +2693,7 @@
                                 pushAccountToFirestore();
                             }
                             setCloudSyncIndicator('☁️ Sync', false);
+                            if (typeof syncAnonymousStats === 'function') syncAnonymousStats(true);
                         } else {
                             await pushAccountToFirestore();
                         }
@@ -3924,6 +3926,7 @@
                     const accBtn = document.getElementById('btn-account-tab');
                     if (accBtn) accBtn.classList.toggle('theme-ring', target === 'account');
                     renderApp();
+                    if (typeof syncAnonymousStats === 'function' && state.isLoggedIn && fbUser) syncAnonymousStats(false);
                 }
 
                 document.getElementById('btn-account-tab').addEventListener('click', function () {
@@ -7457,13 +7460,80 @@
                     if (e.target && !e.target.closest('input, textarea')) e.preventDefault();
                 }, { passive: false });
 
-                const APP_VERSION = '1.8';
+                const APP_VERSION = '1.9.1';
                 const APP_CHANGELOG = [
-                    '🔔 Correction des notifications Push iPhone (écran verrouillé + vrai manifeste iOS + bouton de test 5s)',
+                    '🔔 Notifications Push iPhone optimisées (écran verrouillé + bouton de test 5s)',
                     '📱 Vrai plein écran bord-à-bord sur iPhone (sans barre beige en haut)',
-                    '✨ Nouvelles icônes de navigation et 5 sons de notification'
+                    '✨ Nouvelles icônes de navigation, 12 thèmes & 5 sons personnalisables'
                 ];
                 const SEEN_VERSION_KEY = 'contently_seen_version';
+
+                // =============================================================
+                // 20F. STATISTIQUES D'ACTIVITÉ ANONYMISÉES (ZÉRO DONNÉE PRIVÉE)
+                // =============================================================
+                let lastStatsPushTs = 0;
+                let sessionVisitCounted = false;
+                function detectDeviceLabel() {
+                    const ua = navigator.userAgent || '';
+                    if (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPad';
+                    if (/iPhone|iPod/i.test(ua)) return 'iPhone';
+                    if (/Android/i.test(ua)) return 'Android';
+                    return 'Mac / PC';
+                }
+
+                async function syncAnonymousStats(force) {
+                    if (!fbDb || !fbUser) return;
+                    const now = Date.now();
+                    if (!force && now - lastStatsPushTs < 15000) return;
+                    lastStatsPushTs = now;
+                    try {
+                        const firstWord = String(state.riderName || 'Cavalier').trim().split(/\s+/)[0].slice(0, 24) || 'Cavalier';
+                        const isStandalone = Boolean(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+                        const notifOn = Boolean('Notification' in window && Notification.permission === 'granted');
+                        const createdKey = 'contently_first_seen_' + fbUser.uid;
+                        let firstSeen = parseInt(safeGet(createdKey, '0'), 10) || 0;
+                        if (!firstSeen) {
+                            firstSeen = now;
+                            safeSet(createdKey, String(firstSeen));
+                        }
+                        const completedCount = Array.isArray(state.events)
+                            ? state.events.filter(function (ev) { return Boolean(ev && ev.completed); }).length
+                            : 0;
+                        const payload = {
+                            firstName: firstWord,
+                            createdAt: firstSeen,
+                            lastActiveAt: now,
+                            horsesCount: Array.isArray(state.horses) ? state.horses.length : 0,
+                            eventsCount: Array.isArray(state.events) ? state.events.length : 0,
+                            completedEventsCount: completedCount,
+                            exercisesCount: Array.isArray(state.exercises) ? state.exercises.length : 0,
+                            checklistCount: Array.isArray(state.checklist) ? state.checklist.length : 0,
+                            hasSalon: Boolean(state.groupCode),
+                            notifEnabled: notifOn,
+                            notifSound: safeGet('contently_notif_sound', 'harpe'),
+                            lastTab: state.activeTab || 'planning',
+                            appVersion: APP_VERSION,
+                            theme: safeGet(GLOBAL_KEYS.THEME, 'sellier'),
+                            mode: safeGet(GLOBAL_KEYS.MODE, 'light'),
+                            device: detectDeviceLabel(),
+                            standalone: isStandalone
+                        };
+                        if (!sessionVisitCounted) {
+                            sessionVisitCounted = true;
+                            if (firebase && firebase.firestore && firebase.firestore.FieldValue) {
+                                payload.visitsCount = firebase.firestore.FieldValue.increment(1);
+                            }
+                        }
+                        await fbDb.collection('stats').doc(fbUser.uid).set(payload, { merge: true });
+                    } catch (e) {}
+                }
+                setTimeout(function () { if (state.isLoggedIn && fbUser) syncAnonymousStats(true); }, 2500);
+                setInterval(function () {
+                    if (document.visibilityState === 'visible' && state.isLoggedIn && fbUser) syncAnonymousStats(true);
+                }, 90000);
+                document.addEventListener('visibilitychange', function () {
+                    if (document.visibilityState === 'visible' && state.isLoggedIn && fbUser) syncAnonymousStats(true);
+                });
 
                 // =============================================================
                 // 20E. WEB PUSH ÉCRAN VERROUILLÉ (SERVICE WORKER + CLOUDFLARE)
