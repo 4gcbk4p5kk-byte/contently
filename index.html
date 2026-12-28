@@ -966,67 +966,104 @@
         </section>
 
         <!-- =============================================================== -->
-        <!-- ONGLET 3 : CONCOURS ÉQUESTRES — SUIVI SPORTIF COMPLET (v3.0)    -->
+        <!-- ONGLET 3 : CONCOURS ÉQUESTRES — SYSTÈME BELGE & SAISONS (v3.0)  -->
         <!-- =============================================================== -->
         <section id="tab-concours" class="tab-view hidden flex-col gap-5 sm:gap-6">
+            <!-- Barre supérieure : 3 vues claires + gros bouton visible "+ Ajouter un concours" -->
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="grid grid-cols-4 gap-1 p-1.5 rounded-full liquid-card w-full sm:w-auto sm:min-w-[420px]">
-                    <button type="button" data-comp-sub="overview" class="comp-sub-btn py-2 px-2.5 rounded-full text-[11px] sm:text-xs font-extrabold theme-bg theme-shadow truncate">🏆 Résumé</button>
-                    <button type="button" data-comp-sub="list" class="comp-sub-btn py-2 px-2.5 rounded-full text-[11px] sm:text-xs font-bold opacity-75 truncate">📋 Concours</button>
-                    <button type="button" data-comp-sub="stats" class="comp-sub-btn py-2 px-2.5 rounded-full text-[11px] sm:text-xs font-bold opacity-75 truncate">📊 Stats</button>
-                    <button type="button" data-comp-sub="budget" class="comp-sub-btn py-2 px-2.5 rounded-full text-[11px] sm:text-xs font-bold opacity-75 truncate">💶 Budget</button>
+                <div class="grid grid-cols-3 gap-1 p-1.5 rounded-full liquid-card w-full sm:w-auto sm:min-w-[340px]">
+                    <button type="button" data-comp-sub="concours" class="comp-sub-btn py-2 px-3 rounded-full text-xs font-extrabold theme-bg theme-shadow truncate">🏆 Concours</button>
+                    <button type="button" data-comp-sub="stats" class="comp-sub-btn py-2 px-3 rounded-full text-xs font-bold opacity-75 truncate">📊 Stats</button>
+                    <button type="button" data-comp-sub="budget" class="comp-sub-btn py-2 px-3 rounded-full text-xs font-bold opacity-75 truncate">💶 Budget</button>
                 </div>
-                <button type="button" id="btn-open-new-comp" class="h-10 sm:h-11 px-4 sm:px-5 rounded-full theme-bg theme-shadow text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 ml-auto">
-                    <span>+</span><span>Nouveau concours</span>
+                <button type="button" id="btn-open-new-comp" class="h-11 px-5 rounded-full theme-bg theme-shadow text-xs sm:text-sm font-extrabold flex items-center gap-2 shrink-0 ml-auto">
+                    <span class="text-base leading-none">+</span><span>Ajouter un concours</span>
                 </button>
             </div>
 
-            <!-- Sous-vue 1 : Tableau de bord sportif -->
-            <div id="comp-panel-overview" class="flex flex-col gap-5">
-                <div id="comp-kpi-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <div class="lg:col-span-6 liquid-card rounded-[28px] p-5 sm:p-6 flex flex-col gap-3.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="text-sm sm:text-base font-extrabold">🗓️ Prochain concours</h3>
-                            <button type="button" id="btn-comp-view-calendar" class="text-xs font-bold theme-text">Voir au planning ›</button>
+            <!-- SOUS-VUE 1 : SAISONS PERSONNALISABLES + À VENIR / EN COURS + TERMINÉS -->
+            <div id="comp-panel-concours" class="flex flex-col gap-5">
+                <!-- Bandeau Saisons personnalisables (style Albums : créer, renommer, réorganiser, supprimer) -->
+                <div class="liquid-elevated rounded-[28px] p-4 sm:p-5 flex flex-col gap-3.5">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-extrabold uppercase tracking-[0.18em] opacity-60">Carnet de saisons</span>
+                            <h2 class="text-sm sm:text-base font-extrabold">Mes saisons de concours</h2>
                         </div>
-                        <div id="comp-next-hero"></div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" id="btn-comp-view-calendar" class="h-9 px-3 rounded-full liquid-pill text-xs font-bold theme-text hidden sm:inline-flex items-center gap-1">📅 Planning ›</button>
+                            <button type="button" id="btn-open-new-season" class="h-9 px-3.5 rounded-full theme-bg theme-shadow text-xs font-extrabold inline-flex items-center gap-1">+ Nouvelle saison</button>
+                        </div>
                     </div>
-                    <div class="lg:col-span-6 liquid-card rounded-[28px] p-5 sm:p-6 flex flex-col gap-3.5">
-                        <h3 class="text-sm sm:text-base font-extrabold">🏅 Derniers résultats</h3>
-                        <div id="comp-latest-results" class="flex flex-col gap-2.5"></div>
+
+                    <!-- Cartes / onglets Saisons libres -->
+                    <div id="comp-seasons-bar" class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+                    <!-- Résumé rapide de la saison sélectionnée (KPIs compacts) -->
+                    <div id="comp-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 border-t border-current/10"></div>
+                </div>
+
+                <!-- Barre de recherche + Filtres repliables (aérée, jamais surchargée) -->
+                <div class="liquid-card rounded-[24px] p-3.5 flex flex-col gap-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <input type="search" id="comp-filter-venue" placeholder="Rechercher un concours, un centre équestre, une ville..." class="flex-1 min-w-[180px] px-4 py-2 rounded-full liquid-pill text-xs font-semibold focus:outline-none">
+                        <select id="comp-filter-horse" class="px-3 py-2 rounded-full liquid-pill text-xs font-bold focus:outline-none"></select>
+                        <button type="button" id="btn-toggle-comp-filters" class="h-9 px-3.5 rounded-full liquid-pill text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0">
+                            <span>🎛️ Filtres</span>
+                            <span id="comp-filters-active-dot" class="hidden w-2 h-2 rounded-full theme-bg"></span>
+                        </button>
                     </div>
+                    <div id="comp-extra-filters-row" class="hidden grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-2 border-t border-current/10">
+                        <select id="comp-filter-discipline" class="px-3 py-2 rounded-full liquid-pill text-xs font-bold focus:outline-none"></select>
+                        <select id="comp-filter-level" class="px-3 py-2 rounded-full liquid-pill text-xs font-bold focus:outline-none"></select>
+                        <select id="comp-filter-year" class="px-3 py-2 rounded-full liquid-pill text-xs font-bold focus:outline-none"></select>
+                        <select id="comp-filter-height" class="px-3 py-2 rounded-full liquid-pill text-xs font-bold focus:outline-none"></select>
+                        <select id="comp-filter-result" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-full liquid-pill text-xs font-bold focus:outline-none">
+                            <option value="all">Tous résultats</option>
+                            <option value="sf">✨ Sans-faute</option>
+                            <option value="4pts">4 points</option>
+                            <option value="fautes">Plusieurs fautes</option>
+                            <option value="classe">🏅 Classé</option>
+                            <option value="elim">Élimination / Abandon</option>
+                            <option value="pending">À encoder / À venir</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section A : Concours en cours & à venir -->
+                <div id="comp-section-upcoming" class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2 px-1">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm sm:text-base font-extrabold">🗓️ Prochains concours & en cours</h3>
+                            <span id="comp-upcoming-count" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full theme-soft">0</span>
+                        </div>
+                    </div>
+                    <div id="comp-upcoming-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+                </div>
+
+                <!-- Section B : Concours terminés (avec encodage direct des résultats) -->
+                <div id="comp-section-finished" class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2 px-1">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-sm sm:text-base font-extrabold">🏁 Concours terminés & résultats</h3>
+                            <span id="comp-finished-count" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full liquid-pill">0</span>
+                        </div>
+                        <span class="text-[11px] opacity-60 hidden sm:inline">Ouvre une fiche pour encoder ou modifier tes résultats</span>
+                    </div>
+                    <div id="comp-finished-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
                 </div>
             </div>
 
-            <!-- Sous-vue 2 : Liste & Gestion des concours + épreuves -->
-            <div id="comp-panel-list" class="hidden flex-col gap-4">
-                <div class="liquid-card rounded-[24px] p-3.5 sm:p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                    <select id="comp-filter-horse" class="px-3 py-2 rounded-full liquid-pill text-xs font-bold focus:outline-none"></select>
-                    <select id="comp-filter-year" class="px-3 py-2 rounded-full liquid-pill text-xs font-bold focus:outline-none"></select>
-                    <select id="comp-filter-discipline" class="px-3 py-2 rounded-full liquid-pill text-xs font-bold focus:outline-none"></select>
-                    <select id="comp-filter-height" class="px-3 py-2 rounded-full liquid-pill text-xs font-bold focus:outline-none"></select>
-                    <select id="comp-filter-result" class="px-3 py-2 rounded-full liquid-pill text-xs font-bold focus:outline-none">
-                        <option value="all">Tous résultats</option>
-                        <option value="sf">Sans-faute</option>
-                        <option value="4pts">4 points</option>
-                        <option value="fautes">Plusieurs fautes</option>
-                        <option value="classe">Classé</option>
-                        <option value="elim">Élimination / Abandon</option>
-                        <option value="pending">À venir / Non saisi</option>
-                    </select>
-                    <input type="search" id="comp-filter-venue" placeholder="Centre équestre..." class="px-3 py-2 rounded-full liquid-pill text-xs font-semibold focus:outline-none">
-                </div>
-                <div id="comp-cards-list" class="flex flex-col gap-4"></div>
-            </div>
-
-            <!-- Sous-vue 3 : Statistiques & Progression SVG -->
+            <!-- SOUS-VUE 2 : STATISTIQUES & HISTORIQUE (PAR SAISON ET PAR CHEVAL) -->
             <div id="comp-panel-stats" class="hidden flex-col gap-5">
-                <div class="flex flex-wrap items-center justify-between gap-2.5">
-                    <select id="comp-stats-horse" class="px-4 py-2 rounded-full liquid-card text-xs font-bold focus:outline-none"></select>
-                    <span class="text-xs opacity-65">Statistiques calculées exclusivement à partir de tes épreuves enregistrées.</span>
+                <div class="liquid-card rounded-[24px] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="comp-stats-season" class="px-3.5 py-2 rounded-full liquid-pill text-xs font-extrabold focus:outline-none"></select>
+                        <select id="comp-stats-horse" class="px-3.5 py-2 rounded-full liquid-pill text-xs font-extrabold focus:outline-none"></select>
+                    </div>
+                    <span class="text-[11px] opacity-65">Mis à jour automatiquement dès que tu encodes ou modifies un résultat.</span>
                 </div>
-                <div id="comp-stats-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+                <div id="comp-stats-summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <div class="liquid-card rounded-[28px] p-5 flex flex-col gap-3">
                         <h3 class="text-sm font-extrabold">📈 Évolution des hauteurs (cm)</h3>
@@ -1037,18 +1074,30 @@
                         <div id="comp-chart-results" class="w-full"></div>
                     </div>
                 </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="liquid-card rounded-[28px] p-5 flex flex-col gap-3">
+                        <h3 class="text-sm font-extrabold">🏅 Meilleurs résultats</h3>
+                        <div id="comp-best-results" class="flex flex-col gap-2"></div>
+                    </div>
+                    <div class="liquid-card rounded-[28px] p-5 flex flex-col gap-3">
+                        <h3 class="text-sm font-extrabold">🐴 Bilan par cheval & par saison</h3>
+                        <div id="comp-breakdown-horses" class="flex flex-col gap-2"></div>
+                        <div id="comp-breakdown-seasons" class="flex flex-col gap-2 pt-2 border-t border-current/10"></div>
+                    </div>
+                </div>
             </div>
 
-            <!-- Sous-vue 4 : Budget des concours (synchronisé Finances sans doublon) -->
+            <!-- SOUS-VUE 3 : BUDGET & GAINS DES CONCOURS (SYNC FINANCES SANS DOUBLON) -->
             <div id="comp-panel-budget" class="hidden flex-col gap-5">
-                <div id="comp-budget-kpis" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <select id="comp-budget-season" class="px-4 py-2 rounded-full liquid-card text-xs font-extrabold focus:outline-none"></select>
+                    <button type="button" id="btn-comp-open-finances" class="px-4 py-2 rounded-full liquid-pill text-xs font-bold theme-text">Ouvrir Finances ›</button>
+                </div>
+                <div id="comp-budget-kpis" class="grid grid-cols-2 lg:grid-cols-6 gap-3"></div>
                 <div class="liquid-card rounded-[28px] p-5 flex flex-col gap-3.5">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <div>
-                            <h3 class="text-sm sm:text-base font-extrabold">💶 Détail par concours</h3>
-                            <p class="text-[11px] opacity-65">Synchronisé automatiquement avec l'onglet Finances sans doublon.</p>
-                        </div>
-                        <button type="button" id="btn-comp-open-finances" class="px-3.5 py-2 rounded-full liquid-pill text-xs font-bold theme-text">Ouvrir Finances ›</button>
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold">💶 Détail par concours (dépenses & gains)</h3>
+                        <p class="text-[11px] opacity-65">Synchronisé automatiquement avec l'onglet Finances sans doublon.</p>
                     </div>
                     <div id="comp-budget-list" class="flex flex-col gap-2.5"></div>
                 </div>
@@ -3593,14 +3642,14 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODALE 4 : CRÉER / MODIFIER UN CONCOURS MULTI-ÉPREUVES (v3.0)         -->
+    <!-- MODALE 4 : CRÉER / MODIFIER UN CONCOURS BELGE MULTI-ÉPREUVES          -->
     <!-- ===================================================================== -->
-    <div id="comp-modal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
+    <div id="comp-modal" class="modal-backdrop hidden fixed inset-0 z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
         <form id="comp-form" class="w-full sm:max-w-2xl liquid-elevated rounded-t-[32px] sm:rounded-[34px] px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-5 flex flex-col gap-4 max-h-[92dvh] overflow-y-auto modal-scroll">
             <div class="sticky top-0 z-20 -mx-5 px-5 pt-4 pb-3 flex items-center justify-between gap-2 bg-[#FBF9F5]/95 dark:bg-[#1E1A17]/95 backdrop-blur-md border-b border-current/10 rounded-t-[32px]">
                 <div class="min-w-0">
-                    <span class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-60">Compétition équestre</span>
-                    <h3 id="comp-modal-title" class="text-lg font-extrabold truncate">Nouveau concours</h3>
+                    <span class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-60">Compétition équestre • Belgique</span>
+                    <h3 id="comp-modal-title" class="text-lg font-extrabold truncate">Ajouter un concours</h3>
                 </div>
                 <button type="button" id="btn-close-comp-modal" class="w-9 h-9 rounded-full liquid-pill flex items-center justify-center font-bold text-sm shrink-0">✕</button>
             </div>
@@ -3609,49 +3658,79 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="sm:col-span-2">
                     <label for="comp-name" class="text-[10px] font-bold uppercase opacity-65 ml-1">Nom du concours *</label>
-                    <input type="text" id="comp-name" required placeholder="Ex: CSO de Printemps — Jardy" class="mt-1 w-full px-4 py-2.5 rounded-2xl liquid-pill font-bold focus:outline-none">
+                    <input type="text" id="comp-name" required placeholder="Ex: Jumping Régional — Gesves, CSO Ghlin..." class="mt-1 w-full px-4 py-2.5 rounded-2xl liquid-pill font-bold focus:outline-none">
                 </div>
                 <div>
-                    <label for="comp-venue" class="text-[10px] font-bold uppercase opacity-65 ml-1">Centre équestre / Lieu</label>
-                    <input type="text" id="comp-venue" placeholder="Ex: Haras de Jardy" class="mt-1 w-full px-3.5 py-2 rounded-2xl liquid-pill focus:outline-none">
-                </div>
-                <div>
-                    <label for="comp-organizer" class="text-[10px] font-bold uppercase opacity-65 ml-1">Organisateur</label>
-                    <input type="text" id="comp-organizer" placeholder="Ex: FFE / Club organisateur" class="mt-1 w-full px-3.5 py-2 rounded-2xl liquid-pill focus:outline-none">
-                </div>
-                <div class="sm:col-span-2">
-                    <label for="comp-address" class="text-[10px] font-bold uppercase opacity-65 ml-1">Adresse / Localisation</label>
-                    <input type="text" id="comp-address" placeholder="Ville, département ou adresse complète" class="mt-1 w-full px-3.5 py-2 rounded-2xl liquid-pill focus:outline-none">
-                </div>
-                <div>
-                    <label for="comp-start" class="text-[10px] font-bold uppercase opacity-65 ml-1">Date de début *</label>
-                    <input type="date" id="comp-start" required class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill focus:outline-none">
-                </div>
-                <div>
-                    <label for="comp-end" class="text-[10px] font-bold uppercase opacity-65 ml-1">Date de fin</label>
-                    <input type="date" id="comp-end" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill focus:outline-none">
-                </div>
-                <div>
-                    <label for="comp-type" class="text-[10px] font-bold uppercase opacity-65 ml-1">Type de concours</label>
-                    <select id="comp-type" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill font-bold focus:outline-none">
-                        <option value="Club">Club / Poney</option>
-                        <option value="Amateur">Amateur</option>
-                        <option value="Pro">Pro</option>
-                        <option value="Préparatoire">Préparatoire / Entraînement</option>
-                        <option value="Jeunes Chevaux">Jeunes Chevaux</option>
-                        <option value="International">International (CSI / CDI)</option>
-                    </select>
+                    <label for="comp-season-select" class="text-[10px] font-bold uppercase opacity-65 ml-1">📂 Saison</label>
+                    <select id="comp-season-select" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill font-bold text-xs focus:outline-none"></select>
                 </div>
                 <div>
                     <label for="comp-discipline" class="text-[10px] font-bold uppercase opacity-65 ml-1">Discipline</label>
-                    <select id="comp-discipline" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill font-bold focus:outline-none">
-                        <option value="CSO">CSO (Saut d'obstacles)</option>
+                    <select id="comp-discipline" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill font-bold text-xs focus:outline-none">
+                        <option value="CSO">CSO (Obstacle / Jumping)</option>
                         <option value="Dressage">Dressage</option>
-                        <option value="CCE">CCE (Complet)</option>
+                        <option value="CCE">CCE (Concours Complet / Eventing)</option>
                         <option value="Hunter">Hunter</option>
                         <option value="Endurance">Endurance</option>
+                        <option value="Attelage">Attelage</option>
                         <option value="Autre">Autre discipline</option>
                     </select>
+                </div>
+                <div>
+                    <label for="comp-type" class="text-[10px] font-bold uppercase opacity-65 ml-1">Niveau du concours (Belgique)</label>
+                    <select id="comp-type" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill font-bold text-xs focus:outline-none">
+                        <option value="Régional">Régional</option>
+                        <option value="Communautaire">Communautaire (LEWB / Paardensport Vl.)</option>
+                        <option value="National">National (FRBSE / KBRSF)</option>
+                        <option value="International">International (FEI : CSI / CDI / CCI)</option>
+                        <option value="Entraînement">Entraînement / Clear Round</option>
+                        <option value="Jeunes Chevaux">Cycle / Jeunes Chevaux</option>
+                        <option value="Poney">Poney / Scolaires / Juniors</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="comp-federation" class="text-[10px] font-bold uppercase opacity-65 ml-1">Fédération / Organisation</label>
+                    <select id="comp-federation" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill font-bold text-xs focus:outline-none">
+                        <option value="LEWB">LEWB (Wallonie-Bruxelles)</option>
+                        <option value="GHCR">GHCR (Centre & Régions)</option>
+                        <option value="GEPL">GEPL (Province de Liège)</option>
+                        <option value="GHLU">GHLU (Luxembourg)</option>
+                        <option value="GHO">GHO (Ouest)</option>
+                        <option value="GHS">GHS (Sud)</option>
+                        <option value="Paardensport Vlaanderen">Paardensport Vlaanderen (VLP)</option>
+                        <option value="LRV">LRV (Landelijke Rijverenigingen)</option>
+                        <option value="FRBSE / KBRSF">FRBSE / KBRSF (National)</option>
+                        <option value="FEI">FEI (International)</option>
+                        <option value="Club / Indépendant">Club / Organisation libre</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="comp-venue" class="text-[10px] font-bold uppercase opacity-65 ml-1">Centre équestre / Lieu</label>
+                    <input type="text" id="comp-venue" placeholder="Ex: École Provinciale d'Élevage de Gesves" class="mt-1 w-full px-3.5 py-2 rounded-2xl liquid-pill text-xs focus:outline-none">
+                </div>
+                <div>
+                    <label for="comp-city" class="text-[10px] font-bold uppercase opacity-65 ml-1">Ville / Commune</label>
+                    <input type="text" id="comp-city" placeholder="Ex: Gesves, Ghlin, Lier, Hulsterlo..." class="mt-1 w-full px-3.5 py-2 rounded-2xl liquid-pill text-xs focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="comp-start" class="text-[10px] font-bold uppercase opacity-65 ml-1">Date début *</label>
+                        <input type="date" id="comp-start" required class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="comp-start-time" class="text-[10px] font-bold uppercase opacity-65 ml-1">Horaire</label>
+                        <input type="time" id="comp-start-time" value="09:00" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill text-xs focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="comp-end" class="text-[10px] font-bold uppercase opacity-65 ml-1">Date de fin</label>
+                        <input type="date" id="comp-end" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="comp-organizer" class="text-[10px] font-bold uppercase opacity-65 ml-1">Club organisateur</label>
+                        <input type="text" id="comp-organizer" placeholder="Optionnel" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill text-xs focus:outline-none">
+                    </div>
                 </div>
             </div>
 
@@ -3661,26 +3740,41 @@
                 <div id="comp-horses-checks" class="flex flex-wrap gap-2"></div>
             </div>
 
-            <!-- Épreuves du concours -->
+            <!-- Épreuves du concours (multi-épreuves + cavalier depuis tes contacts + hauteur cm + engagement) -->
             <div class="liquid-card rounded-[24px] p-4 flex flex-col gap-3">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-extrabold">🏁 Épreuves du concours</span>
-                    <button type="button" id="btn-add-comp-class-row" class="px-3 py-1.5 rounded-full theme-bg text-[11px] font-extrabold">+ Ajouter une épreuve</button>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div>
+                        <span class="text-xs font-extrabold">🏁 Épreuves du concours</span>
+                        <p class="text-[10px] opacity-60">Ajoute plusieurs épreuves, choisis le cheval et qui le monte.</p>
+                    </div>
+                    <button type="button" id="btn-add-comp-class-row" class="px-3.5 py-1.5 rounded-full theme-bg text-[11px] font-extrabold">+ Ajouter une épreuve</button>
                 </div>
+                <datalist id="be-heights-list">
+                    <option value="60"></option><option value="70"></option><option value="80"></option><option value="90"></option>
+                    <option value="95"></option><option value="100"></option><option value="105"></option><option value="110"></option>
+                    <option value="115"></option><option value="120"></option><option value="125"></option><option value="130"></option>
+                    <option value="135"></option><option value="140"></option><option value="145"></option><option value="150"></option>
+                </datalist>
+                <datalist id="be-categories-list">
+                    <option value="Barème A au chrono"></option><option value="Deux phases"></option><option value="Barème A avec barrage"></option>
+                    <option value="Clear Round"></option><option value="Grand Prix"></option><option value="Scolaires"></option>
+                    <option value="Juniors"></option><option value="Jeunes Cavaliers"></option><option value="Poneys"></option>
+                    <option value="Jeunes Chevaux 4 ans"></option><option value="Jeunes Chevaux 5 ans"></option><option value="Jeunes Chevaux 6 ans"></option>
+                    <option value="Reprise E (Dressage)"></option><option value="Reprise N (Dressage)"></option><option value="Reprise M (Dressage)"></option>
+                </datalist>
                 <div id="comp-classes-editor" class="flex flex-col gap-2.5"></div>
             </div>
 
-            <!-- Budget détaillé (connecté aux Finances sans doublon) -->
-            <div class="liquid-card rounded-[24px] p-4 flex flex-col gap-3">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-extrabold">💶 Budget concours (sync Finances)</span>
-                    <span id="comp-budget-live-total" class="text-xs font-extrabold theme-text">Total : 0 €</span>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                    <div>
-                        <label for="cb-plan" class="text-[10px] font-bold opacity-65 ml-1">Budget prévisionnel</label>
-                        <input type="number" step="0.01" min="0" id="cb-plan" placeholder="0" class="comp-budget-inp mt-1 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none">
+            <!-- Budget détaillé (repliable si besoin pour garder le formulaire léger) -->
+            <details class="airy-fold liquid-card rounded-[24px] p-4" open>
+                <summary class="flex items-center justify-between gap-2 select-none">
+                    <span class="text-xs font-extrabold">💶 Engagements & budget (sync Finances)</span>
+                    <div class="flex items-center gap-2">
+                        <span id="comp-budget-live-total" class="text-xs font-extrabold theme-text">Total : 0 €</span>
+                        <span class="fold-chevron text-[11px] opacity-65">▾</span>
                     </div>
+                </summary>
+                <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     <div>
                         <label for="cb-entry" class="text-[10px] font-bold opacity-65 ml-1">Engagements (€)</label>
                         <input type="number" step="0.01" min="0" id="cb-entry" placeholder="0" class="comp-budget-inp mt-1 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none">
@@ -3701,8 +3795,12 @@
                         <label for="cb-misc" class="text-[10px] font-bold opacity-65 ml-1">Frais divers (€)</label>
                         <input type="number" step="0.01" min="0" id="cb-misc" placeholder="0" class="comp-budget-inp mt-1 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none">
                     </div>
+                    <div>
+                        <label for="cb-plan" class="text-[10px] font-bold opacity-65 ml-1">Budget prévu (€)</label>
+                        <input type="number" step="0.01" min="0" id="cb-plan" placeholder="0" class="comp-budget-inp mt-1 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none">
+                    </div>
                 </div>
-            </div>
+            </details>
 
             <div>
                 <label for="comp-notes" class="text-[10px] font-bold uppercase opacity-65 ml-1">Notes personnelles</label>
@@ -3710,26 +3808,154 @@
             </div>
 
             <div class="flex items-center justify-between gap-2 pt-1">
-                <button type="button" id="btn-delete-comp" class="hidden px-4 py-2.5 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">Supprimer</button>
+                <button type="button" id="btn-delete-comp" class="hidden px-4 py-2.5 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">🗑 Supprimer</button>
                 <button type="submit" class="ml-auto px-6 py-3 rounded-2xl theme-bg theme-shadow text-sm font-extrabold">💾 Enregistrer le concours</button>
             </div>
         </form>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODALE 5 : RÉSULTAT D'UNE ÉPREUVE DE CONCOURS (v3.0)                  -->
+    <!-- MODALE 4B : FICHE COMPLÈTE D'UN CONCOURS (RÉSULTATS DIRECTS & SAISON) -->
     <!-- ===================================================================== -->
-    <div id="comp-result-modal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
-        <form id="comp-result-form" class="w-full sm:max-w-lg liquid-elevated rounded-t-[32px] sm:rounded-[34px] p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 flex flex-col gap-4 max-h-[92dvh] overflow-y-auto modal-scroll">
+    <div id="comp-detail-modal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
+        <div class="w-full sm:max-w-2xl liquid-elevated rounded-t-[32px] sm:rounded-[34px] px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 flex flex-col gap-4 max-h-[92dvh] overflow-y-auto modal-scroll">
+            <div class="sticky top-0 z-20 -mx-5 px-5 pt-4 pb-3 flex items-start justify-between gap-3 bg-[#FBF9F5]/95 dark:bg-[#1E1A17]/95 backdrop-blur-md border-b border-current/10 rounded-t-[32px]">
+                <div class="min-w-0">
+                    <div id="cd-badges-row" class="flex items-center gap-1.5 flex-wrap"></div>
+                    <h3 id="cd-title" class="text-lg sm:text-xl font-extrabold truncate mt-1">Concours</h3>
+                    <p id="cd-subtitle" class="text-xs opacity-70 truncate"></p>
+                </div>
+                <button type="button" id="btn-close-comp-detail" class="w-9 h-9 rounded-full liquid-pill flex items-center justify-center font-bold text-sm shrink-0">✕</button>
+            </div>
+
+            <!-- Barre d'actions rapides + déplacement de saison en 1 clic -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <label for="cd-move-season" class="text-[11px] font-bold opacity-70">📂 Saison :</label>
+                    <select id="cd-move-season" class="px-3 py-1.5 rounded-full liquid-pill text-xs font-extrabold focus:outline-none"></select>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="btn-cd-edit" class="px-3.5 py-1.5 rounded-full liquid-pill text-xs font-extrabold">✎ Modifier</button>
+                    <button type="button" id="btn-cd-delete" class="px-3 py-1.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-extrabold">🗑</button>
+                </div>
+            </div>
+
+            <!-- Infos clés & budget / gains -->
+            <div id="cd-meta-card" class="liquid-card rounded-[24px] p-4 flex flex-col gap-2 text-xs"></div>
+
+            <!-- Épreuves & Encodage direct des résultats -->
+            <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div>
+                        <h4 class="text-sm font-extrabold">🏁 Épreuves & Résultats</h4>
+                        <p class="text-[11px] opacity-65">Encode ou modifie directement tes résultats et photos pour chaque épreuve.</p>
+                    </div>
+                    <button type="button" id="btn-cd-add-result" class="px-3.5 py-2 rounded-full theme-bg theme-shadow text-xs font-extrabold">+ Ajouter une épreuve / résultat</button>
+                </div>
+                <div id="cd-classes-list" class="flex flex-col gap-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 4C : CRÉER / RENOMMER / GÉRER UNE SAISON DE CONCOURS           -->
+    <!-- ===================================================================== -->
+    <div id="comp-season-modal" class="modal-backdrop hidden fixed inset-0 z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
+        <form id="comp-season-form" class="w-full sm:max-w-sm liquid-elevated rounded-t-[32px] sm:rounded-[32px] p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <h3 id="cs-modal-title" class="text-lg font-extrabold">✨ Nouvelle saison</h3>
+                <button type="button" id="btn-close-comp-season" class="w-9 h-9 rounded-full liquid-pill flex items-center justify-center font-bold text-sm">✕</button>
+            </div>
+            <input type="hidden" id="cs-edit-id">
+            <div>
+                <label for="cs-name" class="text-[10px] font-bold uppercase opacity-65 ml-1">Nom de la saison *</label>
+                <input type="text" id="cs-name" required placeholder="Ex: Saison 2026, Hivernale 2026-2027..." class="mt-1 w-full px-3.5 py-2.5 rounded-2xl liquid-pill font-bold focus:outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label for="cs-icon" class="text-[10px] font-bold uppercase opacity-65 ml-1">Icône</label>
+                    <select id="cs-icon" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill font-bold focus:outline-none">
+                        <option value="🏆">🏆 Concours</option>
+                        <option value="🌞">🌞 Extérieur / Été</option>
+                        <option value="❄️">❄️ Hivernale / Indoor</option>
+                        <option value="🌸">🌸 Printemps</option>
+                        <option value="🍂">🍂 Automne</option>
+                        <option value="⭐">⭐ Saison phare</option>
+                        <option value="🇧🇪">🇧🇪 Belgique</option>
+                        <option value="🐴">🐴 Jeunes chevaux</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="cs-color" class="text-[10px] font-bold uppercase opacity-65 ml-1">Couleur</label>
+                    <div class="mt-1 flex items-center justify-between px-3 py-1.5 rounded-2xl liquid-pill min-h-[42px]">
+                        <span class="text-xs opacity-70">Teinte</span>
+                        <input type="color" id="cs-color" value="#7C6BB0" class="w-7 h-7 rounded-full cursor-pointer bg-transparent border-0">
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" id="btn-delete-comp-season" class="hidden px-4 py-3 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-extrabold shrink-0">🗑 Supprimer</button>
+                <button type="submit" id="cs-submit-btn" class="flex-1 py-3 rounded-2xl theme-bg theme-shadow text-sm font-extrabold">Créer la saison</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 4D : CONFIRMATION DE SUPPRESSION (CONCOURS / SAISON)           -->
+    <!-- ===================================================================== -->
+    <div id="comp-confirm-modal" class="modal-backdrop hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+        <div class="w-full max-w-sm liquid-elevated rounded-[30px] p-5 sm:p-6 flex flex-col gap-4 text-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl">⚠️</div>
+            <div>
+                <h3 id="cc-confirm-title" class="text-base sm:text-lg font-extrabold">Confirmer la suppression</h3>
+                <p id="cc-confirm-msg" class="text-xs opacity-75 mt-1 leading-relaxed"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" id="btn-cc-cancel" class="py-2.5 rounded-2xl liquid-pill text-xs font-extrabold">Annuler</button>
+                <button type="button" id="btn-cc-confirm" class="py-2.5 rounded-2xl bg-rose-600 text-white text-xs font-extrabold shadow-sm">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 5 : ENCODER / MODIFIER UN RÉSULTAT D'ÉPREUVE (COMPLET)         -->
+    <!-- ===================================================================== -->
+    <div id="comp-result-modal" class="modal-backdrop hidden fixed inset-0 z-[56] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
+        <form id="comp-result-form" class="w-full sm:max-w-lg liquid-elevated rounded-t-[32px] sm:rounded-[34px] p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 flex flex-col gap-3.5 max-h-[92dvh] overflow-y-auto modal-scroll">
             <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-widest opacity-60">Résultat d'épreuve</span>
-                    <h3 id="cr-modal-title" class="text-lg font-extrabold truncate">Enregistrer le parcours</h3>
+                    <h3 id="cr-modal-title" class="text-lg font-extrabold truncate">Encoder le résultat</h3>
                 </div>
                 <button type="button" id="btn-close-comp-result" class="w-9 h-9 rounded-full liquid-pill flex items-center justify-center font-bold text-sm shrink-0">✕</button>
             </div>
             <input type="hidden" id="cr-comp-id">
             <input type="hidden" id="cr-class-id">
+
+            <!-- Infos épreuve, cheval & cavalier qui a monté (modifiable directement ici!) -->
+            <div class="liquid-card rounded-[22px] p-3.5 flex flex-col gap-2.5">
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <label for="cr-class-name" class="text-[10px] font-bold opacity-65 ml-1">Nom de l'épreuve *</label>
+                        <input type="text" id="cr-class-name" required placeholder="Ex: 1m10 Barème A" class="mt-0.5 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="cr-height" class="text-[10px] font-bold opacity-65 ml-1">Hauteur (cm)</label>
+                        <input type="number" id="cr-height" list="be-heights-list" placeholder="105" class="mt-0.5 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label for="cr-horse" class="text-[10px] font-bold opacity-65 ml-1">🐴 Cheval engagé</label>
+                        <select id="cr-horse" class="mt-0.5 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label for="cr-rider-select" class="text-[10px] font-bold opacity-65 ml-1">🏇 Monté par (contacts)</label>
+                        <select id="cr-rider-select" class="mt-0.5 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none"></select>
+                    </div>
+                </div>
+                <input type="text" id="cr-rider-custom" placeholder="Prénom & nom du cavalier..." class="hidden w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none">
+            </div>
 
             <div>
                 <label for="cr-status" class="text-[10px] font-bold uppercase opacity-65 ml-1">Résultat final</label>
@@ -3745,38 +3971,23 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <div>
-                    <label for="cr-penalties" class="text-[10px] font-bold opacity-65 ml-1">Pénalités (pts)</label>
+                    <label for="cr-penalties" class="text-[10px] font-bold opacity-65 ml-1">Points / Pénalités</label>
                     <input type="number" step="0.25" min="0" id="cr-penalties" placeholder="0" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
-                </div>
-                <div>
-                    <label for="cr-poles" class="text-[10px] font-bold opacity-65 ml-1">Barres tombées</label>
-                    <input type="number" min="0" id="cr-poles" placeholder="0" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
-                </div>
-                <div>
-                    <label for="cr-refusals" class="text-[10px] font-bold opacity-65 ml-1">Refus</label>
-                    <input type="number" min="0" id="cr-refusals" placeholder="0" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
-                </div>
-                <div>
-                    <label for="cr-runouts" class="text-[10px] font-bold opacity-65 ml-1">Dérobades</label>
-                    <input type="number" min="0" id="cr-runouts" placeholder="0" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
                 </div>
                 <div>
                     <label for="cr-time" class="text-[10px] font-bold opacity-65 ml-1">Temps réalisé (s)</label>
                     <input type="text" id="cr-time" placeholder="Ex: 64.28" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
                 </div>
                 <div>
-                    <label for="cr-time-allowed" class="text-[10px] font-bold opacity-65 ml-1">Temps accordé (s)</label>
-                    <input type="text" id="cr-time-allowed" placeholder="Ex: 72.00" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
+                    <label for="cr-winnings" class="text-[10px] font-bold opacity-65 ml-1">Gains éventuels (€)</label>
+                    <input type="number" step="0.01" min="0" id="cr-winnings" placeholder="0" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
                 </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2.5">
                 <div>
                     <label for="cr-rank" class="text-[10px] font-bold opacity-65 ml-1">Classement</label>
                     <input type="number" min="1" id="cr-rank" placeholder="Ex: 3" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
                 </div>
                 <div>
-                    <label for="cr-total" class="text-[10px] font-bold opacity-65 ml-1">Nb partants</label>
+                    <label for="cr-total" class="text-[10px] font-bold opacity-65 ml-1">Nb participants</label>
                     <input type="number" min="1" id="cr-total" placeholder="Ex: 42" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
                 </div>
                 <div>
@@ -3785,22 +3996,55 @@
                 </div>
             </div>
 
+            <details class="airy-fold rounded-2xl liquid-pill px-3.5 py-2.5">
+                <summary class="flex items-center justify-between text-[11px] font-bold opacity-75 select-none">
+                    <span>Détails techniques (barres, refus, temps accordé)</span>
+                    <span class="fold-chevron text-[10px]">▾</span>
+                </summary>
+                <div class="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div>
+                        <label for="cr-poles" class="text-[10px] font-bold opacity-65">Barres</label>
+                        <input type="number" min="0" id="cr-poles" placeholder="0" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="cr-refusals" class="text-[10px] font-bold opacity-65">Refus</label>
+                        <input type="number" min="0" id="cr-refusals" placeholder="0" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="cr-runouts" class="text-[10px] font-bold opacity-65">Dérobades</label>
+                        <input type="number" min="0" id="cr-runouts" placeholder="0" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="cr-time-allowed" class="text-[10px] font-bold opacity-65">Tps accordé</label>
+                        <input type="text" id="cr-time-allowed" placeholder="72.00" class="mt-0.5 w-full px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
+                    </div>
+                </div>
+            </details>
+
             <div>
                 <label for="cr-comment" class="text-[10px] font-bold uppercase opacity-65 ml-1">Commentaire personnel</label>
                 <textarea id="cr-comment" rows="2" placeholder="Sensations, rythme, points forts et axes de travail..." class="mt-1 w-full px-3.5 py-2.5 rounded-2xl liquid-pill text-xs focus:outline-none resize-none"></textarea>
             </div>
 
-            <!-- Ajout rapide photos/vidéos reliées automatiquement à l'album "Mes concours" -->
+            <!-- Photo du parcours / remise des prix (aperçu direct + ajout auto à l'album "Mes concours") -->
             <div class="liquid-card rounded-[22px] p-3.5 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-extrabold">📸 Photos & Vidéos du parcours</span>
-                    <label for="cr-media-files" class="cursor-pointer px-3 py-1.5 rounded-full theme-bg text-[11px] font-extrabold">+ Ajouter</label>
+                    <span class="text-xs font-extrabold">📸 Photo du parcours / remise des prix</span>
+                    <label for="cr-media-files" class="cursor-pointer px-3 py-1.5 rounded-full theme-bg text-[11px] font-extrabold">+ Photo / Vidéo</label>
                     <input type="file" id="cr-media-files" multiple accept="image/*,video/*" class="hidden">
                 </div>
-                <p id="cr-media-hint" class="text-[11px] opacity-65">Ajoutées automatiquement à l'album « Mes concours » du cheval.</p>
+                <div id="cr-photo-preview-wrap" class="hidden items-center gap-2.5 pt-1">
+                    <img id="cr-photo-preview" src="" alt="Photo résultat" class="w-14 h-14 rounded-xl object-cover shrink-0">
+                    <span class="text-[11px] opacity-75 flex-1 truncate">Photo associée au résultat</span>
+                    <button type="button" id="btn-cr-remove-photo" class="text-[11px] font-bold text-rose-500 px-2">Retirer</button>
+                </div>
+                <p id="cr-media-hint" class="text-[10px] opacity-65">Aussi ajoutée automatiquement à l'album « Mes concours » du cheval.</p>
             </div>
 
-            <button type="submit" class="w-full py-3 rounded-2xl theme-bg theme-shadow text-sm font-extrabold">✓ Enregistrer le résultat</button>
+            <div class="flex items-center gap-2">
+                <button type="button" id="btn-cr-delete-class" class="hidden px-4 py-3 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-extrabold shrink-0">🗑</button>
+                <button type="submit" class="flex-1 py-3 rounded-2xl theme-bg theme-shadow text-sm font-extrabold">✓ Enregistrer le résultat</button>
+            </div>
         </form>
     </div>
 
@@ -4764,6 +5008,8 @@
                     quickNotes: [],
                     structuredContacts: [],
                     competitions: [],
+                    compSeasons: [],
+                    activeCompSeasonId: 'all',
                     healthProfiles: {},
                     healthCares: [],
                     healthDocs: [],
@@ -4793,7 +5039,7 @@
                     healthPeriodDate: new Date(today.getFullYear(), today.getMonth(), 1),
                     selectedMemberFilter: 'all',
                     salonMobileSubTab: 'chat',
-                    compSubView: 'overview',
+                    compSubView: 'concours',
                     carnetHorseId: '',
                     carnetSubView: 'cares',
                     carnetRemFilter: 'upcoming',
@@ -4906,6 +5152,12 @@
                     state.quickNotes = safeGetJSON(accKey(accountId, 'quick_notes'), []);
                     state.structuredContacts = safeGetJSON(accKey(accountId, 'structured_contacts'), []);
                     state.competitions = safeGetJSON(accKey(accountId, 'competitions'), []);
+                    const rawCompSeasons = safeGet(accKey(accountId, 'comp_seasons'), null);
+                    if (rawCompSeasons === null) {
+                        state.compSeasons = [{ id: 'season_init_' + new Date().getFullYear(), name: 'Saison ' + new Date().getFullYear(), icon: '🏆', color: '#7C6BB0', order: 0 }];
+                    } else {
+                        state.compSeasons = safeGetJSON(accKey(accountId, 'comp_seasons'), []);
+                    }
                     state.healthProfiles = safeGetJSON(accKey(accountId, 'health_profiles'), {});
                     state.healthCares = safeGetJSON(accKey(accountId, 'health_cares'), []);
                     state.healthDocs = safeGetJSON(accKey(accountId, 'health_docs'), []);
@@ -4981,6 +5233,7 @@
                     safeSet(accKey(state.activeAccountId, 'quick_notes'), JSON.stringify(state.quickNotes || []));
                     safeSet(accKey(state.activeAccountId, 'structured_contacts'), JSON.stringify(state.structuredContacts || []));
                     safeSet(accKey(state.activeAccountId, 'competitions'), JSON.stringify(state.competitions));
+                    safeSet(accKey(state.activeAccountId, 'comp_seasons'), JSON.stringify(state.compSeasons || []));
                     safeSet(accKey(state.activeAccountId, 'health_profiles'), JSON.stringify(state.healthProfiles));
                     safeSet(accKey(state.activeAccountId, 'health_cares'), JSON.stringify(state.healthCares));
                     safeSet(accKey(state.activeAccountId, 'health_docs'), JSON.stringify(state.healthDocs));
@@ -5080,6 +5333,7 @@
                             quickNotes: state.quickNotes || [],
                             structuredContacts: state.structuredContacts || [],
                             competitions: state.competitions,
+                            compSeasons: state.compSeasons || [],
                             healthProfiles: state.healthProfiles,
                             healthCares: state.healthCares,
                             healthDocs: state.healthDocs,
@@ -5150,6 +5404,7 @@
                             if (typeof applyCustomAppearanceOverrides === 'function') applyCustomAppearanceOverrides();
                         }
                         if (Array.isArray(data.competitions)) state.competitions = data.competitions;
+                        if (Array.isArray(data.compSeasons)) state.compSeasons = data.compSeasons;
                         if (data.healthProfiles && typeof data.healthProfiles === 'object') state.healthProfiles = data.healthProfiles;
                         if (Array.isArray(data.healthCares)) state.healthCares = data.healthCares;
                         if (Array.isArray(data.healthDocs)) state.healthDocs = data.healthDocs;
@@ -15225,10 +15480,28 @@
                     return h ? h.name : '';
                 }
 
-                function computeCompetitionMetrics(horseIdFilter) {
+                function getCompStatus(comp) {
+                    const todayIso = toISO(new Date());
+                    const start = (comp && comp.startDate) || '';
+                    const end = (comp && comp.endDate) || start;
+                    if (!start) return 'upcoming';
+                    if (end < todayIso) return 'finished';
+                    if (start <= todayIso && end >= todayIso) return 'live';
+                    return 'upcoming';
+                }
+
+                function getCompWinnings(comp) {
+                    return (comp && Array.isArray(comp.classes) ? comp.classes : []).reduce(function (acc, cl) {
+                        return acc + (cl && cl.result ? (Number(cl.result.winnings) || 0) : 0);
+                    }, 0);
+                }
+
+                function computeCompetitionMetrics(horseIdFilter, seasonIdFilter) {
                     const nowYear = String(new Date().getFullYear());
                     const todayIso = toISO(new Date());
+                    let totalComps = 0;
                     let seasonComps = 0;
+                    let finishedComps = 0;
                     let totalStarts = 0;
                     let sfCount = 0;
                     let p4Count = 0;
@@ -15236,18 +15509,27 @@
                     let elimCount = 0;
                     let rankedCount = 0;
                     let maxHeight = 0;
+                    let totalWinnings = 0;
                     const heightPoints = [];
                     const recentResults = [];
 
                     const sortedComps = (state.competitions || []).slice().sort(function (a, b) {
                         return (a.startDate || '').localeCompare(b.startDate || '');
                     });
+                    const matchingComps = [];
                     sortedComps.forEach(function (comp) {
+                        const matchSeason = !seasonIdFilter || seasonIdFilter === 'all'
+                            || (seasonIdFilter === 'none' ? !comp.seasonId : comp.seasonId === seasonIdFilter);
+                        if (!matchSeason) return;
                         const matchHorseComp = !horseIdFilter || horseIdFilter === 'all'
                             || (Array.isArray(comp.horseIds) && comp.horseIds.includes(horseIdFilter))
                             || (Array.isArray(comp.classes) && comp.classes.some(function (cl) { return cl.horseId === horseIdFilter; }));
                         if (!matchHorseComp) return;
+
+                        matchingComps.push(comp);
+                        totalComps += 1;
                         if (String(comp.startDate || '').startsWith(nowYear)) seasonComps += 1;
+                        if (getCompStatus(comp) === 'finished') finishedComps += 1;
 
                         (comp.classes || []).forEach(function (cl) {
                             if (horseIdFilter && horseIdFilter !== 'all' && cl.horseId && cl.horseId !== horseIdFilter) return;
@@ -15264,13 +15546,25 @@
                                 else if (st === 'fautes') multiFaultCount += 1;
                                 else if (st === 'elim' || st === 'abandon') elimCount += 1;
                                 if (Number(cl.result.rank) > 0) rankedCount += 1;
+                                totalWinnings += Number(cl.result.winnings) || 0;
                                 recentResults.push({ comp: comp, cls: cl, date: cl.date || comp.startDate || '' });
                             }
                         });
                     });
                     recentResults.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
-                    const upcoming = sortedComps.filter(function (c) { return (c.endDate || c.startDate || '') >= todayIso; });
+                    const bestResults = recentResults.slice().sort(function (a, b) {
+                        const rA = Number(a.cls.result && a.cls.result.rank) || 9999;
+                        const rB = Number(b.cls.result && b.cls.result.rank) || 9999;
+                        if (rA !== rB) return rA - rB;
+                        const sfA = a.cls.result && a.cls.result.status === 'sf' ? 0 : 1;
+                        const sfB = b.cls.result && b.cls.result.status === 'sf' ? 0 : 1;
+                        if (sfA !== sfB) return sfA - sfB;
+                        return (parseInt(b.cls.height, 10) || 0) - (parseInt(a.cls.height, 10) || 0);
+                    });
+                    const upcoming = matchingComps.filter(function (c) { return (c.endDate || c.startDate || '') >= todayIso; });
                     return {
+                        totalComps: totalComps,
+                        finishedComps: finishedComps,
                         seasonComps: seasonComps,
                         totalStarts: totalStarts,
                         sfCount: sfCount,
@@ -15280,8 +15574,10 @@
                         rankedCount: rankedCount,
                         sfRate: totalStarts ? Math.round((sfCount / totalStarts) * 100) : 0,
                         maxHeight: maxHeight,
+                        totalWinnings: totalWinnings,
                         heightPoints: heightPoints,
                         recentResults: recentResults,
+                        bestResults: bestResults,
                         upcoming: upcoming
                     };
                 }
@@ -15471,11 +15767,103 @@
                 document.getElementById('dash-act-album').addEventListener('click', function () { openAlbumUploadModal(); });
 
                 /* =============================================================
-                   23. MODULE CONCOURS ÉQUESTRES — SUIVI SPORTIF, STATS & BUDGET
+                   23. MODULE CONCOURS ÉQUESTRES — SYSTÈME BELGE & SAISONS (v3.0)
                    ============================================================= */
                 const compModal = document.getElementById('comp-modal');
+                const compDetailModal = document.getElementById('comp-detail-modal');
+                const compSeasonModal = document.getElementById('comp-season-modal');
+                const compConfirmModal = document.getElementById('comp-confirm-modal');
                 const compResultModal = document.getElementById('comp-result-modal');
                 let editingCompClasses = [];
+                let activeDetailCompId = '';
+                let pendingConfirmCallback = null;
+                let pendingResultPhotoThumb = '';
+                let compExtraFiltersOpen = false;
+
+                function openCompConfirmModal(title, message, onConfirm) {
+                    document.getElementById('cc-confirm-title').textContent = title || 'Confirmer la suppression';
+                    document.getElementById('cc-confirm-msg').textContent = message || 'Cette action est définitive.';
+                    pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+                    openModalEl(compConfirmModal);
+                }
+                document.getElementById('btn-cc-cancel').addEventListener('click', function () {
+                    pendingConfirmCallback = null;
+                    closeModalEl(compConfirmModal);
+                });
+                document.getElementById('btn-cc-confirm').addEventListener('click', function () {
+                    const cb = pendingConfirmCallback;
+                    pendingConfirmCallback = null;
+                    closeModalEl(compConfirmModal);
+                    if (cb) cb();
+                });
+
+                function getOrderedCompSeasons() {
+                    if (!Array.isArray(state.compSeasons)) state.compSeasons = [];
+                    return state.compSeasons.slice().sort(function (a, b) {
+                        return (Number(a.order) || 0) - (Number(b.order) || 0);
+                    });
+                }
+
+                function getCompSeasonById(sid) {
+                    if (!sid) return null;
+                    return (state.compSeasons || []).find(function (s) { return s.id === sid; }) || null;
+                }
+
+                function buildSeasonOptionsHtml(selectedId, includeAllOption) {
+                    const seasons = getOrderedCompSeasons();
+                    let html = '';
+                    if (includeAllOption) html += `<option value="all" ${selectedId === 'all' ? 'selected' : ''}>🏆 Toutes les saisons</option>`;
+                    html += `<option value="" ${!selectedId ? 'selected' : ''}>— Sans saison —</option>`;
+                    seasons.forEach(function (s) {
+                        html += `<option value="${escapeHtml(s.id)}" ${selectedId === s.id ? 'selected' : ''}>${escapeHtml((s.icon || '🏆') + ' ' + s.name)}</option>`;
+                    });
+                    return html;
+                }
+
+                // Liste des cavaliers disponibles depuis tes contacts enregistrés (Notes, WhatsApp, Salon) + Moi
+                function getAvailableRiderContacts() {
+                    const list = [];
+                    const seen = new Set();
+                    function pushRider(name, label, source) {
+                        const clean = String(name || '').trim();
+                        if (!clean) return;
+                        const key = clean.toLowerCase();
+                        if (seen.has(key)) return;
+                        seen.add(key);
+                        list.push({ name: clean, label: label || clean, source: source });
+                    }
+                    const meName = (state.riderName || 'Moi').trim();
+                    pushRider(meName, `Moi (${meName})`, 'me');
+
+                    (state.structuredContacts || []).forEach(function (c) {
+                        if (c && c.name) pushRider(c.name, `${c.name}${c.role ? ' — ' + c.role : ''}`, 'contact');
+                    });
+                    (state.waContacts || []).forEach(function (c) {
+                        if (c && c.name) pushRider(c.name, `${c.name} (WhatsApp)`, 'wa');
+                    });
+                    (state.salonMembers || []).forEach(function (m) {
+                        if (m && m.name) pushRider(m.name, `${m.name} (Salon)`, 'salon');
+                    });
+                    return list;
+                }
+
+                function buildRiderSelectOptionsHtml(selectedName) {
+                    const riders = getAvailableRiderContacts();
+                    const target = String(selectedName || '').trim();
+                    const hasMatch = !target || riders.some(function (r) { return r.name.toLowerCase() === target.toLowerCase(); });
+                    let html = '';
+                    riders.forEach(function (r) {
+                        const sel = target
+                            ? r.name.toLowerCase() === target.toLowerCase()
+                            : r.source === 'me';
+                        html += `<option value="${escapeHtml(r.name)}" ${sel ? 'selected' : ''}>${escapeHtml(r.label)}</option>`;
+                    });
+                    if (!hasMatch && target) {
+                        html += `<option value="${escapeHtml(target)}" selected>🏇 ${escapeHtml(target)}</option>`;
+                    }
+                    html += `<option value="__custom__">✏️ Autre cavalier (saisie libre)</option>`;
+                    return html;
+                }
 
                 function getCompTotalBudget(comp) {
                     const b = (comp && comp.budget) || {};
@@ -15491,19 +15879,20 @@
                     comp.linkedEventId = linkedId;
                     const firstClass = (comp.classes || [])[0];
                     const existing = state.events.find(function (e) { return e.id === linkedId; });
+                    const locTxt = [comp.venue, comp.city || comp.address].filter(Boolean).join(', ');
                     const evPayload = {
                         id: linkedId,
-                        title: `🏆 ${comp.name}${comp.venue ? ' — ' + comp.venue : ''}`,
+                        title: `🏆 ${comp.name}${comp.city ? ' (' + comp.city + ')' : (comp.venue ? ' — ' + comp.venue : '')}`,
                         date: comp.startDate || toISO(new Date()),
-                        time: (firstClass && firstClass.time) || '08:30',
+                        time: comp.startTime || (firstClass && firstClass.time) || '08:30',
                         horseId: primaryHorseId,
                         type: 'concours',
                         duration: 180,
-                        flow: 'expense',
+                        flow: totalCost > 0 ? 'expense' : 'none',
                         cost: totalCost,
                         paid: existing ? Boolean(existing.paid) : true,
-                        notes: [comp.discipline, comp.compType, comp.address, comp.notes].filter(Boolean).join(' • '),
-                        completed: Boolean(comp.endDate && comp.endDate < toISO(new Date())),
+                        notes: [comp.discipline, comp.compType, comp.federation, locTxt, comp.notes].filter(Boolean).join(' • '),
+                        completed: getCompStatus(comp) === 'finished',
                         sourceCompId: comp.id
                     };
                     if (existing) {
@@ -15512,6 +15901,85 @@
                         state.events.push(evPayload);
                     }
                 }
+
+                // Gestion Saisons personnalisables (Créer, Renommer, Réorganiser, Supprimer)
+                function openCompSeasonModal(season) {
+                    document.getElementById('cs-edit-id').value = season ? season.id : '';
+                    document.getElementById('cs-modal-title').textContent = season ? 'Modifier la saison' : '✨ Nouvelle saison';
+                    document.getElementById('cs-submit-btn').textContent = season ? 'Enregistrer' : 'Créer la saison';
+                    document.getElementById('cs-name').value = season ? (season.name || '') : '';
+                    document.getElementById('cs-icon').value = season ? (season.icon || '🏆') : '🏆';
+                    document.getElementById('cs-color').value = season ? (season.color || '#7C6BB0') : '#7C6BB0';
+                    document.getElementById('btn-delete-comp-season').classList.toggle('hidden', !season);
+                    openModalEl(compSeasonModal);
+                }
+
+                function deleteCompSeasonById(sid) {
+                    const season = getCompSeasonById(sid);
+                    if (!season) return;
+                    const count = (state.competitions || []).filter(function (c) { return c.seasonId === sid; }).length;
+                    openCompConfirmModal(
+                        `Supprimer « ${season.name} » ?`,
+                        count
+                            ? `Cette saison contient ${count} concours. Les concours ne seront PAS supprimés : ils resteront visibles dans « Toutes ».`
+                            : 'Cette saison sera définitivement supprimée.',
+                        function () {
+                            state.compSeasons = (state.compSeasons || []).filter(function (s) { return s.id !== sid; });
+                            (state.competitions || []).forEach(function (c) {
+                                if (c.seasonId === sid) c.seasonId = '';
+                            });
+                            if (state.activeCompSeasonId === sid) state.activeCompSeasonId = 'all';
+                            savePersonalLocal();
+                            closeModalEl(compSeasonModal);
+                            renderConcours();
+                            showUndo(`Saison « ${season.name} » supprimée`, null);
+                        }
+                    );
+                }
+
+                function moveCompSeasonOrder(sid, dir) {
+                    const ordered = getOrderedCompSeasons();
+                    const idx = ordered.findIndex(function (s) { return s.id === sid; });
+                    const target = idx + dir;
+                    if (idx < 0 || target < 0 || target >= ordered.length) return;
+                    const tmp = ordered[idx];
+                    ordered[idx] = ordered[target];
+                    ordered[target] = tmp;
+                    ordered.forEach(function (s, i) { s.order = i; });
+                    state.compSeasons = ordered;
+                    savePersonalLocal();
+                    renderConcours();
+                }
+
+                document.getElementById('btn-open-new-season').addEventListener('click', function () { openCompSeasonModal(null); });
+                document.getElementById('btn-close-comp-season').addEventListener('click', function () { closeModalEl(compSeasonModal); });
+                document.getElementById('btn-delete-comp-season').addEventListener('click', function () {
+                    const sid = document.getElementById('cs-edit-id').value;
+                    if (sid) deleteCompSeasonById(sid);
+                });
+                document.getElementById('comp-season-form').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const editId = document.getElementById('cs-edit-id').value;
+                    const name = document.getElementById('cs-name').value.trim();
+                    if (!name) return;
+                    const icon = document.getElementById('cs-icon').value || '🏆';
+                    const color = document.getElementById('cs-color').value || '#7C6BB0';
+                    if (!Array.isArray(state.compSeasons)) state.compSeasons = [];
+                    if (editId) {
+                        state.compSeasons = state.compSeasons.map(function (s) {
+                            return s.id === editId ? Object.assign({}, s, { name: name, icon: icon, color: color }) : s;
+                        });
+                        showUndo(`Saison « ${name} » mise à jour ✓`, null);
+                    } else {
+                        const newS = { id: 'season_' + Date.now(), name: name, icon: icon, color: color, order: state.compSeasons.length };
+                        state.compSeasons.push(newS);
+                        state.activeCompSeasonId = newS.id;
+                        showUndo(`Saison « ${name} » créée ✓`, null);
+                    }
+                    savePersonalLocal();
+                    closeModalEl(compSeasonModal);
+                    renderConcours();
+                });
 
                 function updateCompBudgetLiveTotal() {
                     const sum = ['cb-entry', 'cb-transport', 'cb-box', 'cb-lodging', 'cb-misc'].reduce(function (acc, id) {
@@ -15522,6 +15990,14 @@
                 document.querySelectorAll('.comp-budget-inp').forEach(function (inp) {
                     inp.addEventListener('input', updateCompBudgetLiveTotal);
                 });
+
+                function syncEntryFeesSumToBudget() {
+                    const totalEntry = editingCompClasses.reduce(function (s, cl) { return s + (parseFloat(cl.entryFee) || 0); }, 0);
+                    if (totalEntry > 0) {
+                        document.getElementById('cb-entry').value = String(Number(totalEntry.toFixed(2)));
+                        updateCompBudgetLiveTotal();
+                    }
+                }
 
                 function renderCompClassesEditor() {
                     const wrap = document.getElementById('comp-classes-editor');
@@ -15535,34 +16011,65 @@
                     }).join('');
 
                     editingCompClasses.forEach(function (cl, idx) {
+                        const hasRes = Boolean(cl.result && cl.result.status);
                         const row = document.createElement('div');
                         row.className = 'liquid-pill rounded-2xl p-3 flex flex-col gap-2';
                         row.innerHTML = `
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-extrabold theme-text">Épreuve #${idx + 1}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-extrabold theme-text">Épreuve #${idx + 1}</span>
+                                    ${hasRes ? `<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">✓ Résultat conservé</span>` : ''}
+                                </div>
                                 <button type="button" class="del-cls-row text-xs font-bold text-rose-500 px-2">✕ Retirer</button>
                             </div>
                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                <input type="text" data-f="name" value="${escapeHtml(cl.name || '')}" placeholder="Nom (ex: Club 1 GP)" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
-                                <input type="number" data-f="height" value="${escapeHtml(cl.height || '')}" placeholder="Hauteur (cm, ex: 105)" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
-                                <input type="text" data-f="category" value="${escapeHtml(cl.category || '')}" placeholder="Catégorie (ex: GP, Spéciale)" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
+                                <input type="text" data-f="name" value="${escapeHtml(cl.name || '')}" placeholder="Nom (ex: 1m05 Barème A)" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
+                                <input type="number" data-f="height" list="be-heights-list" value="${escapeHtml(cl.height || '')}" placeholder="Hauteur cm (ex: 105)" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
+                                <input type="text" data-f="category" list="be-categories-list" value="${escapeHtml(cl.category || '')}" placeholder="Catégorie / barème" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
+                                <select data-f="horseId" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">${horseOpts}</select>
+                                <select data-f="riderName" class="cls-rider-sel px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none" title="Qui monte le cheval">${buildRiderSelectOptionsHtml(cl.riderName || state.riderName || '')}</select>
+                                <input type="number" step="0.01" min="0" data-f="entryFee" value="${escapeHtml(cl.entryFee || '')}" placeholder="Engagement (€)" class="cls-inp cls-fee-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
                                 <input type="date" data-f="date" value="${escapeHtml(cl.date || '')}" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
                                 <input type="time" data-f="time" value="${escapeHtml(cl.time || '10:00')}" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
-                                <select data-f="horseId" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">${horseOpts}</select>
-                                <input type="text" data-f="startNumber" value="${escapeHtml(cl.startNumber || '')}" placeholder="N° départ" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
-                                <input type="text" data-f="walkTime" value="${escapeHtml(cl.walkTime || '')}" placeholder="Reco (ex: 09:15)" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
-                                <input type="text" data-f="notes" value="${escapeHtml(cl.notes || '')}" placeholder="Notes parcours" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
+                                <input type="text" data-f="startNumber" value="${escapeHtml(cl.startNumber || '')}" placeholder="N° départ / Reco" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
                             </div>
+                            <input type="text" data-f="riderCustom" placeholder="Nom du cavalier (saisie libre)..." class="cls-rider-custom hidden w-full px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
                         `;
                         const hSel = row.querySelector('select[data-f="horseId"]');
                         if (hSel) hSel.value = cl.horseId || '';
+
+                        const rSel = row.querySelector('.cls-rider-sel');
+                        const rCustom = row.querySelector('.cls-rider-custom');
+                        if (rSel) {
+                            if (!cl.riderName) cl.riderName = rSel.value !== '__custom__' ? rSel.value : '';
+                            rSel.addEventListener('change', function () {
+                                if (rSel.value === '__custom__') {
+                                    rCustom.classList.remove('hidden');
+                                    rCustom.focus();
+                                    cl.riderName = rCustom.value.trim();
+                                } else {
+                                    rCustom.classList.add('hidden');
+                                    cl.riderName = rSel.value;
+                                }
+                            });
+                        }
+                        if (rCustom) {
+                            rCustom.addEventListener('input', function () { cl.riderName = rCustom.value.trim(); });
+                        }
                         row.querySelectorAll('.cls-inp').forEach(function (inp) {
-                            inp.addEventListener('input', function () { cl[inp.getAttribute('data-f')] = inp.value; });
-                            inp.addEventListener('change', function () { cl[inp.getAttribute('data-f')] = inp.value; });
+                            inp.addEventListener('input', function () {
+                                cl[inp.getAttribute('data-f')] = inp.value;
+                                if (inp.classList.contains('cls-fee-inp')) syncEntryFeesSumToBudget();
+                            });
+                            inp.addEventListener('change', function () {
+                                cl[inp.getAttribute('data-f')] = inp.value;
+                                if (inp.classList.contains('cls-fee-inp')) syncEntryFeesSumToBudget();
+                            });
                         });
                         row.querySelector('.del-cls-row').addEventListener('click', function () {
                             editingCompClasses.splice(idx, 1);
                             renderCompClassesEditor();
+                            syncEntryFeesSumToBudget();
                         });
                         wrap.appendChild(row);
                     });
@@ -15570,15 +16077,33 @@
 
                 function openCompModal(comp) {
                     document.getElementById('comp-id').value = comp ? comp.id : '';
-                    document.getElementById('comp-modal-title').textContent = comp ? 'Modifier le concours' : 'Nouveau concours';
+                    document.getElementById('comp-modal-title').textContent = comp ? 'Modifier le concours' : 'Ajouter un concours';
                     document.getElementById('comp-name').value = comp ? (comp.name || '') : '';
                     document.getElementById('comp-venue').value = comp ? (comp.venue || '') : '';
+                    document.getElementById('comp-city').value = comp ? (comp.city || comp.address || '') : '';
                     document.getElementById('comp-organizer').value = comp ? (comp.organizer || '') : '';
-                    document.getElementById('comp-address').value = comp ? (comp.address || '') : '';
                     document.getElementById('comp-start').value = comp ? (comp.startDate || toISO(new Date())) : toISO(new Date());
+                    document.getElementById('comp-start-time').value = comp ? (comp.startTime || '09:00') : '09:00';
                     document.getElementById('comp-end').value = comp ? (comp.endDate || '') : '';
-                    document.getElementById('comp-type').value = comp ? (comp.compType || 'Club') : 'Club';
                     document.getElementById('comp-discipline').value = comp ? (comp.discipline || 'CSO') : 'CSO';
+
+                    const typeSel = document.getElementById('comp-type');
+                    const curType = comp ? (comp.compType || 'Régional') : 'Régional';
+                    const validTypes = Array.from(typeSel.options).map(function (o) { return o.value; });
+                    typeSel.value = validTypes.includes(curType) ? curType : 'Régional';
+
+                    const fedSel = document.getElementById('comp-federation');
+                    const curFed = comp ? (comp.federation || 'LEWB') : 'LEWB';
+                    const validFeds = Array.from(fedSel.options).map(function (o) { return o.value; });
+                    fedSel.value = validFeds.includes(curFed) ? curFed : 'LEWB';
+
+                    const defaultSeasonId = comp
+                        ? (comp.seasonId || '')
+                        : (state.activeCompSeasonId && state.activeCompSeasonId !== 'all' && state.activeCompSeasonId !== 'none'
+                            ? state.activeCompSeasonId
+                            : ((getOrderedCompSeasons()[0] && getOrderedCompSeasons()[0].id) || ''));
+                    document.getElementById('comp-season-select').innerHTML = buildSeasonOptionsHtml(defaultSeasonId, false);
+
                     document.getElementById('comp-notes').value = comp ? (comp.notes || '') : '';
                     const b = (comp && comp.budget) || {};
                     document.getElementById('cb-plan').value = comp && comp.budgetPlan ? comp.budgetPlan : '';
@@ -15600,8 +16125,15 @@
                     }).join('') : `<span class="text-xs opacity-65">Ajoute un cheval dans l'onglet Chevaux pour l'engager.</span>`;
 
                     editingCompClasses = comp && Array.isArray(comp.classes) && comp.classes.length
-                        ? comp.classes.map(function (c) { return Object.assign({}, c); })
-                        : [{ id: 'cls_' + Date.now(), name: '', height: '', category: '', date: comp ? (comp.startDate || toISO(new Date())) : toISO(new Date()), time: '10:00', horseId: selectedH[0] || '', startNumber: '', walkTime: '', notes: '', result: null }];
+                        ? comp.classes.map(function (c) {
+                            return Object.assign({}, c, { result: c.result ? Object.assign({}, c.result) : null });
+                        })
+                        : [{
+                            id: 'cls_' + Date.now(), name: '', height: '', category: '',
+                            date: comp ? (comp.startDate || toISO(new Date())) : toISO(new Date()),
+                            time: '10:00', horseId: selectedH[0] || '', riderName: state.riderName || '',
+                            entryFee: '', startNumber: '', walkTime: '', notes: '', result: null
+                        }];
                     renderCompClassesEditor();
                     document.getElementById('btn-delete-comp').classList.toggle('hidden', !comp);
                     openModalEl(compModal);
@@ -15615,7 +16147,8 @@
                     editingCompClasses.push({
                         id: 'cls_' + Date.now() + '_' + Math.floor(Math.random() * 999),
                         name: '', height: '', category: '', date: startD, time: '10:00',
-                        horseId: firstChk ? firstChk.value : '', startNumber: '', walkTime: '', notes: '', result: null
+                        horseId: firstChk ? firstChk.value : '', riderName: state.riderName || '',
+                        entryFee: '', startNumber: '', walkTime: '', notes: '', result: null
                     });
                     renderCompClassesEditor();
                 });
@@ -15627,16 +16160,24 @@
                     const horseIds = Array.from(document.querySelectorAll('.comp-horse-chk:checked')).map(function (c) { return c.value; });
                     const startDate = document.getElementById('comp-start').value;
                     const endDate = document.getElementById('comp-end').value || startDate;
+                    const cityVal = document.getElementById('comp-city').value.trim();
+                    const cleanedClasses = editingCompClasses.filter(function (c) {
+                        return c.name || c.height || c.category || (c.result && c.result.status);
+                    });
                     const compObj = {
                         id: id || ('comp_' + Date.now()),
+                        seasonId: document.getElementById('comp-season-select').value || '',
                         name: document.getElementById('comp-name').value.trim(),
                         venue: document.getElementById('comp-venue').value.trim(),
+                        city: cityVal,
+                        address: cityVal,
                         organizer: document.getElementById('comp-organizer').value.trim(),
-                        address: document.getElementById('comp-address').value.trim(),
+                        federation: document.getElementById('comp-federation').value || 'LEWB',
                         startDate: startDate,
+                        startTime: document.getElementById('comp-start-time').value || '09:00',
                         endDate: endDate,
-                        compType: document.getElementById('comp-type').value,
-                        discipline: document.getElementById('comp-discipline').value,
+                        compType: document.getElementById('comp-type').value || 'Régional',
+                        discipline: document.getElementById('comp-discipline').value || 'CSO',
                         horseIds: horseIds,
                         notes: document.getElementById('comp-notes').value.trim(),
                         budgetPlan: parseFloat(document.getElementById('cb-plan').value) || 0,
@@ -15647,52 +16188,249 @@
                             lodging: parseFloat(document.getElementById('cb-lodging').value) || 0,
                             misc: parseFloat(document.getElementById('cb-misc').value) || 0
                         },
-                        classes: editingCompClasses.filter(function (c) { return c.name || c.height || c.category; }),
+                        classes: cleanedClasses,
                         linkedEventId: existing ? (existing.linkedEventId || '') : '',
                         updatedAt: Date.now()
                     };
                     if (!compObj.classes.length) {
-                        compObj.classes.push({ id: 'cls_' + Date.now(), name: compObj.discipline || 'Épreuve 1', height: '', category: compObj.compType, date: startDate, time: '10:00', horseId: horseIds[0] || '', result: null });
+                        compObj.classes.push({
+                            id: 'cls_' + Date.now(), name: compObj.discipline || 'Épreuve 1', height: '', category: compObj.compType,
+                            date: startDate, time: compObj.startTime || '10:00', horseId: horseIds[0] || '',
+                            riderName: state.riderName || '', entryFee: '', result: null
+                        });
                     }
                     syncCompetitionToPlanningAndFinances(compObj);
                     if (id) state.competitions = state.competitions.map(function (x) { return x.id === id ? compObj : x; });
                     else state.competitions.push(compObj);
                     savePersonalLocal();
                     closeModalEl(compModal);
+                    if (activeDetailCompId === compObj.id && !compDetailModal.classList.contains('hidden')) {
+                        openCompDetailModal(compObj.id);
+                    }
                     renderApp();
-                    showUndo(id ? 'Concours mis à jour (Planning & Finances synchronisés) ✓' : 'Concours créé & ajouté au Planning ✓', null);
+                    showUndo(id ? 'Concours mis à jour (résultats conservés) ✓' : 'Concours ajouté à la saison & au Planning ✓', null);
                 });
+
+                function confirmAndDeleteComp(compId) {
+                    const target = state.competitions.find(function (x) { return x.id === compId; });
+                    if (!target) return;
+                    openCompConfirmModal(
+                        `Supprimer « ${target.name} » ?`,
+                        'Ce concours, ses épreuves et ses résultats seront retirés (ainsi que son entrée liée dans le Planning).',
+                        function () {
+                            const backupComps = state.competitions.slice();
+                            const backupEvs = state.events.slice();
+                            state.competitions = state.competitions.filter(function (x) { return x.id !== compId; });
+                            if (target.linkedEventId) {
+                                state.events = state.events.filter(function (e) { return e.id !== target.linkedEventId; });
+                            }
+                            savePersonalLocal();
+                            closeModalEl(compModal);
+                            closeModalEl(compDetailModal);
+                            activeDetailCompId = '';
+                            renderApp();
+                            showUndo('Concours supprimé', function () {
+                                state.competitions = backupComps;
+                                state.events = backupEvs;
+                                savePersonalLocal();
+                                renderApp();
+                            });
+                        }
+                    );
+                }
 
                 document.getElementById('btn-delete-comp').addEventListener('click', function () {
                     const id = document.getElementById('comp-id').value;
-                    const target = state.competitions.find(function (x) { return x.id === id; });
-                    if (!target) return;
-                    const backupComps = state.competitions.slice();
-                    const backupEvs = state.events.slice();
-                    state.competitions = state.competitions.filter(function (x) { return x.id !== id; });
-                    if (target.linkedEventId) {
-                        state.events = state.events.filter(function (e) { return e.id !== target.linkedEventId; });
+                    if (id) confirmAndDeleteComp(id);
+                });
+
+                function getStatusBadgeHtml(comp) {
+                    const st = getCompStatus(comp);
+                    if (st === 'live') {
+                        return `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-600/20 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>En cours</span>`;
                     }
-                    savePersonalLocal();
-                    closeModalEl(compModal);
-                    renderApp();
-                    showUndo('Concours supprimé', function () {
-                        state.competitions = backupComps;
-                        state.events = backupEvs;
+                    if (st === 'upcoming') {
+                        const upCol = getModuleColor('comp_upcoming', '#7C6BB0');
+                        const days = Math.max(0, Math.round((parseISO(comp.startDate) - parseISO(toISO(new Date()))) / 86400000));
+                        const cdTxt = days === 1 ? 'Demain' : (days > 1 ? `Dans ${days} j` : 'À venir');
+                        return `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full" style="background:${upCol}22;color:${upCol}">🗓️ ${cdTxt}</span>`;
+                    }
+                    const finCol = getModuleColor('comp_finished', '#64748B');
+                    return `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full" style="background:${finCol}22;color:${finCol}">🏁 Terminé</span>`;
+                }
+
+                function openCompDetailModal(compId) {
+                    const comp = state.competitions.find(function (c) { return c.id === compId; });
+                    if (!comp) return;
+                    activeDetailCompId = comp.id;
+
+                    const badgesRow = document.getElementById('cd-badges-row');
+                    badgesRow.innerHTML = `
+                        ${getStatusBadgeHtml(comp)}
+                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full liquid-pill">${escapeHtml(comp.discipline || 'CSO')}</span>
+                        <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full theme-soft">${escapeHtml(comp.compType || 'Régional')}</span>
+                        ${comp.federation ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full liquid-pill opacity-80">${escapeHtml(comp.federation)}</span>` : ''}
+                    `;
+                    document.getElementById('cd-title').textContent = comp.name || 'Concours';
+                    const loc = [comp.venue, comp.city || comp.address].filter(Boolean).join(' • ');
+                    const dateStr = `${comp.startDate || ''}${comp.endDate && comp.endDate !== comp.startDate ? ' → ' + comp.endDate : ''}${comp.startTime ? ' • ' + comp.startTime : ''}`;
+                    document.getElementById('cd-subtitle').textContent = `📅 ${dateStr}${loc ? ' • 📍 ' + loc : ''}`;
+
+                    const moveSel = document.getElementById('cd-move-season');
+                    moveSel.innerHTML = buildSeasonOptionsHtml(comp.seasonId || '', false);
+                    moveSel.onchange = function () {
+                        comp.seasonId = moveSel.value || '';
+                        comp.updatedAt = Date.now();
                         savePersonalLocal();
-                        renderApp();
+                        renderConcours();
+                        const s = getCompSeasonById(comp.seasonId);
+                        showUndo(s ? `Déplacé vers « ${s.name} » ✓` : 'Retiré de la saison ✓', null);
+                    };
+
+                    const hNames = (comp.horseIds || []).map(getHorseNameById).filter(Boolean).join(', ');
+                    const totalB = getCompTotalBudget(comp);
+                    const totalW = getCompWinnings(comp);
+                    const metaCard = document.getElementById('cd-meta-card');
+                    metaCard.innerHTML = `
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-bold">🐴 Chevaux : ${escapeHtml(hNames || 'À assigner')}</span>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                ${totalB > 0 ? `<span class="px-2.5 py-0.5 rounded-full liquid-pill font-bold">💶 Budget : ${formatEuro(totalB)}</span>` : ''}
+                                ${totalW > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 font-extrabold">🏅 Gains : +${formatEuro(totalW)}</span>` : ''}
+                            </div>
+                        </div>
+                        ${comp.organizer ? `<p class="opacity-75">🏛️ Organisateur : <strong>${escapeHtml(comp.organizer)}</strong></p>` : ''}
+                        ${comp.notes ? `<p class="opacity-80 leading-relaxed whitespace-pre-line">📝 ${escapeHtml(comp.notes)}</p>` : ''}
+                    `;
+
+                    const clsWrap = document.getElementById('cd-classes-list');
+                    clsWrap.innerHTML = '';
+                    const classes = Array.isArray(comp.classes) ? comp.classes : [];
+                    if (!classes.length) {
+                        clsWrap.innerHTML = `<div class="liquid-pill rounded-2xl p-5 text-center text-xs opacity-70">Aucune épreuve encodée. Clique sur « + Ajouter une épreuve / résultat ».</div>`;
+                    } else {
+                        classes.forEach(function (cl) {
+                            const r = cl.result;
+                            const hasRes = Boolean(r && r.status);
+                            const rider = (r && r.riderName) || cl.riderName || '';
+                            const row = document.createElement('div');
+                            row.className = 'liquid-card rounded-[24px] p-4 flex flex-col gap-2.5';
+                            row.innerHTML = `
+                                <div class="flex items-start justify-between gap-2 flex-wrap">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="text-sm font-extrabold">${escapeHtml(cl.name || 'Épreuve')}${cl.height ? ` (${escapeHtml(cl.height)} cm)` : ''}</span>
+                                            ${cl.category ? `<span class="text-[10px] px-2 py-0.5 rounded-full liquid-pill opacity-80">${escapeHtml(cl.category)}</span>` : ''}
+                                        </div>
+                                        <p class="text-[11px] opacity-70 mt-0.5">
+                                            ${cl.horseId ? `🐴 <strong>${escapeHtml(getHorseNameById(cl.horseId))}</strong>` : ''}
+                                            ${rider ? `${cl.horseId ? ' • ' : ''}🏇 ${escapeHtml(rider)}` : ''}
+                                            ${cl.time ? ` • 🕒 ${escapeHtml(cl.time)}` : ''}
+                                            ${cl.entryFee ? ` • 💶 ${formatEuro(cl.entryFee)}` : ''}
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        ${getResultBadgeHtml(r)}
+                                        <button type="button" class="cd-encode-res-btn px-3 py-1.5 rounded-full theme-bg theme-shadow text-[11px] font-extrabold">${hasRes ? '✎ Modifier' : '🏆 Encoder résultat'}</button>
+                                    </div>
+                                </div>
+                                ${hasRes ? `
+                                    <div class="rounded-2xl liquid-pill p-3 flex items-start gap-3">
+                                        ${r.photoThumb ? `<img src="${r.photoThumb}" alt="Photo parcours" class="w-16 h-16 rounded-xl object-cover shrink-0 shadow-sm">` : ''}
+                                        <div class="min-w-0 flex-1 text-xs flex flex-col gap-1">
+                                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 opacity-85 font-semibold">
+                                                ${r.rank ? `<span>🏅 <strong>${r.rank}e</strong>${r.totalEntries ? '/' + r.totalEntries : ''}</span>` : ''}
+                                                ${r.penalties !== undefined && r.penalties !== '' ? `<span>⚡ ${r.penalties} pt${Number(r.penalties) > 1 ? 's' : ''}</span>` : ''}
+                                                ${r.timeTaken ? `<span>⏱️ ${escapeHtml(r.timeTaken)}s</span>` : ''}
+                                                ${r.score ? `<span>🎯 ${escapeHtml(r.score)}</span>` : ''}
+                                                ${Number(r.winnings) > 0 ? `<span class="text-emerald-700 dark:text-emerald-300 font-extrabold">💰 +${formatEuro(r.winnings)}</span>` : ''}
+                                            </div>
+                                            ${r.comment ? `<p class="text-xs opacity-80 italic leading-relaxed">« ${escapeHtml(r.comment)} »</p>` : ''}
+                                        </div>
+                                    </div>
+                                ` : ''}
+                            `;
+                            row.querySelector('.cd-encode-res-btn').addEventListener('click', function () {
+                                openCompResultModal(comp.id, cl.id);
+                            });
+                            clsWrap.appendChild(row);
+                        });
+                    }
+                    openModalEl(compDetailModal);
+                }
+
+                document.getElementById('btn-close-comp-detail').addEventListener('click', function () {
+                    activeDetailCompId = '';
+                    closeModalEl(compDetailModal);
+                });
+                document.getElementById('btn-cd-edit').addEventListener('click', function () {
+                    const comp = state.competitions.find(function (c) { return c.id === activeDetailCompId; });
+                    if (comp) openCompModal(comp);
+                });
+                document.getElementById('btn-cd-delete').addEventListener('click', function () {
+                    if (activeDetailCompId) confirmAndDeleteComp(activeDetailCompId);
+                });
+                document.getElementById('btn-cd-add-result').addEventListener('click', function () {
+                    if (activeDetailCompId) openCompResultModal(activeDetailCompId, '__new__');
+                });
+
+                const crRiderSelect = document.getElementById('cr-rider-select');
+                const crRiderCustom = document.getElementById('cr-rider-custom');
+                if (crRiderSelect && crRiderCustom) {
+                    crRiderSelect.addEventListener('change', function () {
+                        const isCust = crRiderSelect.value === '__custom__';
+                        crRiderCustom.classList.toggle('hidden', !isCust);
+                        if (isCust) crRiderCustom.focus();
                     });
+                }
+
+                function refreshCrPhotoPreview() {
+                    const wrap = document.getElementById('cr-photo-preview-wrap');
+                    const img = document.getElementById('cr-photo-preview');
+                    if (pendingResultPhotoThumb) {
+                        img.src = pendingResultPhotoThumb;
+                        wrap.classList.remove('hidden');
+                        wrap.classList.add('flex');
+                    } else {
+                        img.src = '';
+                        wrap.classList.add('hidden');
+                        wrap.classList.remove('flex');
+                    }
+                }
+                document.getElementById('btn-cr-remove-photo').addEventListener('click', function () {
+                    pendingResultPhotoThumb = '';
+                    document.getElementById('cr-media-files').value = '';
+                    refreshCrPhotoPreview();
                 });
 
                 function openCompResultModal(compId, classId) {
                     const comp = state.competitions.find(function (c) { return c.id === compId; });
                     if (!comp) return;
-                    const cls = (comp.classes || []).find(function (cl) { return cl.id === classId; });
-                    if (!cls) return;
-                    const res = cls.result || {};
+                    const isNewClass = classId === '__new__';
+                    const cls = isNewClass ? null : (comp.classes || []).find(function (cl) { return cl.id === classId; });
+                    if (!isNewClass && !cls) return;
+
+                    const res = (cls && cls.result) || {};
                     document.getElementById('cr-comp-id').value = compId;
-                    document.getElementById('cr-class-id').value = classId;
-                    document.getElementById('cr-modal-title').textContent = `${comp.name} — ${cls.name || 'Épreuve'}`;
+                    document.getElementById('cr-class-id').value = isNewClass ? '__new__' : classId;
+                    document.getElementById('cr-modal-title').textContent = isNewClass
+                        ? `${comp.name} — Nouvelle épreuve`
+                        : `${comp.name} — ${cls.name || 'Épreuve'}`;
+
+                    document.getElementById('cr-class-name').value = cls ? (cls.name || '') : '';
+                    document.getElementById('cr-height').value = cls ? (cls.height || '') : '';
+
+                    const hSel = document.getElementById('cr-horse');
+                    hSel.innerHTML = `<option value="">Cheval...</option>` + state.horses.map(function (h) {
+                        return `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)}</option>`;
+                    }).join('');
+                    hSel.value = (cls && cls.horseId) || (comp.horseIds && comp.horseIds[0]) || '';
+
+                    const riderVal = (res && res.riderName) || (cls && cls.riderName) || state.riderName || '';
+                    crRiderSelect.innerHTML = buildRiderSelectOptionsHtml(riderVal);
+                    crRiderCustom.value = '';
+                    crRiderCustom.classList.add('hidden');
+
                     document.getElementById('cr-status').value = res.status || 'sf';
                     document.getElementById('cr-penalties').value = res.penalties !== undefined ? res.penalties : (res.status === 'sf' ? '0' : '');
                     document.getElementById('cr-poles').value = res.poles || '';
@@ -15703,16 +16441,48 @@
                     document.getElementById('cr-rank').value = res.rank || '';
                     document.getElementById('cr-total').value = res.totalEntries || '';
                     document.getElementById('cr-score').value = res.score || '';
+                    document.getElementById('cr-winnings').value = res.winnings || '';
                     document.getElementById('cr-comment').value = res.comment || '';
                     document.getElementById('cr-media-files').value = '';
-                    document.getElementById('cr-media-hint').textContent = 'Ajoutées automatiquement à l\'album « Mes concours » du cheval.';
+                    pendingResultPhotoThumb = res.photoThumb || '';
+                    refreshCrPhotoPreview();
+                    document.getElementById('cr-media-hint').textContent = 'Aussi ajoutée automatiquement à l\'album « Mes concours » du cheval.';
+                    document.getElementById('btn-cr-delete-class').classList.toggle('hidden', isNewClass || (comp.classes || []).length <= 1);
                     openModalEl(compResultModal);
                 }
 
                 document.getElementById('btn-close-comp-result').addEventListener('click', function () { closeModalEl(compResultModal); });
-                document.getElementById('cr-media-files').addEventListener('change', function (e) {
-                    const n = e.target.files ? e.target.files.length : 0;
-                    document.getElementById('cr-media-hint').textContent = n ? `${n} média${n > 1 ? 's' : ''} prêt${n > 1 ? 's' : ''} à être ajouté${n > 1 ? 's' : ''} à l'album « Mes concours » ✓` : 'Ajoutées automatiquement à l\'album « Mes concours » du cheval.';
+                document.getElementById('btn-cr-delete-class').addEventListener('click', function () {
+                    const compId = document.getElementById('cr-comp-id').value;
+                    const classId = document.getElementById('cr-class-id').value;
+                    const comp = state.competitions.find(function (c) { return c.id === compId; });
+                    if (!comp || !classId || classId === '__new__') return;
+                    openCompConfirmModal('Retirer cette épreuve ?', 'L\'épreuve et son résultat seront supprimés de ce concours.', function () {
+                        comp.classes = (comp.classes || []).filter(function (cl) { return cl.id !== classId; });
+                        savePersonalLocal();
+                        closeModalEl(compResultModal);
+                        if (activeDetailCompId === comp.id) openCompDetailModal(comp.id);
+                        renderApp();
+                        showUndo('Épreuve retirée', null);
+                    });
+                });
+
+                document.getElementById('cr-media-files').addEventListener('change', async function (e) {
+                    const files = e.target.files;
+                    const n = files ? files.length : 0;
+                    document.getElementById('cr-media-hint').textContent = n
+                        ? `${n} média${n > 1 ? 's' : ''} prêt${n > 1 ? 's' : ''} (aperçu + album « Mes concours ») ✓`
+                        : 'Aussi ajoutée automatiquement à l\'album « Mes concours » du cheval.';
+                    if (n) {
+                        const firstImg = Array.from(files).find(function (f) { return f.type && f.type.startsWith('image/'); });
+                        if (firstImg && typeof compressImageFile === 'function') {
+                            const thumb = await compressImageFile(firstImg, 480, 0.78);
+                            if (thumb) {
+                                pendingResultPhotoThumb = thumb;
+                                refreshCrPhotoPreview();
+                            }
+                        }
+                    }
                 });
 
                 document.getElementById('comp-result-form').addEventListener('submit', async function (e) {
@@ -15721,8 +16491,40 @@
                     const classId = document.getElementById('cr-class-id').value;
                     const comp = state.competitions.find(function (c) { return c.id === compId; });
                     if (!comp) return;
-                    const cls = (comp.classes || []).find(function (cl) { return cl.id === classId; });
-                    if (!cls) return;
+
+                    const className = document.getElementById('cr-class-name').value.trim() || 'Épreuve';
+                    const heightVal = document.getElementById('cr-height').value.trim();
+                    const horseId = document.getElementById('cr-horse').value || '';
+                    const chosenRider = crRiderSelect.value === '__custom__'
+                        ? crRiderCustom.value.trim()
+                        : (crRiderSelect.value || state.riderName || '');
+
+                    let cls = null;
+                    if (classId === '__new__') {
+                        cls = {
+                            id: 'cls_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+                            name: className,
+                            height: heightVal,
+                            category: comp.compType || '',
+                            date: comp.startDate || toISO(new Date()),
+                            time: comp.startTime || '10:00',
+                            horseId: horseId,
+                            riderName: chosenRider,
+                            result: null
+                        };
+                        if (!Array.isArray(comp.classes)) comp.classes = [];
+                        comp.classes.push(cls);
+                    } else {
+                        cls = (comp.classes || []).find(function (cl) { return cl.id === classId; });
+                        if (!cls) return;
+                        cls.name = className;
+                        cls.height = heightVal;
+                        cls.horseId = horseId;
+                        cls.riderName = chosenRider;
+                    }
+                    if (horseId && Array.isArray(comp.horseIds) && !comp.horseIds.includes(horseId)) {
+                        comp.horseIds.push(horseId);
+                    }
 
                     const st = document.getElementById('cr-status').value;
                     const pens = document.getElementById('cr-penalties').value;
@@ -15737,12 +16539,14 @@
                         rank: parseInt(document.getElementById('cr-rank').value, 10) || 0,
                         totalEntries: parseInt(document.getElementById('cr-total').value, 10) || 0,
                         score: document.getElementById('cr-score').value.trim(),
+                        winnings: parseFloat(document.getElementById('cr-winnings').value) || 0,
+                        riderName: chosenRider,
                         comment: document.getElementById('cr-comment').value.trim(),
+                        photoThumb: pendingResultPhotoThumb || '',
                         updatedAt: Date.now()
                     };
                     cls.result = resultObj;
 
-                    // Import automatique des photos/vidéos dans l'album "Mes concours" du cheval !
                     const files = document.getElementById('cr-media-files').files;
                     if (files && files.length && typeof importAlbumMediaFiles === 'function') {
                         await importAlbumMediaFiles(files, {
@@ -15757,12 +16561,15 @@
 
                     savePersonalLocal();
                     closeModalEl(compResultModal);
+                    if (activeDetailCompId === comp.id && !compDetailModal.classList.contains('hidden')) {
+                        openCompDetailModal(comp.id);
+                    }
                     renderApp();
-                    showUndo('Résultat enregistré & ajouté à l\'historique sportif ✓', null);
+                    showUndo('Résultat enregistré & statistiques mises à jour ✓', null);
                 });
 
                 function getResultBadgeHtml(res) {
-                    if (!res || !res.status) return `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full liquid-pill opacity-70">À venir / Non saisi</span>`;
+                    if (!res || !res.status) return `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full liquid-pill opacity-70">À encoder</span>`;
                     const sfCol = getModuleColor('comp_sf', '#10B981');
                     const fltCol = getModuleColor('comp_fault', '#F59E0B');
                     const map = {
@@ -15780,7 +16587,7 @@
 
                 function buildSimpleSvgLineChart(points, unitLabel, accentHex) {
                     if (!points || points.length < 2) {
-                        return `<p class="text-xs opacity-65 py-6 text-center">Enregistre au moins 2 mesures / épreuves pour afficher la courbe d'évolution.</p>`;
+                        return `<p class="text-xs opacity-65 py-6 text-center">Enregistre au moins 2 épreuves avec hauteur pour afficher la courbe d'évolution.</p>`;
                     }
                     const W = 460, H = 180, padL = 40, padR = 18, padT = 18, padB = 30;
                     const vals = points.map(function (p) { return p.value; });
@@ -15811,18 +16618,19 @@
                 }
 
                 function switchCompSubView(sub) {
-                    state.compSubView = sub;
+                    const normalized = (sub === 'stats' || sub === 'budget') ? sub : 'concours';
+                    state.compSubView = normalized;
                     document.querySelectorAll('.comp-sub-btn').forEach(function (b) {
-                        const active = b.getAttribute('data-comp-sub') === sub;
+                        const active = b.getAttribute('data-comp-sub') === normalized;
                         b.className = active
-                            ? 'comp-sub-btn py-2 px-2.5 rounded-full text-[11px] sm:text-xs font-extrabold theme-bg theme-shadow truncate'
-                            : 'comp-sub-btn py-2 px-2.5 rounded-full text-[11px] sm:text-xs font-bold opacity-75 truncate';
+                            ? 'comp-sub-btn py-2 px-3 rounded-full text-xs font-extrabold theme-bg theme-shadow truncate'
+                            : 'comp-sub-btn py-2 px-3 rounded-full text-xs font-bold opacity-75 truncate';
                     });
-                    ['overview', 'list', 'stats', 'budget'].forEach(function (k) {
+                    ['concours', 'stats', 'budget'].forEach(function (k) {
                         const el = document.getElementById('comp-panel-' + k);
                         if (el) {
-                            el.classList.toggle('hidden', k !== sub);
-                            if (k === sub) el.classList.add('flex');
+                            el.classList.toggle('hidden', k !== normalized);
+                            if (k === normalized) el.classList.add('flex');
                         }
                     });
                     renderConcours();
@@ -15833,100 +16641,178 @@
                 });
                 document.getElementById('btn-comp-view-calendar').addEventListener('click', function () { switchTab('planning'); });
                 document.getElementById('btn-comp-open-finances').addEventListener('click', function () { switchTab('health'); });
+                document.getElementById('btn-toggle-comp-filters').addEventListener('click', function () {
+                    compExtraFiltersOpen = !compExtraFiltersOpen;
+                    const row = document.getElementById('comp-extra-filters-row');
+                    if (row) {
+                        row.classList.toggle('hidden', !compExtraFiltersOpen);
+                        row.classList.toggle('grid', compExtraFiltersOpen);
+                    }
+                });
+
+                function buildCompCardElement(comp) {
+                    const st = getCompStatus(comp);
+                    const accentCol = st === 'live'
+                        ? '#10B981'
+                        : (st === 'upcoming' ? getModuleColor('comp_upcoming', '#7C6BB0') : getModuleColor('comp_finished', '#64748B'));
+                    const seasonObj = getCompSeasonById(comp.seasonId);
+                    const classes = Array.isArray(comp.classes) ? comp.classes : [];
+                    const encodedCount = classes.filter(function (cl) { return cl.result && cl.result.status; }).length;
+                    const totalB = getCompTotalBudget(comp);
+                    const totalW = getCompWinnings(comp);
+                    const hNames = (comp.horseIds || []).map(getHorseNameById).filter(Boolean).join(', ');
+                    const locTxt = [comp.venue, comp.city || comp.address].filter(Boolean).join(' • ');
+
+                    const card = document.createElement('div');
+                    card.className = 'pressable liquid-card rounded-[26px] p-4 sm:p-5 flex flex-col gap-3 cursor-pointer';
+                    card.style.borderLeft = `4px solid ${accentCol}`;
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    ${getStatusBadgeHtml(comp)}
+                                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full liquid-pill">${escapeHtml(comp.discipline || 'CSO')} • ${escapeHtml(comp.compType || 'Régional')}</span>
+                                    ${comp.federation ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full theme-soft">${escapeHtml(comp.federation)}</span>` : ''}
+                                    ${seasonObj ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full liquid-pill" style="border-left:3px solid ${escapeHtml(seasonObj.color || '#7C6BB0')}">${escapeHtml(seasonObj.icon || '🏆')} ${escapeHtml(seasonObj.name)}</span>` : ''}
+                                </div>
+                                <h4 class="text-base font-extrabold mt-1.5 truncate">${escapeHtml(comp.name)}</h4>
+                                <p class="text-xs opacity-75 mt-0.5 truncate">📅 ${escapeHtml(comp.startDate || '')}${comp.startTime ? ' à ' + escapeHtml(comp.startTime) : ''}${locTxt ? ' • 📍 ' + escapeHtml(locTxt) : ''}</p>
+                                <p class="text-[11px] font-bold opacity-85 mt-1 truncate">🐴 ${escapeHtml(hNames || 'Cheval à engager')}${totalB > 0 ? ` • 💶 ${formatEuro(totalB)}` : ''}${totalW > 0 ? ` • <span class="text-emerald-700 dark:text-emerald-300">💰 +${formatEuro(totalW)}</span>` : ''}</p>
+                            </div>
+                            <button type="button" class="card-edit-comp-btn w-8 h-8 rounded-full liquid-pill flex items-center justify-center text-xs font-bold shrink-0" title="Modifier le concours">✎</button>
+                        </div>
+
+                        <div class="flex flex-col gap-1.5 pt-2 border-t border-current/10">
+                            ${classes.slice(0, 3).map(function (cl) {
+                                const rider = (cl.result && cl.result.riderName) || cl.riderName || '';
+                                return `<div class="rounded-2xl liquid-pill px-3 py-2 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-extrabold truncate">${escapeHtml(cl.name || 'Épreuve')}${cl.height ? ` (${escapeHtml(cl.height)} cm)` : ''}</p>
+                                        <p class="text-[10px] opacity-65 truncate">${cl.horseId ? escapeHtml(getHorseNameById(cl.horseId)) : ''}${rider ? (cl.horseId ? ' • ' : '') + '🏇 ' + escapeHtml(rider) : ''}</p>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        ${getResultBadgeHtml(cl.result)}
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                            ${classes.length > 3 ? `<span class="text-[10px] font-bold opacity-60 px-1">+ ${classes.length - 3} autre${classes.length - 3 > 1 ? 's' : ''} épreuve${classes.length - 3 > 1 ? 's' : ''}…</span>` : ''}
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-1">
+                            <span class="text-[10px] font-semibold opacity-60">${encodedCount}/${classes.length} résultat${classes.length > 1 ? 's' : ''} encodé${encodedCount > 1 ? 's' : ''}</span>
+                            <button type="button" class="card-open-detail-btn px-3.5 py-1.5 rounded-full ${st === 'finished' && encodedCount < classes.length ? 'theme-bg theme-shadow' : 'liquid-pill theme-text'} text-[11px] font-extrabold">
+                                ${st === 'finished' && encodedCount < classes.length ? '🏆 Encoder résultats ›' : 'Ouvrir la fiche ›'}
+                            </button>
+                        </div>
+                    `;
+                    card.addEventListener('click', function () { openCompDetailModal(comp.id); });
+                    card.querySelector('.card-edit-comp-btn').addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        openCompModal(comp);
+                    });
+                    card.querySelector('.card-open-detail-btn').addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        openCompDetailModal(comp.id);
+                    });
+                    return card;
+                }
 
                 function renderConcours() {
-                    const sub = state.compSubView || 'overview';
-                    const metrics = computeCompetitionMetrics('all');
-                    const todayIso = toISO(new Date());
+                    const sub = (state.compSubView === 'stats' || state.compSubView === 'budget') ? state.compSubView : 'concours';
+                    const seasons = getOrderedCompSeasons();
 
-                    if (sub === 'overview') {
+                    if (sub === 'concours') {
+                        const sBar = document.getElementById('comp-seasons-bar');
+                        sBar.innerHTML = '';
+                        const activeSid = state.activeCompSeasonId || 'all';
+
+                        const allPill = document.createElement('button');
+                        allPill.type = 'button';
+                        allPill.className = `pressable rounded-[22px] px-4 py-3 text-left flex flex-col justify-between gap-1 shrink-0 min-w-[130px] transition ${activeSid === 'all' ? 'theme-bg theme-shadow' : 'liquid-pill opacity-90'}`;
+                        allPill.innerHTML = `
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-base">🏆</span>
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${activeSid === 'all' ? 'bg-white/25' : 'liquid-card'}">${state.competitions.length}</span>
+                            </div>
+                            <p class="text-xs font-extrabold truncate">Toutes saisons</p>
+                        `;
+                        allPill.addEventListener('click', function () { state.activeCompSeasonId = 'all'; renderConcours(); });
+                        sBar.appendChild(allPill);
+
+                        seasons.forEach(function (s, idx) {
+                            const sComps = state.competitions.filter(function (c) { return c.seasonId === s.id; });
+                            const sMetrics = computeCompetitionMetrics('all', s.id);
+                            const isAct = activeSid === s.id;
+                            const card = document.createElement('div');
+                            card.setAttribute('role', 'button');
+                            card.tabIndex = 0;
+                            card.className = `pressable rounded-[22px] px-3.5 py-2.5 text-left flex flex-col justify-between gap-1.5 shrink-0 min-w-[175px] cursor-pointer transition ${isAct ? 'liquid-card theme-ring' : 'liquid-pill opacity-90'}`;
+                            card.style.borderTop = `3.5px solid ${s.color || '#7C6BB0'}`;
+                            card.innerHTML = `
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span class="text-sm">${escapeHtml(s.icon || '🏆')}</span>
+                                    <div class="flex items-center gap-0.5">
+                                        ${idx > 0 ? `<button type="button" class="s-move-left w-6 h-6 rounded-full liquid-card text-[10px] font-bold" title="Déplacer à gauche">‹</button>` : ''}
+                                        ${idx < seasons.length - 1 ? `<button type="button" class="s-move-right w-6 h-6 rounded-full liquid-card text-[10px] font-bold" title="Déplacer à droite">›</button>` : ''}
+                                        <button type="button" class="s-edit-btn w-6 h-6 rounded-full liquid-card text-[10px] font-bold" title="Renommer / modifier">✎</button>
+                                        <button type="button" class="s-del-btn w-6 h-6 rounded-full liquid-card text-[10px] font-bold text-rose-500" title="Supprimer">✕</button>
+                                    </div>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-extrabold truncate">${escapeHtml(s.name)}</p>
+                                    <p class="text-[10px] opacity-65">${sComps.length} concours${sMetrics.totalStarts ? ` • ${sMetrics.sfRate}% SF` : ''}</p>
+                                </div>
+                            `;
+                            card.addEventListener('click', function () { state.activeCompSeasonId = s.id; renderConcours(); });
+                            const ml = card.querySelector('.s-move-left');
+                            if (ml) ml.addEventListener('click', function (e) { e.stopPropagation(); moveCompSeasonOrder(s.id, -1); });
+                            const mr = card.querySelector('.s-move-right');
+                            if (mr) mr.addEventListener('click', function (e) { e.stopPropagation(); moveCompSeasonOrder(s.id, 1); });
+                            card.querySelector('.s-edit-btn').addEventListener('click', function (e) { e.stopPropagation(); openCompSeasonModal(s); });
+                            card.querySelector('.s-del-btn').addEventListener('click', function (e) { e.stopPropagation(); deleteCompSeasonById(s.id); });
+                            sBar.appendChild(card);
+                        });
+
+                        const uncategorizedCount = state.competitions.filter(function (c) { return !c.seasonId; }).length;
+                        if (uncategorizedCount > 0 && seasons.length > 0) {
+                            const nonePill = document.createElement('button');
+                            nonePill.type = 'button';
+                            nonePill.className = `pressable rounded-[22px] px-3.5 py-2.5 text-left flex flex-col justify-between gap-1 shrink-0 min-w-[125px] ${activeSid === 'none' ? 'theme-bg theme-shadow' : 'liquid-pill opacity-80'}`;
+                            nonePill.innerHTML = `<span class="text-xs font-extrabold">📁 Sans saison</span><span class="text-[10px] opacity-75">${uncategorizedCount} concours</span>`;
+                            nonePill.addEventListener('click', function () { state.activeCompSeasonId = 'none'; renderConcours(); });
+                            sBar.appendChild(nonePill);
+                        }
+
+                        const m = computeCompetitionMetrics('all', activeSid);
                         document.getElementById('comp-kpi-grid').innerHTML = `
-                            <div class="liquid-card rounded-[24px] p-4">
-                                <span class="text-[10px] font-bold uppercase opacity-60">Concours saison</span>
-                                <p class="font-editorial text-3xl font-bold mt-1">${metrics.seasonComps}</p>
+                            <div class="liquid-pill rounded-2xl px-3.5 py-2.5">
+                                <span class="text-[10px] font-bold uppercase opacity-60">Concours</span>
+                                <p class="font-editorial text-2xl font-bold mt-0.5">${m.totalComps}</p>
                             </div>
-                            <div class="liquid-card rounded-[24px] p-4">
-                                <span class="text-[10px] font-bold uppercase opacity-60">Classements</span>
-                                <p class="font-editorial text-3xl font-bold mt-1 theme-text">${metrics.rankedCount}</p>
-                            </div>
-                            <div class="liquid-card rounded-[24px] p-4">
+                            <div class="liquid-pill rounded-2xl px-3.5 py-2.5">
                                 <span class="text-[10px] font-bold uppercase opacity-60">Sans-faute</span>
-                                <p class="font-editorial text-3xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">${metrics.sfCount} <span class="text-sm font-sans opacity-70">(${metrics.sfRate}%)</span></p>
+                                <p class="font-editorial text-2xl font-bold mt-0.5 text-emerald-700 dark:text-emerald-400">${m.sfCount} <span class="text-xs font-sans opacity-70">(${m.sfRate}%)</span></p>
                             </div>
-                            <div class="liquid-card rounded-[24px] p-4">
+                            <div class="liquid-pill rounded-2xl px-3.5 py-2.5">
+                                <span class="text-[10px] font-bold uppercase opacity-60">Classements</span>
+                                <p class="font-editorial text-2xl font-bold mt-0.5 theme-text">${m.rankedCount}</p>
+                            </div>
+                            <div class="liquid-pill rounded-2xl px-3.5 py-2.5">
                                 <span class="text-[10px] font-bold uppercase opacity-60">Hauteur max</span>
-                                <p class="font-editorial text-3xl font-bold mt-1">${metrics.maxHeight ? metrics.maxHeight + ' cm' : '—'}</p>
+                                <p class="font-editorial text-2xl font-bold mt-0.5">${m.maxHeight ? m.maxHeight + ' cm' : '—'}</p>
                             </div>
                         `;
 
-                        const nextHero = document.getElementById('comp-next-hero');
-                        const nextC = metrics.upcoming[0];
-                        if (!nextC) {
-                            nextHero.innerHTML = `<div class="liquid-pill rounded-2xl p-6 text-center flex flex-col items-center gap-2.5">
-                                <span class="text-3xl">🏆</span>
-                                <p class="text-sm font-extrabold">Aucun concours à venir</p>
-                                <p class="text-xs opacity-65">Planifie ton prochain concours avec ses épreuves, reconnaissances et budget.</p>
-                                <button type="button" id="comp-empty-create" class="px-4 py-2 rounded-full theme-bg text-xs font-extrabold">+ Créer un concours</button>
-                            </div>`;
-                            document.getElementById('comp-empty-create').addEventListener('click', function () { openCompModal(null); });
-                        } else {
-                            const hNames = (nextC.horseIds || []).map(getHorseNameById).filter(Boolean).join(', ');
-                            const upCol = getModuleColor('comp_upcoming', '#7C6BB0');
-                            nextHero.innerHTML = `
-                                <div class="liquid-pill rounded-2xl p-4 flex flex-col gap-3" style="border-left:4px solid ${escapeHtml(upCol)}">
-                                    <div class="flex items-start justify-between gap-2">
-                                        <div>
-                                            <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full" style="background:${upCol}22;color:${upCol}">${escapeHtml(nextC.discipline)} • ${escapeHtml(nextC.compType)}</span>
-                                            <h4 class="text-lg font-extrabold mt-1">${escapeHtml(nextC.name)}</h4>
-                                            <p class="text-xs opacity-75">📅 ${escapeHtml(nextC.startDate)}${nextC.endDate && nextC.endDate !== nextC.startDate ? ' → ' + escapeHtml(nextC.endDate) : ''} • 📍 ${escapeHtml(nextC.venue || nextC.address || 'Lieu')}</p>
-                                            <p class="text-xs font-bold mt-1">🐴 ${escapeHtml(hNames || 'Non assigné')}</p>
-                                        </div>
-                                        <button type="button" id="btn-edit-next-comp" class="px-3 py-1.5 rounded-full liquid-card text-xs font-bold shrink-0">✎ Modifier</button>
-                                    </div>
-                                    <div class="flex flex-col gap-1.5 pt-2 border-t border-current/10">
-                                        <span class="text-[10px] font-bold uppercase opacity-60">Épreuves engagées</span>
-                                        ${(nextC.classes || []).map(function (cl) {
-                                            return `<div class="flex items-center justify-between gap-2 text-xs liquid-card rounded-xl px-3 py-2">
-                                                <span class="font-bold truncate">${escapeHtml(cl.name || 'Épreuve')}${cl.height ? ` (${cl.height} cm)` : ''}${cl.startNumber ? ` • N°${escapeHtml(cl.startNumber)}` : ''}</span>
-                                                <span class="opacity-70 shrink-0">${escapeHtml(cl.time || '')}</span>
-                                            </div>`;
-                                        }).join('')}
-                                    </div>
-                                </div>
-                            `;
-                            document.getElementById('btn-edit-next-comp').addEventListener('click', function () { openCompModal(nextC); });
-                        }
-
-                        const latestWrap = document.getElementById('comp-latest-results');
-                        latestWrap.innerHTML = '';
-                        if (!metrics.recentResults.length) {
-                            latestWrap.innerHTML = `<p class="text-xs opacity-65 py-4 text-center">Aucun résultat saisi pour le moment.</p>`;
-                        } else {
-                            metrics.recentResults.slice(0, 5).forEach(function (item) {
-                                const row = document.createElement('div');
-                                row.className = 'pressable liquid-pill rounded-2xl p-3 flex items-center justify-between gap-2 cursor-pointer';
-                                row.innerHTML = `
-                                    <div class="min-w-0">
-                                        <p class="text-xs font-extrabold truncate">${escapeHtml(item.comp.name)} — ${escapeHtml(item.cls.name || 'Épreuve')}${item.cls.height ? ` (${item.cls.height} cm)` : ''}</p>
-                                        <p class="text-[10px] opacity-65 truncate">${escapeHtml(item.date)} • ${escapeHtml(getHorseNameById(item.cls.horseId) || 'Cheval')}</p>
-                                    </div>
-                                    ${getResultBadgeHtml(item.cls.result)}
-                                `;
-                                row.addEventListener('click', function () { openCompResultModal(item.comp.id, item.cls.id); });
-                                latestWrap.appendChild(row);
-                            });
-                        }
-                    } else if (sub === 'list') {
-                        // Remplir les filtres dynamiquement en conservant la valeur sélectionnée
                         const fh = document.getElementById('comp-filter-horse');
                         const fy = document.getElementById('comp-filter-year');
                         const fd = document.getElementById('comp-filter-discipline');
+                        const fl = document.getElementById('comp-filter-level');
                         const fht = document.getElementById('comp-filter-height');
                         const fr = document.getElementById('comp-filter-result');
                         const fv = document.getElementById('comp-filter-venue');
 
-                        const curH = fh.value || 'all', curY = fy.value || 'all', curD = fd.value || 'all', curHt = fht.value || 'all';
-                        fh.innerHTML = `<option value="all">Tous chevaux</option>` + state.horses.map(function (h) { return `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)}</option>`; }).join('');
+                        const curH = fh.value || 'all', curY = fy.value || 'all', curD = fd.value || 'all', curL = fl.value || 'all', curHt = fht.value || 'all';
+                        fh.innerHTML = `<option value="all">🐴 Tous chevaux</option>` + state.horses.map(function (h) { return `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)}</option>`; }).join('');
                         fh.value = curH;
 
                         const years = Array.from(new Set(state.competitions.map(function (c) { return String(c.startDate || '').slice(0, 4); }).filter(Boolean))).sort().reverse();
@@ -15937,21 +16823,30 @@
                         fd.innerHTML = `<option value="all">Disciplines</option>` + discs.map(function (d) { return `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`; }).join('');
                         fd.value = curD;
 
+                        const levels = Array.from(new Set(['Régional', 'Communautaire', 'National', 'International', 'Entraînement', 'Jeunes Chevaux', 'Poney'].concat(state.competitions.map(function (c) { return c.compType; }).filter(Boolean))));
+                        fl.innerHTML = `<option value="all">Tous niveaux (BE)</option>` + levels.map(function (lv) { return `<option value="${escapeHtml(lv)}">${escapeHtml(lv)}</option>`; }).join('');
+                        fl.value = curL;
+
                         const heights = Array.from(new Set([].concat.apply([], state.competitions.map(function (c) {
                             return (c.classes || []).map(function (cl) { return cl.height; }).filter(Boolean);
                         })))).sort(function (a, b) { return Number(a) - Number(b); });
-                        fht.innerHTML = `<option value="all">Hauteurs</option>` + heights.map(function (h) { return `<option value="${escapeHtml(h)}">${escapeHtml(h)} cm</option>`; }).join('');
+                        fht.innerHTML = `<option value="all">Hauteurs (cm)</option>` + heights.map(function (h) { return `<option value="${escapeHtml(h)}">${escapeHtml(h)} cm</option>`; }).join('');
                         fht.value = curHt;
 
                         const qVenue = (fv.value || '').trim().toLowerCase();
                         const resFilter = fr.value || 'all';
+                        const hasExtraActive = fy.value !== 'all' || fd.value !== 'all' || fl.value !== 'all' || fht.value !== 'all' || resFilter !== 'all';
+                        const dotEl = document.getElementById('comp-filters-active-dot');
+                        if (dotEl) dotEl.classList.toggle('hidden', !hasExtraActive);
 
                         const filtered = state.competitions.filter(function (c) {
+                            const matchSeason = activeSid === 'all' || (activeSid === 'none' ? !c.seasonId : c.seasonId === activeSid);
                             const matchH = fh.value === 'all' || (c.horseIds || []).includes(fh.value) || (c.classes || []).some(function (cl) { return cl.horseId === fh.value; });
                             const matchY = fy.value === 'all' || String(c.startDate || '').startsWith(fy.value);
                             const matchD = fd.value === 'all' || c.discipline === fd.value;
+                            const matchL = fl.value === 'all' || c.compType === fl.value;
                             const matchHt = fht.value === 'all' || (c.classes || []).some(function (cl) { return String(cl.height) === fht.value; });
-                            const matchV = !qVenue || (c.venue || '').toLowerCase().includes(qVenue) || (c.name || '').toLowerCase().includes(qVenue) || (c.address || '').toLowerCase().includes(qVenue);
+                            const matchV = !qVenue || (c.venue || '').toLowerCase().includes(qVenue) || (c.city || '').toLowerCase().includes(qVenue) || (c.name || '').toLowerCase().includes(qVenue) || (c.federation || '').toLowerCase().includes(qVenue);
                             const matchR = resFilter === 'all' || (c.classes || []).some(function (cl) {
                                 const r = cl.result;
                                 if (resFilter === 'pending') return !r || !r.status;
@@ -15960,72 +16855,62 @@
                                 if (resFilter === 'elim') return r.status === 'elim' || r.status === 'abandon';
                                 return r.status === resFilter;
                             });
-                            return matchH && matchY && matchD && matchHt && matchV && matchR;
-                        }).sort(function (a, b) { return (b.startDate || '').localeCompare(a.startDate || ''); });
+                            return matchSeason && matchH && matchY && matchD && matchL && matchHt && matchV && matchR;
+                        });
 
-                        const listEl = document.getElementById('comp-cards-list');
-                        listEl.innerHTML = '';
-                        if (!filtered.length) {
-                            listEl.innerHTML = `<div class="liquid-card rounded-[26px] p-8 text-center text-xs opacity-70">Aucun concours ne correspond à ces filtres.</div>`;
+                        const upcomingList = filtered
+                            .filter(function (c) { return getCompStatus(c) !== 'finished'; })
+                            .sort(function (a, b) { return (a.startDate || '').localeCompare(b.startDate || ''); });
+                        const finishedList = filtered
+                            .filter(function (c) { return getCompStatus(c) === 'finished'; })
+                            .sort(function (a, b) { return (b.startDate || '').localeCompare(a.startDate || ''); });
+
+                        document.getElementById('comp-upcoming-count').textContent = String(upcomingList.length);
+                        document.getElementById('comp-finished-count').textContent = String(finishedList.length);
+
+                        const upEl = document.getElementById('comp-upcoming-list');
+                        upEl.innerHTML = '';
+                        if (!upcomingList.length) {
+                            upEl.innerHTML = `<div class="lg:col-span-2 liquid-card rounded-[26px] p-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                <div class="flex items-center gap-3 text-center sm:text-left">
+                                    <span class="w-11 h-11 rounded-2xl theme-soft flex items-center justify-center text-xl shrink-0">🏆</span>
+                                    <div>
+                                        <p class="text-sm font-extrabold">Aucun concours à venir dans cette sélection</p>
+                                        <p class="text-xs opacity-65 mt-0.5">Planifie ton prochain Régional, Communautaire, National ou International en 1 clic.</p>
+                                    </div>
+                                </div>
+                                <button type="button" id="btn-empty-add-comp" class="px-4 py-2 rounded-full theme-bg theme-shadow text-xs font-extrabold shrink-0">+ Ajouter un concours</button>
+                            </div>`;
+                            document.getElementById('btn-empty-add-comp').addEventListener('click', function () { openCompModal(null); });
                         } else {
-                            filtered.forEach(function (comp) {
-                                const isPast = (comp.endDate || comp.startDate || '') < todayIso;
-                                const accentCol = isPast ? getModuleColor('comp_finished', '#64748B') : getModuleColor('comp_upcoming', '#7C6BB0');
-                                const totalB = getCompTotalBudget(comp);
-                                const card = document.createElement('div');
-                                card.className = 'liquid-card rounded-[28px] p-5 flex flex-col gap-3.5';
-                                card.style.borderLeft = `4px solid ${accentCol}`;
-                                card.innerHTML = `
-                                    <div class="flex items-start justify-between gap-2 flex-wrap">
-                                        <div>
-                                            <div class="flex items-center gap-1.5 flex-wrap">
-                                                <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full" style="background:${accentCol}22;color:${accentCol}">${isPast ? 'Terminé' : 'À venir'}</span>
-                                                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full liquid-pill">${escapeHtml(comp.discipline || 'CSO')} • ${escapeHtml(comp.compType || '')}</span>
-                                                ${totalB > 0 ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full theme-soft">${formatEuro(totalB)}</span>` : ''}
-                                            </div>
-                                            <h4 class="text-base sm:text-lg font-extrabold mt-1">${escapeHtml(comp.name)}</h4>
-                                            <p class="text-xs opacity-70">📅 ${escapeHtml(comp.startDate)}${comp.endDate && comp.endDate !== comp.startDate ? ' → ' + escapeHtml(comp.endDate) : ''} • 📍 ${escapeHtml(comp.venue || comp.address || 'Lieu non précisé')}</p>
-                                        </div>
-                                        <button type="button" class="edit-comp-btn px-3.5 py-1.5 rounded-full liquid-pill text-xs font-bold shrink-0">✎ Modifier</button>
-                                    </div>
-                                    <div class="flex flex-col gap-2">
-                                        ${(comp.classes || []).map(function (cl) {
-                                            return `<div class="liquid-pill rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                                <div class="min-w-0">
-                                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                                        <span class="text-xs font-extrabold">${escapeHtml(cl.name || 'Épreuve')}${cl.height ? ` (${cl.height} cm)` : ''}</span>
-                                                        ${cl.category ? `<span class="text-[10px] opacity-70">• ${escapeHtml(cl.category)}</span>` : ''}
-                                                        ${cl.horseId ? `<span class="text-[10px] font-bold theme-text">• ${escapeHtml(getHorseNameById(cl.horseId))}</span>` : ''}
-                                                    </div>
-                                                    <p class="text-[10px] opacity-65 mt-0.5">${escapeHtml(cl.date || comp.startDate)}${cl.time ? ' à ' + escapeHtml(cl.time) : ''}${cl.startNumber ? ' • Dossard ' + escapeHtml(cl.startNumber) : ''}${cl.walkTime ? ' • Reco ' + escapeHtml(cl.walkTime) : ''}</p>
-                                                    ${cl.result && cl.result.comment ? `<p class="text-[11px] opacity-80 italic mt-1">« ${escapeHtml(cl.result.comment)} »</p>` : ''}
-                                                </div>
-                                                <div class="flex items-center gap-2 shrink-0">
-                                                    ${getResultBadgeHtml(cl.result)}
-                                                    <button type="button" data-res-cls="${escapeHtml(cl.id)}" class="open-res-btn px-3 py-1.5 rounded-full theme-bg text-[11px] font-extrabold">${cl.result && cl.result.status ? 'Modifier résultat' : '+ Résultat'}</button>
-                                                </div>
-                                            </div>`;
-                                        }).join('')}
-                                    </div>
-                                `;
-                                card.querySelector('.edit-comp-btn').addEventListener('click', function () { openCompModal(comp); });
-                                card.querySelectorAll('.open-res-btn').forEach(function (rb) {
-                                    rb.addEventListener('click', function () { openCompResultModal(comp.id, rb.getAttribute('data-res-cls')); });
-                                });
-                                listEl.appendChild(card);
-                            });
+                            upcomingList.forEach(function (c) { upEl.appendChild(buildCompCardElement(c)); });
+                        }
+
+                        const finEl = document.getElementById('comp-finished-list');
+                        finEl.innerHTML = '';
+                        if (!finishedList.length) {
+                            finEl.innerHTML = `<div class="lg:col-span-2 liquid-card rounded-[26px] p-6 text-center text-xs opacity-65">Aucun concours terminé ici pour le moment. Dès qu'une date est passée, tu pourras encoder tes résultats directement depuis sa fiche !</div>`;
+                        } else {
+                            finishedList.forEach(function (c) { finEl.appendChild(buildCompCardElement(c)); });
                         }
                     } else if (sub === 'stats') {
+                        const ss = document.getElementById('comp-stats-season');
                         const sh = document.getElementById('comp-stats-horse');
-                        const prev = sh.value || 'all';
-                        sh.innerHTML = `<option value="all">Tous mes chevaux</option>` + state.horses.map(function (h) { return `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)}</option>`; }).join('');
-                        sh.value = prev;
-                        const m = computeCompetitionMetrics(sh.value);
+                        const prevS = ss.value || 'all';
+                        const prevH = sh.value || 'all';
+                        ss.innerHTML = buildSeasonOptionsHtml(prevS, true);
+                        ss.value = prevS;
+                        sh.innerHTML = `<option value="all">🐴 Tous mes chevaux</option>` + state.horses.map(function (h) { return `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)}</option>`; }).join('');
+                        sh.value = prevH;
+
+                        const m = computeCompetitionMetrics(sh.value, ss.value);
                         document.getElementById('comp-stats-summary').innerHTML = `
-                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Participations</span><p class="font-editorial text-3xl font-bold mt-1">${m.totalStarts}</p></div>
-                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Taux sans-faute</span><p class="font-editorial text-3xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">${m.sfRate}%</p></div>
-                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Classements</span><p class="font-editorial text-3xl font-bold mt-1 theme-text">${m.rankedCount}</p></div>
-                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Hauteur max</span><p class="font-editorial text-3xl font-bold mt-1">${m.maxHeight ? m.maxHeight + ' cm' : '—'}</p></div>
+                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Concours</span><p class="font-editorial text-2xl sm:text-3xl font-bold mt-1">${m.totalComps}</p></div>
+                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Épreuves</span><p class="font-editorial text-2xl sm:text-3xl font-bold mt-1">${m.totalStarts}</p></div>
+                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Sans-faute</span><p class="font-editorial text-2xl sm:text-3xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">${m.sfCount} <span class="text-xs font-sans opacity-70">(${m.sfRate}%)</span></p></div>
+                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Classements</span><p class="font-editorial text-2xl sm:text-3xl font-bold mt-1 theme-text">${m.rankedCount}</p></div>
+                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Hauteur max</span><p class="font-editorial text-2xl sm:text-3xl font-bold mt-1">${m.maxHeight ? m.maxHeight + ' cm' : '—'}</p></div>
+                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Gains totaux</span><p class="font-editorial text-2xl sm:text-3xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">+${formatEuro(m.totalWinnings)}</p></div>
                         `;
                         const hPts = m.heightPoints.map(function (p) { return { date: p.date, label: p.label, value: p.height }; });
                         document.getElementById('comp-chart-heights').innerHTML = buildSimpleSvgLineChart(hPts, ' cm', getModuleColor('comp_upcoming', '#7C6BB0'));
@@ -16043,41 +16928,94 @@
                                 <div class="flex justify-between text-xs font-bold mb-1"><span>${b.label}</span><span>${b.count} (${pct}%)</span></div>
                                 <div class="w-full h-2.5 rounded-full bg-current/10 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:${b.col}"></div></div>
                             </div>`;
-                        }).join('') : `<p class="text-xs opacity-65 py-6 text-center">Enregistre tes premiers résultats pour visualiser ta régularité.</p>`;
+                        }).join('') : `<p class="text-xs opacity-65 py-6 text-center">Encode tes premiers résultats pour visualiser ta régularité.</p>`;
+
+                        const bestWrap = document.getElementById('comp-best-results');
+                        bestWrap.innerHTML = '';
+                        if (!m.bestResults.length) {
+                            bestWrap.innerHTML = `<p class="text-xs opacity-65 py-4 text-center">Aucun résultat encodé pour cette sélection.</p>`;
+                        } else {
+                            m.bestResults.slice(0, 5).forEach(function (item) {
+                                const rider = (item.cls.result && item.cls.result.riderName) || item.cls.riderName || '';
+                                const row = document.createElement('div');
+                                row.className = 'pressable liquid-pill rounded-2xl p-3 flex items-center justify-between gap-2 cursor-pointer';
+                                row.innerHTML = `
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-extrabold truncate">${escapeHtml(item.comp.name)} — ${escapeHtml(item.cls.name || 'Épreuve')}${item.cls.height ? ` (${item.cls.height} cm)` : ''}</p>
+                                        <p class="text-[10px] opacity-65 truncate">${escapeHtml(item.date)} • ${escapeHtml(getHorseNameById(item.cls.horseId) || 'Cheval')}${rider ? ' • 🏇 ' + escapeHtml(rider) : ''}</p>
+                                    </div>
+                                    ${getResultBadgeHtml(item.cls.result)}
+                                `;
+                                row.addEventListener('click', function () { openCompDetailModal(item.comp.id); });
+                                bestWrap.appendChild(row);
+                            });
+                        }
+
+                        const bhWrap = document.getElementById('comp-breakdown-horses');
+                        bhWrap.innerHTML = state.horses.length ? state.horses.map(function (h) {
+                            const hm = computeCompetitionMetrics(h.id, ss.value);
+                            return `<div class="liquid-pill rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                                <span class="font-extrabold truncate">🐴 ${escapeHtml(h.name)}</span>
+                                <span class="opacity-80 shrink-0">${hm.totalStarts} ép. • <strong class="text-emerald-700 dark:text-emerald-400">${hm.sfCount} SF (${hm.sfRate}%)</strong> • ${hm.rankedCount} cl.</span>
+                            </div>`;
+                        }).join('') : `<p class="text-xs opacity-60">Ajoute un cheval pour voir le bilan individuel.</p>`;
+
+                        const bsWrap = document.getElementById('comp-breakdown-seasons');
+                        bsWrap.innerHTML = seasons.length ? seasons.map(function (s) {
+                            const sm = computeCompetitionMetrics(sh.value, s.id);
+                            return `<div class="liquid-pill rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs" style="border-left:3px solid ${escapeHtml(s.color || '#7C6BB0')}">
+                                <span class="font-extrabold truncate">${escapeHtml(s.icon || '🏆')} ${escapeHtml(s.name)}</span>
+                                <span class="opacity-80 shrink-0">${sm.totalComps} conc. • ${sm.totalStarts} ép. • <strong>${sm.sfRate}% SF</strong></span>
+                            </div>`;
+                        }).join('') : `<p class="text-xs opacity-60">Crée des saisons pour comparer ton évolution saison par saison.</p>`;
                     } else if (sub === 'budget') {
-                        const sums = { entry: 0, transport: 0, box: 0, lodging: 0, misc: 0 };
-                        state.competitions.forEach(function (c) {
+                        const bs = document.getElementById('comp-budget-season');
+                        const prevBs = bs.value || 'all';
+                        bs.innerHTML = buildSeasonOptionsHtml(prevBs, true);
+                        bs.value = prevBs;
+
+                        const scopedComps = state.competitions.filter(function (c) {
+                            return bs.value === 'all' || (bs.value === '' ? !c.seasonId : c.seasonId === bs.value);
+                        });
+                        const sums = { entry: 0, transport: 0, box: 0, lodging: 0, misc: 0, winnings: 0 };
+                        scopedComps.forEach(function (c) {
                             const b = c.budget || {};
                             sums.entry += Number(b.entry) || 0;
                             sums.transport += Number(b.transport) || 0;
                             sums.box += Number(b.box) || 0;
                             sums.lodging += Number(b.lodging) || 0;
                             sums.misc += Number(b.misc) || 0;
+                            sums.winnings += getCompWinnings(c);
                         });
                         const grandTotal = sums.entry + sums.transport + sums.box + sums.lodging + sums.misc;
                         document.getElementById('comp-budget-kpis').innerHTML = `
-                            <div class="col-span-2 lg:col-span-1 liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Total saison</span><p class="font-editorial text-3xl font-bold mt-1 theme-text">${formatEuro(grandTotal)}</p></div>
+                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Dépenses</span><p class="font-editorial text-2xl font-bold mt-1 theme-text">${formatEuro(grandTotal)}</p></div>
+                            <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Gains</span><p class="font-editorial text-2xl font-bold mt-1 text-emerald-700 dark:text-emerald-400">+${formatEuro(sums.winnings)}</p></div>
                             <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Engagements</span><p class="font-editorial text-2xl font-bold mt-1">${formatEuro(sums.entry)}</p></div>
                             <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Transport</span><p class="font-editorial text-2xl font-bold mt-1">${formatEuro(sums.transport)}</p></div>
                             <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Boxes</span><p class="font-editorial text-2xl font-bold mt-1">${formatEuro(sums.box)}</p></div>
                             <div class="liquid-card rounded-2xl p-4"><span class="text-[10px] font-bold uppercase opacity-60">Héb. & Divers</span><p class="font-editorial text-2xl font-bold mt-1">${formatEuro(sums.lodging + sums.misc)}</p></div>
                         `;
                         const bList = document.getElementById('comp-budget-list');
-                        bList.innerHTML = state.competitions.length ? state.competitions.slice().sort(function (a, b) { return (b.startDate || '').localeCompare(a.startDate || ''); }).map(function (c) {
+                        bList.innerHTML = scopedComps.length ? scopedComps.slice().sort(function (a, b) { return (b.startDate || '').localeCompare(a.startDate || ''); }).map(function (c) {
                             const tot = getCompTotalBudget(c);
+                            const win = getCompWinnings(c);
                             const plan = Number(c.budgetPlan || 0);
                             return `<div class="liquid-pill rounded-2xl p-3.5 flex items-center justify-between gap-2">
                                 <div class="min-w-0">
                                     <p class="text-xs sm:text-sm font-extrabold truncate">${escapeHtml(c.name)}</p>
-                                    <p class="text-[11px] opacity-65">${escapeHtml(c.startDate || '')}${plan > 0 ? ` • Prévu : ${formatEuro(plan)}` : ''}</p>
+                                    <p class="text-[11px] opacity-65">${escapeHtml(c.startDate || '')} • ${escapeHtml(c.compType || 'Régional')}${plan > 0 ? ` • Prévu : ${formatEuro(plan)}` : ''}</p>
                                 </div>
-                                <span class="text-sm font-extrabold theme-text shrink-0">${formatEuro(tot)}</span>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    ${win > 0 ? `<span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">+${formatEuro(win)}</span>` : ''}
+                                    <span class="text-sm font-extrabold theme-text">-${formatEuro(tot)}</span>
+                                </div>
                             </div>`;
-                        }).join('') : `<p class="text-xs opacity-65 text-center py-4">Aucun budget concours enregistré.</p>`;
+                        }).join('') : `<p class="text-xs opacity-65 text-center py-4">Aucun budget concours enregistré pour cette saison.</p>`;
                     }
                 }
 
-                ['comp-filter-horse', 'comp-filter-year', 'comp-filter-discipline', 'comp-filter-height', 'comp-filter-result', 'comp-stats-horse'].forEach(function (id) {
+                ['comp-filter-horse', 'comp-filter-year', 'comp-filter-discipline', 'comp-filter-level', 'comp-filter-height', 'comp-filter-result', 'comp-stats-horse', 'comp-stats-season', 'comp-budget-season'].forEach(function (id) {
                     const el = document.getElementById(id);
                     if (el) el.addEventListener('change', renderConcours);
                 });
@@ -17440,6 +18378,7 @@
                         quickNotes: state.quickNotes || [],
                         structuredContacts: state.structuredContacts || [],
                         competitions: state.competitions,
+                        compSeasons: state.compSeasons || [],
                         healthProfiles: state.healthProfiles,
                         healthCares: state.healthCares,
                         healthDocs: state.healthDocs,
@@ -17491,6 +18430,7 @@
                             if (typeof d.rations === 'string' && !state.rations) state.rations = d.rations;
                             if (d.horseRations && typeof d.horseRations === 'object') state.horseRations = Object.assign({}, state.horseRations || {}, d.horseRations);
                             if (Array.isArray(d.competitions)) state.competitions = mergeById(state.competitions, d.competitions);
+                            if (Array.isArray(d.compSeasons)) state.compSeasons = mergeById(state.compSeasons || [], d.compSeasons);
                             if (d.healthProfiles && typeof d.healthProfiles === 'object') state.healthProfiles = Object.assign({}, state.healthProfiles, d.healthProfiles);
                             if (Array.isArray(d.healthCares)) state.healthCares = mergeById(state.healthCares, d.healthCares);
                             if (Array.isArray(d.healthDocs)) state.healthDocs = mergeById(state.healthDocs, d.healthDocs);
@@ -17545,26 +18485,33 @@
                             { id: 'e_demo_3', title: 'Visite Maréchal-ferrant', date: tomorrowIso, time: '09:30', horseId: 'h_demo_1', type: 'marechal', duration: 40, flow: 'expense', cost: 110, paid: false, notes: 'Ferrure complète' }
                         ];
                     }
+                    if (!state.compSeasons || !state.compSeasons.length) {
+                        state.compSeasons = [
+                            { id: 'season_demo_2026', name: 'Saison 2026', icon: '🌞', color: '#7C6BB0', order: 0 },
+                            { id: 'season_demo_hiver', name: 'Hivernale 2026-2027', icon: '❄️', color: '#25557A', order: 1 }
+                        ];
+                    }
                     if (!state.competitions.length) {
                         const nextWk = toISO(addDays(new Date(), 9));
                         const lastMo = toISO(addDays(new Date(), -24));
                         state.competitions = [
                             {
-                                id: 'comp_demo_1', name: 'CSO d\'Hiver — Haras de Jardy', venue: 'Haras de Jardy', organizer: 'FFE Club',
-                                address: 'Marnes-la-Coquette', startDate: lastMo, endDate: lastMo, compType: 'Amateur', discipline: 'CSO',
-                                horseIds: ['h_demo_1'], notes: 'Très bon rythme', budgetPlan: 120,
-                                budget: { entry: 48, transport: 35, box: 0, lodging: 0, misc: 12 },
+                                id: 'comp_demo_1', seasonId: 'season_demo_2026', name: 'Jumping Régional — Gesves', venue: 'École Provinciale de Gesves', city: 'Gesves', organizer: 'Cercle de Gesves',
+                                federation: 'LEWB', address: 'Gesves', startDate: lastMo, startTime: '09:00', endDate: lastMo, compType: 'Régional', discipline: 'CSO',
+                                horseIds: ['h_demo_1'], notes: 'Très bon rythme sur la piste extérieure', budgetPlan: 100,
+                                budget: { entry: 35, transport: 30, box: 0, lodging: 0, misc: 10 },
                                 classes: [
-                                    { id: 'cls_d1', name: 'Amateur 2 GP', height: '105', category: 'Grand Prix', date: lastMo, time: '11:00', horseId: 'h_demo_1', startNumber: '14', walkTime: '10:15', result: { status: 'sf', penalties: 0, poles: 0, refusals: 0, runouts: 0, timeTaken: '62.40', timeAllowed: '70.00', rank: 3, totalEntries: 38, comment: 'Super galop, très à l\'écoute !' } }
+                                    { id: 'cls_d1', name: '1m05 Barème A', height: '105', category: 'Barème A au chrono', date: lastMo, time: '11:00', horseId: 'h_demo_1', riderName: 'Emma', entryFee: '35', startNumber: '14', walkTime: '10:15', result: { status: 'sf', penalties: 0, poles: 0, refusals: 0, runouts: 0, timeTaken: '62.40', timeAllowed: '70.00', rank: 3, totalEntries: 38, winnings: 45, riderName: 'Emma', comment: 'Super galop, très à l\'écoute !' } }
                                 ]
                             },
                             {
-                                id: 'comp_demo_2', name: 'Tournée de Printemps', venue: 'Pôle Équestre', organizer: 'Écuries du Parc',
-                                address: 'Fontainebleau', startDate: nextWk, endDate: nextWk, compType: 'Amateur', discipline: 'CSO',
-                                horseIds: ['h_demo_1', 'h_demo_2'], notes: 'Prévoir guêtres blanches', budgetPlan: 180,
-                                budget: { entry: 65, transport: 40, box: 50, lodging: 0, misc: 15 },
+                                id: 'comp_demo_2', seasonId: 'season_demo_hiver', name: 'CSO Communautaire — Ghlin', venue: 'Pôle Équestre de Ghlin', city: 'Ghlin (Mons)', organizer: 'GHCR',
+                                federation: 'GHCR', address: 'Ghlin (Mons)', startDate: nextWk, startTime: '08:30', endDate: nextWk, compType: 'Communautaire', discipline: 'CSO',
+                                horseIds: ['h_demo_1', 'h_demo_2'], notes: 'Prévoir guêtres blanches', budgetPlan: 160,
+                                budget: { entry: 55, transport: 35, box: 45, lodging: 0, misc: 15 },
                                 classes: [
-                                    { id: 'cls_d2', name: 'Amateur 2 Spéciale', height: '110', category: 'Spéciale', date: nextWk, time: '10:30', horseId: 'h_demo_1', startNumber: '8', walkTime: '09:45', result: null }
+                                    { id: 'cls_d2', name: '1m10 Deux phases', height: '110', category: 'Deux phases', date: nextWk, time: '10:30', horseId: 'h_demo_1', riderName: 'Emma', entryFee: '30', startNumber: '8', walkTime: '09:45', result: null },
+                                    { id: 'cls_d3', name: '1m00 Barème A', height: '100', category: 'Barème A au chrono', date: nextWk, time: '13:15', horseId: 'h_demo_2', riderName: 'Sophie Lefèvre', entryFee: '25', startNumber: '22', walkTime: '12:30', result: null }
                                 ]
                             }
                         ];
