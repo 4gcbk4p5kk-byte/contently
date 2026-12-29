@@ -1727,29 +1727,29 @@
         <!-- =============================================================== -->
         <!-- ONGLET 5 : ALBUMS PHOTOS & VIDÉOS — GALERIE VISUELLE (v3.0)     -->
         <!-- =============================================================== -->
-        <section id="tab-albums" class="tab-view hidden flex-col gap-5 sm:gap-6">
-            <!-- Barre unique épurée : Vue + Cheval + Importer -->
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <div class="grid grid-cols-3 gap-1 p-1 rounded-full liquid-card w-full sm:w-auto sm:min-w-[300px]">
-                        <button type="button" data-album-sub="gallery" class="album-sub-btn py-2 px-3 rounded-full text-[11px] sm:text-xs font-extrabold theme-bg theme-shadow truncate">🖼️ Galerie</button>
-                        <button type="button" data-album-sub="timeline" class="album-sub-btn py-2 px-3 rounded-full text-[11px] sm:text-xs font-bold opacity-75 truncate">⏳ Timeline</button>
-                        <button type="button" data-album-sub="compare" class="album-sub-btn py-2 px-3 rounded-full text-[11px] sm:text-xs font-bold opacity-75 truncate">⚖️ Avant / Après</button>
+        <section id="tab-albums" class="tab-view hidden flex-col gap-3.5 sm:gap-5">
+            <!-- Barre unique épurée : Vue + Actions principales (cachées si déjà dans un album pour éviter les doublons) -->
+            <div class="flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="grid grid-cols-3 gap-1 p-1 rounded-full liquid-card w-full sm:w-auto sm:min-w-[290px]">
+                        <button type="button" data-album-sub="gallery" class="album-sub-btn py-1.5 px-3 rounded-full text-[11px] sm:text-xs font-extrabold theme-bg theme-shadow truncate">🖼️ Galerie</button>
+                        <button type="button" data-album-sub="timeline" class="album-sub-btn py-1.5 px-3 rounded-full text-[11px] sm:text-xs font-bold opacity-75 truncate">⏳ Timeline</button>
+                        <button type="button" data-album-sub="compare" class="album-sub-btn py-1.5 px-3 rounded-full text-[11px] sm:text-xs font-bold opacity-75 truncate">⚖️ Avant / Après</button>
                     </div>
-                    <div id="albums-horse-selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+                    <div id="albums-top-actions" class="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+                        <button type="button" id="btn-open-new-album-cat" class="h-9 px-3.5 rounded-full liquid-card text-xs font-bold">+ Album</button>
+                        <button type="button" id="btn-open-upload-media" class="h-9 px-4 rounded-full theme-bg theme-shadow text-xs font-extrabold flex items-center gap-1.5">
+                            <span>📸</span><span>+ Photo / Vidéo</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="flex items-center gap-2 shrink-0 self-end lg:self-auto">
-                    <button type="button" id="btn-open-new-album-cat" class="h-10 px-3.5 rounded-full liquid-card text-xs font-bold">+ Nouvel album</button>
-                    <button type="button" id="btn-open-upload-media" class="h-10 px-4 rounded-full theme-bg theme-shadow text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
-                        <span>📸</span><span>Ajouter une photo</span>
-                    </button>
-                </div>
+                <div id="albums-horse-selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
             </div>
 
-            <!-- Sous-vue 1 : Galerie & Couvertures d'Albums (Style Apple Photos) -->
-            <div id="albums-panel-gallery" class="flex flex-col gap-6">
-                <!-- Grille visuelle des couvertures d'albums (Style Apple Photos) -->
-                <div id="albums-covers-section" class="flex flex-col gap-3.5">
+            <!-- Sous-vue 1 : Galerie & Couvertures d'Albums (Style Apple Photos épuré) -->
+            <div id="albums-panel-gallery" class="flex flex-col gap-3.5 sm:gap-5">
+                <!-- Grille visuelle des couvertures d'albums -->
+                <div id="albums-covers-section" class="flex flex-col gap-3">
                     <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="flex items-center gap-2">
                             <h3 class="text-sm sm:text-base font-extrabold">Mes albums</h3>
@@ -1757,94 +1757,98 @@
                         </div>
                         <div class="flex items-center gap-2 flex-wrap">
                             <input type="search" id="album-covers-search" placeholder="Filtrer mes albums..." class="hidden w-40 sm:w-48 h-8 px-3 rounded-full liquid-pill text-xs font-semibold focus:outline-none">
-                            <button type="button" id="btn-restore-default-albums" class="hidden px-3 py-1 rounded-full liquid-pill text-[11px] font-bold opacity-80">↺ Restaurer par défaut</button>
+                            <button type="button" id="btn-restore-default-albums" class="hidden px-3 py-1 rounded-full liquid-pill text-[11px] font-bold opacity-80">↺ Restaurer</button>
                         </div>
                     </div>
-                    <div id="albums-covers-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
+                    <div id="albums-covers-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
                 </div>
 
-                <!-- En-tête d'un album ou dossier ouvert (fil d'Ariane clair + actions rapides) -->
-                <div id="albums-open-header" class="hidden liquid-card rounded-[24px] p-4 flex flex-col gap-3">
-                    <!-- Fil d'Ariane cliquable (Albums › Album › Dossier › Sous-dossier) -->
-                    <div id="albums-breadcrumb" class="flex items-center gap-1.5 flex-wrap text-xs"></div>
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <button type="button" id="btn-album-back-all" class="h-9 px-3.5 rounded-full liquid-pill text-xs font-extrabold shrink-0">‹ Retour</button>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span id="album-open-dot" class="w-3 h-3 rounded-full shrink-0"></span>
-                                    <h3 id="album-open-title" class="text-base sm:text-lg font-extrabold truncate">Album</h3>
-                                </div>
-                                <p id="album-open-count" class="text-[11px] opacity-65">0 souvenir</p>
+                <!-- En-tête compact d'un album ou dossier ouvert (2 lignes sobres, style Apple Photos) -->
+                <div id="albums-open-header" class="hidden liquid-card rounded-[22px] p-3.5 flex flex-col gap-2.5">
+                    <!-- Ligne 1 : Retour + Fil d'Ariane sur 1 ligne défilable + actions discrètes -->
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                            <button type="button" id="btn-album-back-all" class="h-8 px-2.5 rounded-full liquid-pill text-xs font-extrabold shrink-0">‹ Retour</button>
+                            <div id="albums-breadcrumb" class="flex items-center gap-1 overflow-x-auto no-scrollbar text-[11px] min-w-0"></div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" id="btn-album-folder-open-comp" class="hidden h-8 px-2.5 rounded-full theme-soft theme-text text-[11px] font-extrabold shrink-0">🏆 Fiche ›</button>
+                            <button type="button" id="btn-album-rename-open" class="w-8 h-8 rounded-full liquid-pill text-xs font-bold flex items-center justify-center" title="Modifier / renommer">✎</button>
+                            <button type="button" id="btn-album-delete-open" class="w-8 h-8 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-center" title="Supprimer">🗑</button>
+                        </div>
+                    </div>
+                    <!-- Ligne 2 : Titre + 2 actions principales claires -->
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span id="album-open-dot" class="w-2.5 h-2.5 rounded-full shrink-0"></span>
+                                <h3 id="album-open-title" class="text-sm sm:text-base font-extrabold truncate">Album</h3>
                             </div>
+                            <p id="album-open-count" class="text-[11px] opacity-65 truncate">0 souvenir</p>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0 flex-wrap">
-                            <button type="button" id="btn-album-new-folder" class="h-9 px-3.5 rounded-full theme-soft theme-text text-xs font-extrabold" title="Créer un dossier ici">📁 + Dossier</button>
-                            <button type="button" id="btn-album-add-here" class="h-9 px-4 rounded-full theme-bg theme-shadow text-xs font-extrabold">📸 + Photo</button>
-                            <button type="button" id="btn-album-rename-open" class="h-9 px-3 rounded-full liquid-pill text-xs font-bold" title="Modifier / renommer">✎</button>
-                            <button type="button" id="btn-album-delete-open" class="h-9 px-3 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold" title="Supprimer">🗑</button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" id="btn-album-new-folder" class="h-8 px-3 rounded-full theme-soft theme-text text-xs font-extrabold" title="Créer un dossier ici">📁 + Dossier</button>
+                            <button type="button" id="btn-album-add-here" class="h-8 px-3.5 rounded-full theme-bg theme-shadow text-xs font-extrabold">📸 + Ajouter</button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Section Dossiers & Souvenirs + filtres simples -->
-                <div class="flex flex-col gap-3.5">
-                    <div id="albums-folder-crumb" class="hidden liquid-pill rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <button type="button" id="btn-album-folder-back" class="h-8 px-3 rounded-full liquid-card text-xs font-extrabold shrink-0">‹ Retour</button>
-                            <span id="album-folder-crumb-title" class="text-xs sm:text-sm font-extrabold truncate">🏆 Concours</span>
-                            <span id="album-folder-crumb-count" class="text-[10px] font-bold opacity-65 shrink-0"></span>
-                        </div>
-                        <button type="button" id="btn-album-folder-open-comp" class="hidden h-8 px-3 rounded-full theme-soft theme-text text-[11px] font-extrabold shrink-0">🏆 Fiche concours ›</button>
+                <!-- Section Dossiers & Souvenirs + barre unique recherche & filtres repliables -->
+                <div class="flex flex-col gap-3">
+                    <div id="albums-folder-crumb" class="hidden">
+                        <button type="button" id="btn-album-folder-back" class="hidden"></button>
+                        <span id="album-folder-crumb-title" class="hidden"></span>
+                        <span id="album-folder-crumb-count" class="hidden"></span>
                     </div>
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <h3 id="albums-media-heading" class="text-sm sm:text-base font-extrabold">Souvenirs récents</h3>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center gap-2">
+                            <h3 id="albums-media-heading" class="hidden">Souvenirs récents</h3>
                             <div id="album-group-mode-wrap" class="hidden">
                                 <button type="button" id="btn-alb-mode-folders" class="hidden"></button>
                                 <button type="button" id="btn-alb-mode-flat" class="hidden"></button>
                             </div>
+                            <input type="search" id="album-search-input" placeholder="🔍 Rechercher un concours, une photo..." class="flex-1 min-w-0 h-9 px-3.5 rounded-full liquid-pill text-xs font-semibold focus:outline-none">
+                            <button type="button" id="btn-album-filters-toggle" class="h-9 px-3 rounded-full liquid-card text-xs font-extrabold shrink-0 flex items-center gap-1" title="Afficher les filtres et le tri">🎛️ <span class="hidden sm:inline">Filtres</span><span id="album-filters-badge" class="hidden px-1.5 py-0.5 rounded-full theme-bg text-[9px] font-extrabold leading-none"></span></button>
+                            <button type="button" id="btn-album-multi-toggle" class="h-9 px-3 rounded-full liquid-card text-xs font-extrabold shrink-0" title="Sélection multiple">☑</button>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" id="btn-album-multi-toggle" class="h-9 px-3 rounded-full liquid-card text-xs font-extrabold">☑ Sélectionner</button>
-                            <button type="button" id="album-filter-fav" class="h-9 px-3 rounded-full liquid-card text-xs font-bold">★ Favoris</button>
-                            <select id="album-filter-type" class="h-9 px-3 rounded-full liquid-card text-xs font-bold focus:outline-none">
-                                <option value="all">Tout</option>
-                                <option value="photo">Photos</option>
-                                <option value="video">Vidéos</option>
+                        <div id="album-filters-drawer" class="hidden liquid-card rounded-[20px] p-2.5 flex flex-wrap items-center gap-2">
+                            <button type="button" id="album-filter-fav" class="h-8 px-3 rounded-full liquid-pill text-xs font-bold">★ Favoris</button>
+                            <select id="album-filter-type" class="h-8 px-3 rounded-full liquid-pill text-xs font-bold focus:outline-none">
+                                <option value="all">Tout (photos & vidéos)</option>
+                                <option value="photo">📸 Photos</option>
+                                <option value="video">🎬 Vidéos</option>
                             </select>
-                            <select id="album-sort-select" class="h-9 px-3 rounded-full liquid-card text-xs font-bold focus:outline-none" title="Trier dossiers et photos par date">
+                            <select id="album-sort-select" class="h-8 px-3 rounded-full liquid-pill text-xs font-bold focus:outline-none" title="Trier dossiers et photos par date">
                                 <option value="desc">📅 Plus récents</option>
                                 <option value="asc">📅 Plus anciens</option>
                             </select>
-                            <input type="search" id="album-search-input" placeholder="Rechercher..." class="w-full sm:w-44 h-9 px-3.5 rounded-full liquid-pill text-xs font-semibold focus:outline-none">
                         </div>
                     </div>
 
                     <!-- Barre d'actions Sélection Multiple (Déplacer vers un album/dossier / Supprimer en lot) -->
-                    <div id="album-multi-bar" class="hidden liquid-elevated rounded-[24px] p-3 flex flex-wrap items-center justify-between gap-2 border border-current/15">
+                    <div id="album-multi-bar" class="hidden liquid-elevated rounded-[22px] p-2.5 flex flex-wrap items-center justify-between gap-2 border border-current/15">
                         <div class="flex items-center gap-2">
                             <span id="album-multi-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full theme-soft">0 sélectionné</span>
                             <button type="button" id="btn-album-multi-all" class="px-2.5 py-1 rounded-full liquid-pill text-[11px] font-bold">Tout cocher</button>
                         </div>
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <select id="album-multi-move-target" class="h-9 px-3 rounded-full liquid-pill text-xs font-bold focus:outline-none max-w-[240px]"></select>
-                            <button type="button" id="btn-album-multi-move" class="h-9 px-3.5 rounded-full theme-bg theme-shadow text-xs font-extrabold">📁 Déplacer</button>
-                            <button type="button" id="btn-album-multi-delete" class="h-9 px-3 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-extrabold">🗑 Supprimer</button>
-                            <button type="button" id="btn-album-multi-cancel" class="h-9 px-3 rounded-full liquid-pill text-xs font-bold">✕</button>
+                            <select id="album-multi-move-target" class="h-8 px-3 rounded-full liquid-pill text-xs font-bold focus:outline-none max-w-[220px]"></select>
+                            <button type="button" id="btn-album-multi-move" class="h-8 px-3 rounded-full theme-bg theme-shadow text-xs font-extrabold">📁 Déplacer</button>
+                            <button type="button" id="btn-album-multi-delete" class="h-8 px-3 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-extrabold">🗑</button>
+                            <button type="button" id="btn-album-multi-cancel" class="h-8 px-2.5 rounded-full liquid-pill text-xs font-bold">✕</button>
                         </div>
                     </div>
 
-                    <!-- Section Dossiers imbriqués (triés par date) -->
-                    <div id="albums-folders-section" class="hidden flex-col gap-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span id="albums-folders-heading" class="text-xs font-extrabold uppercase tracking-wider opacity-70">📁 Dossiers (triés par date)</span>
+                    <!-- Section Dossiers imbriqués & Concours regroupés (triés par date) -->
+                    <div id="albums-folders-section" class="hidden flex-col gap-2">
+                        <div class="flex items-center justify-between gap-2 px-0.5">
+                            <span id="albums-folders-heading" class="text-[11px] font-extrabold uppercase tracking-wider opacity-65">📁 Dossiers</span>
                         </div>
-                        <div id="albums-folders-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
+                        <div id="albums-folders-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
                     </div>
 
                     <!-- Grille médias sans déformation -->
-                    <div id="albums-media-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4"></div>
+                    <div id="albums-media-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
                 </div>
             </div>
 
@@ -4333,7 +4337,10 @@
                             <input type="date" id="comp-end" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill text-xs focus:outline-none">
                         </div>
                         <div>
-                            <label for="comp-season-select" class="text-[10px] font-bold uppercase opacity-65 ml-1">📂 Saison</label>
+                            <div class="flex items-center justify-between gap-1 ml-1">
+                                <label for="comp-season-select" class="text-[10px] font-bold uppercase opacity-65">📂 Saison</label>
+                                <button type="button" id="btn-comp-new-season" class="text-[10px] font-extrabold theme-text hover:underline">+ Nouvelle</button>
+                            </div>
                             <select id="comp-season-select" class="mt-1 w-full px-3 py-2 rounded-2xl liquid-pill font-bold text-xs focus:outline-none"></select>
                         </div>
                     </div>
@@ -4478,9 +4485,10 @@
 
             <!-- Barre d'actions rapides + déplacement de saison en 1 clic -->
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
                     <label for="cd-move-season" class="text-[11px] font-bold opacity-70">📂 Saison :</label>
                     <select id="cd-move-season" class="px-3 py-1.5 rounded-full liquid-pill text-xs font-extrabold focus:outline-none"></select>
+                    <button type="button" id="btn-cd-new-season" class="w-7 h-7 rounded-full liquid-pill text-xs font-extrabold flex items-center justify-center shrink-0" title="Créer une nouvelle saison">+</button>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
                     <button type="button" id="btn-cd-checklist" class="px-3 py-1.5 rounded-full liquid-pill text-xs font-extrabold" title="Checklist Jour J">🧳 Checklist</button>
@@ -4512,7 +4520,7 @@
     <!-- ===================================================================== -->
     <!-- MODALE 4C : CRÉER / RENOMMER / GÉRER UNE SAISON DE CONCOURS           -->
     <!-- ===================================================================== -->
-    <div id="comp-season-modal" class="modal-backdrop hidden fixed inset-0 z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
+    <div id="comp-season-modal" class="modal-backdrop hidden fixed inset-0 z-[58] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
         <form id="comp-season-form" class="w-full sm:max-w-sm liquid-elevated rounded-t-[32px] sm:rounded-[32px] p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 flex flex-col gap-4">
             <div class="flex items-center justify-between">
                 <h3 id="cs-modal-title" class="text-lg font-extrabold">✨ Nouvelle saison</h3>
@@ -19024,14 +19032,56 @@
                     return (state.compSeasons || []).find(function (s) { return s.id === sid; }) || null;
                 }
 
-                function buildSeasonOptionsHtml(selectedId, includeAllOption) {
+                let pendingSeasonCreatedCallback = null;
+
+                function ensureOrCreateYearSeason(yearStr) {
+                    const y = String(yearStr || '').trim();
+                    if (!/^\d{4}$/.test(y)) return null;
+                    if (!Array.isArray(state.compSeasons)) state.compSeasons = [];
+                    const targetName = 'Saison ' + y;
+                    const existing = state.compSeasons.find(function (s) {
+                        return s && String(s.name || '').trim().toLowerCase() === targetName.toLowerCase();
+                    });
+                    if (existing) return existing;
+                    const newS = {
+                        id: 'season_yr_' + y + '_' + Date.now(),
+                        name: targetName,
+                        icon: '🏆',
+                        color: '#7C6BB0',
+                        order: state.compSeasons.length
+                    };
+                    state.compSeasons.push(newS);
+                    savePersonalLocal();
+                    return newS;
+                }
+
+                function buildSeasonOptionsHtml(selectedId, includeAllOption, opts) {
                     const seasons = getOrderedCompSeasons();
+                    const allowCreate = Boolean(opts && opts.allowCreate);
+                    const focusYear = opts && opts.focusYear && /^\d{4}$/.test(String(opts.focusYear)) ? String(opts.focusYear) : '';
                     let html = '';
                     if (includeAllOption) html += `<option value="all" ${selectedId === 'all' ? 'selected' : ''}>🏆 Toutes les saisons</option>`;
                     html += `<option value="" ${!selectedId ? 'selected' : ''}>— Sans saison —</option>`;
                     seasons.forEach(function (s) {
                         html += `<option value="${escapeHtml(s.id)}" ${selectedId === s.id ? 'selected' : ''}>${escapeHtml((s.icon || '🏆') + ' ' + s.name)}</option>`;
                     });
+                    if (allowCreate) {
+                        const existingLower = new Set(seasons.map(function (s) { return String(s.name || '').trim().toLowerCase(); }));
+                        const allYears = getCompYearsList();
+                        const quickYears = [];
+                        if (focusYear && !existingLower.has('saison ' + focusYear)) quickYears.push(focusYear);
+                        allYears.forEach(function (y) {
+                            if (y !== focusYear && !existingLower.has('saison ' + y)) quickYears.push(y);
+                        });
+                        if (quickYears.length) {
+                            html += `<optgroup label="✨ Créer en 1 clic">`;
+                            quickYears.forEach(function (y) {
+                                html += `<option value="__create_year_${y}">✨ Saison ${y} (+ créer)</option>`;
+                            });
+                            html += `</optgroup>`;
+                        }
+                        html += `<option value="__create_custom__">➕ Nouvelle saison personnalisée…</option>`;
+                    }
                     return html;
                 }
 
@@ -19151,6 +19201,12 @@
                     }
                     lastSyncedCompStartDate = newStart;
                     renderCompQuickYearChips();
+                    const cSeasonSel = document.getElementById('comp-season-select');
+                    if (cSeasonSel) {
+                        const prevVal = (cSeasonSel.value && !cSeasonSel.value.startsWith('__create_')) ? cSeasonSel.value : (cSeasonSel.dataset.prevSeasonId || '');
+                        cSeasonSel.innerHTML = buildSeasonOptionsHtml(prevVal, false, { allowCreate: true, focusYear: String(newStart || '').slice(0, 4) });
+                        cSeasonSel.dataset.prevSeasonId = prevVal;
+                    }
                 }
 
                 function renderCompQuickYearChips() {
@@ -19195,18 +19251,20 @@
                     });
                 });
 
-                function openCompSeasonModal(season) {
+                function openCompSeasonModal(season, opts) {
+                    pendingSeasonCreatedCallback = (!season && opts && typeof opts.onCreated === 'function') ? opts.onCreated : null;
                     const csYearSel = document.getElementById('cs-year');
                     if (csYearSel) {
                         const yrs = getCompYearsList();
                         csYearSel.innerHTML = yrs.map(function (y) { return `<option value="${y}">${y}</option>`; }).join('');
                         const mYear = season && season.name ? String(season.name).match(/(20\d{2})/) : null;
-                        csYearSel.value = mYear && yrs.includes(mYear[1]) ? mYear[1] : String(new Date().getFullYear());
+                        const prefYear = opts && opts.defaultYear && yrs.includes(String(opts.defaultYear)) ? String(opts.defaultYear) : '';
+                        csYearSel.value = (mYear && yrs.includes(mYear[1])) ? mYear[1] : (prefYear || String(new Date().getFullYear()));
                     }
                     document.getElementById('cs-edit-id').value = season ? season.id : '';
                     document.getElementById('cs-modal-title').textContent = season ? 'Modifier la saison' : '✨ Nouvelle saison';
                     document.getElementById('cs-submit-btn').textContent = season ? 'Enregistrer' : 'Créer la saison';
-                    document.getElementById('cs-name').value = season ? (season.name || '') : '';
+                    document.getElementById('cs-name').value = season ? (season.name || '') : ((opts && opts.defaultYear) ? ('Saison ' + opts.defaultYear) : '');
                     document.getElementById('cs-icon').value = season ? (season.icon || '🏆') : '🏆';
                     document.getElementById('cs-color').value = season ? (season.color || '#7C6BB0') : '#7C6BB0';
                     document.getElementById('btn-delete-comp-season').classList.toggle('hidden', !season);
@@ -19251,7 +19309,10 @@
                 }
 
                 document.getElementById('btn-open-new-season').addEventListener('click', function () { openCompSeasonModal(null); });
-                document.getElementById('btn-close-comp-season').addEventListener('click', function () { closeModalEl(compSeasonModal); });
+                document.getElementById('btn-close-comp-season').addEventListener('click', function () {
+                    pendingSeasonCreatedCallback = null;
+                    closeModalEl(compSeasonModal);
+                });
                 document.getElementById('btn-delete-comp-season').addEventListener('click', function () {
                     const sid = document.getElementById('cs-edit-id').value;
                     if (sid) deleteCompSeasonById(sid);
@@ -19264,20 +19325,27 @@
                     const icon = document.getElementById('cs-icon').value || '🏆';
                     const color = document.getElementById('cs-color').value || '#7C6BB0';
                     if (!Array.isArray(state.compSeasons)) state.compSeasons = [];
+                    let createdSeason = null;
                     if (editId) {
                         state.compSeasons = state.compSeasons.map(function (s) {
                             return s.id === editId ? Object.assign({}, s, { name: name, icon: icon, color: color }) : s;
                         });
                         showUndo(`Saison « ${name} » mise à jour ✓`, null);
                     } else {
-                        const newS = { id: 'season_' + Date.now(), name: name, icon: icon, color: color, order: state.compSeasons.length };
-                        state.compSeasons.push(newS);
-                        state.activeCompSeasonId = newS.id;
+                        createdSeason = { id: 'season_' + Date.now(), name: name, icon: icon, color: color, order: state.compSeasons.length };
+                        state.compSeasons.push(createdSeason);
+                        if (!pendingSeasonCreatedCallback) state.activeCompSeasonId = createdSeason.id;
                         showUndo(`Saison « ${name} » créée ✓`, null);
                     }
+                    const cb = pendingSeasonCreatedCallback;
+                    pendingSeasonCreatedCallback = null;
                     savePersonalLocal();
                     closeModalEl(compSeasonModal);
-                    renderConcours();
+                    if (createdSeason && cb) {
+                        cb(createdSeason);
+                    } else {
+                        renderConcours();
+                    }
                 });
 
                 function updateCompBudgetLiveTotal() {
@@ -19501,7 +19569,9 @@
                         : (state.activeCompSeasonId && state.activeCompSeasonId !== 'all' && state.activeCompSeasonId !== 'none'
                             ? state.activeCompSeasonId
                             : ((getOrderedCompSeasons()[0] && getOrderedCompSeasons()[0].id) || ''));
-                    document.getElementById('comp-season-select').innerHTML = buildSeasonOptionsHtml(defaultSeasonId, false);
+                    const compSeasonSel = document.getElementById('comp-season-select');
+                    compSeasonSel.innerHTML = buildSeasonOptionsHtml(defaultSeasonId, false, { allowCreate: true, focusYear: String(initStart || '').slice(0, 4) });
+                    compSeasonSel.dataset.prevSeasonId = defaultSeasonId || '';
 
                     document.getElementById('comp-notes').value = comp ? (comp.notes || '') : '';
                     const b = (comp && comp.budget) || {};
@@ -19540,6 +19610,47 @@
 
                 document.getElementById('btn-open-new-comp').addEventListener('click', function () { openCompModal(null); });
                 document.getElementById('btn-close-comp-modal').addEventListener('click', function () { closeModalEl(compModal); });
+
+                (function bindCompModalSeasonCreator() {
+                    const sel = document.getElementById('comp-season-select');
+                    const btnNew = document.getElementById('btn-comp-new-season');
+                    if (!sel) return;
+                    function openNewSeasonForCompForm() {
+                        const startVal = (document.getElementById('comp-start') && document.getElementById('comp-start').value) || '';
+                        const yr = startVal.slice(0, 4) || String(new Date().getFullYear());
+                        sel.value = sel.dataset.prevSeasonId || '';
+                        openCompSeasonModal(null, {
+                            defaultYear: yr,
+                            onCreated: function (newS) {
+                                sel.innerHTML = buildSeasonOptionsHtml(newS.id, false, { allowCreate: true, focusYear: yr });
+                                sel.value = newS.id;
+                                sel.dataset.prevSeasonId = newS.id;
+                                renderConcours();
+                            }
+                        });
+                    }
+                    sel.addEventListener('change', function () {
+                        const val = sel.value || '';
+                        if (val === '__create_custom__') {
+                            openNewSeasonForCompForm();
+                            return;
+                        }
+                        if (val.startsWith('__create_year_')) {
+                            const yr = val.replace('__create_year_', '');
+                            const created = ensureOrCreateYearSeason(yr);
+                            if (created) {
+                                sel.innerHTML = buildSeasonOptionsHtml(created.id, false, { allowCreate: true, focusYear: yr });
+                                sel.value = created.id;
+                                sel.dataset.prevSeasonId = created.id;
+                                renderConcours();
+                                showUndo(`Saison « ${created.name} » créée ✓`, null);
+                            }
+                            return;
+                        }
+                        sel.dataset.prevSeasonId = val;
+                    });
+                    if (btnNew) btnNew.addEventListener('click', openNewSeasonForCompForm);
+                })();
                 document.getElementById('btn-add-comp-class-row').addEventListener('click', function () {
                     const startD = document.getElementById('comp-start').value || toISO(new Date());
                     const firstChk = document.querySelector('.comp-horse-chk:checked');
@@ -19563,9 +19674,11 @@
                     const cleanedClasses = editingCompClasses.filter(function (c) {
                         return c.name || c.height || c.category || (c.result && c.result.status);
                     });
+                    const rawSeasonVal = document.getElementById('comp-season-select').value || '';
+                    const safeSeasonVal = rawSeasonVal.startsWith('__create_') ? (document.getElementById('comp-season-select').dataset.prevSeasonId || '') : rawSeasonVal;
                     const compObj = {
                         id: id || ('comp_' + Date.now()),
-                        seasonId: document.getElementById('comp-season-select').value || '',
+                        seasonId: safeSeasonVal,
                         name: document.getElementById('comp-name').value.trim(),
                         venue: document.getElementById('comp-venue').value.trim(),
                         city: cityVal,
@@ -20068,15 +20181,53 @@
                     }
 
                     const moveSel = document.getElementById('cd-move-season');
-                    moveSel.innerHTML = buildSeasonOptionsHtml(comp.seasonId || '', false);
+                    const compYear = String(comp.startDate || '').slice(0, 4) || String(new Date().getFullYear());
+                    const refreshMoveSeasonSel = function () {
+                        moveSel.innerHTML = buildSeasonOptionsHtml(comp.seasonId || '', false, { allowCreate: true, focusYear: compYear });
+                    };
+                    refreshMoveSeasonSel();
+                    const openNewSeasonForDetail = function () {
+                        moveSel.value = comp.seasonId || '';
+                        openCompSeasonModal(null, {
+                            defaultYear: compYear,
+                            onCreated: function (newS) {
+                                comp.seasonId = newS.id;
+                                comp.updatedAt = Date.now();
+                                savePersonalLocal();
+                                refreshMoveSeasonSel();
+                                renderConcours();
+                                showUndo(`Déplacé vers « ${newS.name} » ✓`, null);
+                            }
+                        });
+                    };
                     moveSel.onchange = function () {
-                        comp.seasonId = moveSel.value || '';
+                        const val = moveSel.value || '';
+                        if (val === '__create_custom__') {
+                            openNewSeasonForDetail();
+                            return;
+                        }
+                        if (val.startsWith('__create_year_')) {
+                            const yr = val.replace('__create_year_', '');
+                            const created = ensureOrCreateYearSeason(yr);
+                            if (created) {
+                                comp.seasonId = created.id;
+                                comp.updatedAt = Date.now();
+                                savePersonalLocal();
+                                refreshMoveSeasonSel();
+                                renderConcours();
+                                showUndo(`Saison « ${created.name} » créée et assignée ✓`, null);
+                            }
+                            return;
+                        }
+                        comp.seasonId = val;
                         comp.updatedAt = Date.now();
                         savePersonalLocal();
                         renderConcours();
                         const s = getCompSeasonById(comp.seasonId);
                         showUndo(s ? `Déplacé vers « ${s.name} » ✓` : 'Retiré de la saison ✓', null);
                     };
+                    const cdNewSeasonBtn = document.getElementById('btn-cd-new-season');
+                    if (cdNewSeasonBtn) cdNewSeasonBtn.onclick = openNewSeasonForDetail;
 
                     const hNames = (comp.horseIds || []).map(getHorseNameById).filter(Boolean).join(', ');
                     const totalB = getCompTotalBudget(comp);
@@ -20147,7 +20298,7 @@
                                     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
                                         ${clMedia.map(function (m) {
                                             return `<button type="button" data-mid="${escapeHtml(m.id)}" class="cd-media-chip pressable relative w-16 h-16 rounded-xl overflow-hidden liquid-pill shrink-0 flex items-center justify-center">
-                                                ${m.thumbDataUrl ? `<img src="${m.thumbDataUrl}" alt="" class="w-full h-full object-cover">` : `<span class="text-xl">${m.mediaType === 'video' ? '🎬' : '📸'}</span>`}
+                                                ${typeof renderMediaThumbSlotHtml === 'function' ? renderMediaThumbSlotHtml(m, '', 'w-full h-full object-cover') : (m.thumbDataUrl ? `<img src="${m.thumbDataUrl}" alt="" class="w-full h-full object-cover">` : `<span class="text-xl">${m.mediaType === 'video' ? '🎬' : '📸'}</span>`)}
                                                 ${m.mediaType === 'video' ? `<span class="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/70 text-white text-[8px] font-extrabold">▶</span>` : ''}
                                             </button>`;
                                         }).join('')}
@@ -20166,6 +20317,7 @@
                         });
                     }
                     openModalEl(compDetailModal);
+                    if (typeof hydrateVisibleAlbumThumbs === 'function') hydrateVisibleAlbumThumbs();
                 }
 
                 document.getElementById('btn-close-comp-detail').addEventListener('click', function () {
@@ -20387,9 +20539,17 @@
                         ? `${n} média${n > 1 ? 's' : ''} prêt${n > 1 ? 's' : ''} → ${destTxt} ✓`
                         : 'Choisis le dossier où ranger la photo ou vidéo (modifiable à tout moment).';
                     if (n) {
-                        const firstImg = Array.from(files).find(function (f) { return f.type && f.type.startsWith('image/'); });
+                        const arr = Array.from(files);
+                        const firstImg = arr.find(function (f) { return f.type && f.type.startsWith('image/'); });
+                        const firstVid = arr.find(function (f) { return (f.type && f.type.startsWith('video/')) || /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(f.name || ''); });
                         if (firstImg && typeof compressImageFile === 'function') {
-                            const thumb = await compressImageFile(firstImg, 480, 0.78);
+                            const thumb = await compressImageFile(firstImg, 420, 0.72);
+                            if (thumb) {
+                                pendingResultPhotoThumb = thumb;
+                                refreshCrPhotoPreview();
+                            }
+                        } else if (firstVid && typeof extractVideoThumbDataUrl === 'function') {
+                            const thumb = await extractVideoThumbDataUrl(firstVid, 340);
                             if (thumb) {
                                 pendingResultPhotoThumb = thumb;
                                 refreshCrPhotoPreview();
@@ -22337,31 +22497,37 @@
                     });
                 }
 
-                // Extraction d'une miniature vidéo réelle (<video> -> <canvas>, léger pour iPhone/iPad)
+                // Extraction d'une miniature vidéo réelle (<video> -> <canvas>, fiable sur iPhone Safari / iPad / Mac)
                 function extractVideoThumbDataUrl(fileOrBlob, maxDim) {
                     return new Promise(function (resolve) {
                         if (!fileOrBlob) { resolve(''); return; }
                         let objUrl = '';
                         const vid = document.createElement('video');
                         vid.muted = true;
+                        vid.defaultMuted = true;
                         vid.playsInline = true;
+                        vid.setAttribute('muted', '');
                         vid.setAttribute('playsinline', '');
-                        vid.preload = 'metadata';
+                        vid.setAttribute('webkit-playsinline', '');
+                        vid.preload = 'auto';
                         let done = false;
+                        let seekFallback = null;
                         const finish = function (res) {
                             if (done) return;
                             done = true;
+                            if (seekFallback) { clearTimeout(seekFallback); seekFallback = null; }
                             try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) {}
                             if (objUrl) { try { URL.revokeObjectURL(objUrl); } catch (e) {} }
                             resolve(res || '');
                         };
-                        const timer = setTimeout(function () { finish(''); }, 4000);
+                        const timer = setTimeout(function () { capture(); }, 4500);
                         const capture = function () {
+                            if (done) return;
                             try {
-                                const w0 = vid.videoWidth || 320;
-                                const h0 = vid.videoHeight || 240;
+                                const w0 = vid.videoWidth || 0;
+                                const h0 = vid.videoHeight || 0;
                                 if (!w0 || !h0) { clearTimeout(timer); finish(''); return; }
-                                const lim = maxDim || 340;
+                                const lim = maxDim || 300;
                                 const ratio = Math.min(1, lim / Math.max(w0, h0));
                                 const cw = Math.max(1, Math.round(w0 * ratio));
                                 const ch = Math.max(1, Math.round(h0 * ratio));
@@ -22370,9 +22536,9 @@
                                 canvas.height = ch;
                                 const ctx = canvas.getContext('2d');
                                 ctx.drawImage(vid, 0, 0, cw, ch);
-                                const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+                                const dataUrl = canvas.toDataURL('image/jpeg', 0.62);
                                 clearTimeout(timer);
-                                finish(dataUrl);
+                                finish(dataUrl && dataUrl.length > 200 ? dataUrl : '');
                             } catch (err) {
                                 clearTimeout(timer);
                                 finish('');
@@ -22381,23 +22547,143 @@
                         vid.addEventListener('seeked', capture, { once: true });
                         vid.addEventListener('loadeddata', function () {
                             try {
-                                if (vid.duration && vid.duration > 0.4) vid.currentTime = Math.min(0.35, vid.duration * 0.15);
-                                else capture();
+                                if (vid.duration && isFinite(vid.duration) && vid.duration > 0.35) {
+                                    vid.currentTime = Math.min(0.25, vid.duration * 0.12);
+                                    seekFallback = setTimeout(capture, 700);
+                                } else {
+                                    capture();
+                                }
                             } catch (e) { capture(); }
+                        }, { once: true });
+                        vid.addEventListener('loadedmetadata', function () {
+                            seekFallback = setTimeout(function () {
+                                if (done) return;
+                                try {
+                                    const p = vid.play();
+                                    if (p && typeof p.then === 'function') {
+                                        p.then(function () {
+                                            setTimeout(function () { try { vid.pause(); } catch (e) {} capture(); }, 180);
+                                        }).catch(function () { capture(); });
+                                    } else {
+                                        capture();
+                                    }
+                                } catch (e) { capture(); }
+                            }, 650);
                         }, { once: true });
                         vid.addEventListener('error', function () { clearTimeout(timer); finish(''); }, { once: true });
                         try {
                             objUrl = URL.createObjectURL(fileOrBlob);
-                            vid.src = objUrl;
+                            vid.src = objUrl + '#t=0.1';
+                            vid.load();
                         } catch (e) { clearTimeout(timer); finish(''); }
                     });
                 }
 
+                const albumLiveBlobUrlCache = new Map();
                 const videoThumbBackfillTried = new Set();
+
+                function renderMediaThumbSlotHtml(it, altText, extraClass) {
+                    const cls = extraClass || 'w-full h-full object-cover';
+                    if (it && it.thumbDataUrl) {
+                        return `<img src="${it.thumbDataUrl}" alt="${escapeHtml(altText || '')}" class="${cls}">`;
+                    }
+                    if (it && it.mediaId) {
+                        const cached = albumLiveBlobUrlCache.get(it.mediaId);
+                        if (cached && cached.url) {
+                            if (cached.isVideo || it.mediaType === 'video') {
+                                return `<video src="${cached.url}#t=0.08" muted playsinline webkit-playsinline preload="metadata" class="${cls} pointer-events-none"></video>`;
+                            }
+                            return `<img src="${cached.url}" alt="${escapeHtml(altText || '')}" class="${cls}">`;
+                        }
+                        return `<div class="album-hydrate-slot w-full h-full flex flex-col items-center justify-center gap-1 opacity-75" data-hydrate-media-id="${escapeHtml(it.mediaId)}" data-hydrate-item-id="${escapeHtml(it.id)}" data-hydrate-type="${escapeHtml(it.mediaType || 'photo')}" data-hydrate-cls="${escapeHtml(cls)}"><span class="text-3xl">${it.mediaType === 'video' ? '🎬' : '📸'}</span><span class="text-[10px] font-bold">Chargement…</span></div>`;
+                    }
+                    return `<div class="w-full h-full flex flex-col items-center justify-center gap-1 opacity-75"><span class="text-3xl">${it && it.mediaType === 'video' ? '🎬' : '📸'}</span><span class="text-[10px] font-bold">Appuyer pour lire</span></div>`;
+                }
+
+                async function hydrateVisibleAlbumThumbs() {
+                    const slots = Array.from(document.querySelectorAll('.album-hydrate-slot'));
+                    if (!slots.length) return;
+                    let savedAny = false;
+                    for (let i = 0; i < slots.length; i++) {
+                        const slot = slots[i];
+                        if (!slot || !slot.isConnected) continue;
+                        const mediaId = slot.getAttribute('data-hydrate-media-id');
+                        const itemId = slot.getAttribute('data-hydrate-item-id');
+                        const cls = slot.getAttribute('data-hydrate-cls') || 'w-full h-full object-cover';
+                        if (!mediaId) continue;
+                        try {
+                            let entry = albumLiveBlobUrlCache.get(mediaId);
+                            let blob = null;
+                            if (!entry) {
+                                blob = await ContentlyMediaStore.get('media', mediaId);
+                                if (!blob) {
+                                    slot.innerHTML = `<span class="text-3xl">${slot.getAttribute('data-hydrate-type') === 'video' ? '🎬' : '📸'}</span><span class="text-[10px] font-bold">Appuyer pour lire</span>`;
+                                    continue;
+                                }
+                                const isVid = String(blob.type || '').startsWith('video/') || slot.getAttribute('data-hydrate-type') === 'video';
+                                entry = { url: URL.createObjectURL(blob), isVideo: isVid };
+                                albumLiveBlobUrlCache.set(mediaId, entry);
+                            }
+                            const it = (state.albumItems || []).find(function (x) { return x.id === itemId; });
+                            if (it && entry.isVideo && it.mediaType !== 'video') {
+                                it.mediaType = 'video';
+                                savedAny = true;
+                            }
+                            if (slot.isConnected) {
+                                if (entry.isVideo) {
+                                    const vidEl = document.createElement('video');
+                                    vidEl.src = entry.url + '#t=0.08';
+                                    vidEl.muted = true;
+                                    vidEl.defaultMuted = true;
+                                    vidEl.playsInline = true;
+                                    vidEl.setAttribute('muted', '');
+                                    vidEl.setAttribute('playsinline', '');
+                                    vidEl.setAttribute('webkit-playsinline', '');
+                                    vidEl.preload = 'metadata';
+                                    vidEl.className = cls + ' pointer-events-none';
+                                    slot.replaceWith(vidEl);
+                                    // Capture silencieuse d'une vraie miniature JPEG légère si elle manque encore
+                                    if (it && !it.thumbDataUrl && !videoThumbBackfillTried.has(it.id)) {
+                                        videoThumbBackfillTried.add(it.id);
+                                        vidEl.addEventListener('loadeddata', function () {
+                                            try {
+                                                if (!vidEl.videoWidth || !vidEl.videoHeight) return;
+                                                const ratio = Math.min(1, 300 / Math.max(vidEl.videoWidth, vidEl.videoHeight));
+                                                const c = document.createElement('canvas');
+                                                c.width = Math.max(1, Math.round(vidEl.videoWidth * ratio));
+                                                c.height = Math.max(1, Math.round(vidEl.videoHeight * ratio));
+                                                c.getContext('2d').drawImage(vidEl, 0, 0, c.width, c.height);
+                                                const dUrl = c.toDataURL('image/jpeg', 0.60);
+                                                if (dUrl && dUrl.length > 200) {
+                                                    it.thumbDataUrl = dUrl;
+                                                    savePersonalLocal();
+                                                }
+                                            } catch (e) {}
+                                        }, { once: true });
+                                    }
+                                } else {
+                                    const imgEl = document.createElement('img');
+                                    imgEl.src = entry.url;
+                                    imgEl.alt = (it && it.title) || 'Souvenir';
+                                    imgEl.className = cls;
+                                    slot.replaceWith(imgEl);
+                                    if (it && !it.thumbDataUrl && blob && !videoThumbBackfillTried.has(it.id)) {
+                                        videoThumbBackfillTried.add(it.id);
+                                        compressImageFile(blob, 300, 0.64).then(function (thumb) {
+                                            if (thumb) { it.thumbDataUrl = thumb; savePersonalLocal(); }
+                                        }).catch(function () {});
+                                    }
+                                }
+                            }
+                        } catch (e) {}
+                    }
+                    if (savedAny) savePersonalLocal();
+                }
+
                 async function backfillMissingVideoThumbs(items) {
                     const missing = (items || []).filter(function (it) {
-                        return it && it.mediaType === 'video' && !it.thumbDataUrl && it.mediaId && !videoThumbBackfillTried.has(it.id);
-                    }).slice(0, 4);
+                        return it && !it.thumbDataUrl && it.mediaId && !videoThumbBackfillTried.has(it.id);
+                    }).slice(0, 6);
                     if (!missing.length) return;
                     let updated = false;
                     for (let i = 0; i < missing.length; i++) {
@@ -22406,7 +22692,11 @@
                         try {
                             const blob = await ContentlyMediaStore.get('media', it.mediaId);
                             if (!blob) continue;
-                            const thumb = await extractVideoThumbDataUrl(blob, 340);
+                            const isVid = String(blob.type || '').startsWith('video/') || it.mediaType === 'video';
+                            if (isVid && it.mediaType !== 'video') { it.mediaType = 'video'; updated = true; }
+                            const thumb = isVid
+                                ? await extractVideoThumbDataUrl(blob, 300)
+                                : await compressImageFile(blob, 300, 0.64);
                             if (thumb) {
                                 it.thumbDataUrl = thumb;
                                 updated = true;
@@ -22425,14 +22715,14 @@
                     let added = 0;
                     for (let i = 0; i < files.length; i++) {
                         const file = files[i];
-                        const isVid = String(file.type || '').startsWith('video/');
+                        const isVid = String(file.type || '').startsWith('video/') || /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(file.name || '');
                         const mId = 'alb_' + Date.now() + '_' + i + '_' + Math.floor(Math.random() * 999);
                         await ContentlyMediaStore.save('media', mId, file);
                         let thumb = '';
                         if (!isVid) {
-                            thumb = await compressImageFile(file, 360, 0.70);
+                            thumb = await compressImageFile(file, 320, 0.66);
                         } else {
-                            thumb = await extractVideoThumbDataUrl(file, 340);
+                            thumb = await extractVideoThumbDataUrl(file, 300);
                         }
                         state.albumItems.unshift({
                             id: mId,
@@ -23082,6 +23372,13 @@
                     state.albumFavOnly = !state.albumFavOnly;
                     renderAlbums();
                 });
+                const btnAlbFiltersToggle = document.getElementById('btn-album-filters-toggle');
+                const albFiltersDrawer = document.getElementById('album-filters-drawer');
+                if (btnAlbFiltersToggle && albFiltersDrawer) {
+                    btnAlbFiltersToggle.addEventListener('click', function () {
+                        albFiltersDrawer.classList.toggle('hidden');
+                    });
+                }
                 document.getElementById('btn-album-back-all').addEventListener('click', function () {
                     if (state.activeAlbumCompFolder) {
                         state.activeAlbumCompFolder = '';
@@ -23289,9 +23586,9 @@
                         };
                     }
                     const rawT = String(item.title || '').trim();
-                    if (item.albumKey === 'concours' && rawT.includes(' — ')) {
+                    if (rawT.includes(' — ')) {
                         const prefix = rawT.split(' — ')[0].trim();
-                        if (prefix) {
+                        if (prefix && (item.albumKey === 'concours' || item.linkedCompId || /concours|jumping|cso|dressage|championnat|coupe/i.test(prefix))) {
                             return {
                                 key: 'name::' + prefix.toLowerCase(),
                                 title: prefix,
@@ -23328,8 +23625,8 @@
                     hSelWrap.innerHTML = '';
                     const allHBtn = document.createElement('button');
                     allHBtn.type = 'button';
-                    allHBtn.className = `px-3.5 py-2 rounded-full text-xs font-extrabold shrink-0 ${state.albumsHorseId === 'all' ? 'theme-bg theme-shadow' : 'liquid-pill opacity-85'}`;
-                    allHBtn.textContent = `Tous les chevaux (${allItems.length})`;
+                    allHBtn.className = `px-3 py-1.5 rounded-full text-[11px] font-extrabold shrink-0 ${state.albumsHorseId === 'all' ? 'theme-bg theme-shadow' : 'liquid-pill opacity-85'}`;
+                    allHBtn.textContent = `Tous (${allItems.length})`;
                     allHBtn.addEventListener('click', function () { state.albumsHorseId = 'all'; state.activeAlbumCompFolder = ''; renderAlbums(); });
                     hSelWrap.appendChild(allHBtn);
 
@@ -23337,11 +23634,12 @@
                         const hCount = allItems.filter(function (it) { return it.horseId === h.id; }).length;
                         const b = document.createElement('button');
                         b.type = 'button';
-                        b.className = `px-3.5 py-2 rounded-full text-xs font-extrabold shrink-0 flex items-center gap-1.5 ${state.albumsHorseId === h.id ? 'theme-bg theme-shadow' : 'liquid-pill opacity-85'}`;
-                        b.innerHTML = `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${escapeHtml(h.accent || '#3D2B1F')}"></span><span>${escapeHtml(h.name)}</span><span class="text-[10px] opacity-75">(${hCount})</span>`;
+                        b.className = `px-3 py-1.5 rounded-full text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 ${state.albumsHorseId === h.id ? 'theme-bg theme-shadow' : 'liquid-pill opacity-85'}`;
+                        b.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(h.accent || '#3D2B1F')}"></span><span>${escapeHtml(h.name)}</span><span class="text-[10px] opacity-75">(${hCount})</span>`;
                         b.addEventListener('click', function () { state.albumsHorseId = h.id; state.activeAlbumCompFolder = ''; renderAlbums(); });
                         hSelWrap.appendChild(b);
                     });
+                    hSelWrap.classList.toggle('hidden', state.horses.length <= 1);
 
                     const sub = state.albumsSubView || 'gallery';
                     const horseFiltered = allItems.filter(function (it) {
@@ -23372,18 +23670,31 @@
                         }
                         if (coversSec) coversSec.classList.toggle('hidden', isInsideAlbum);
                         if (openHeader) openHeader.classList.toggle('hidden', !isInsideAlbum);
+                        const topActionsEl = document.getElementById('albums-top-actions');
+                        if (topActionsEl) topActionsEl.classList.toggle('hidden', isInsideAlbum);
 
                         const hasDeletedDef = DEFAULT_ALBUMS.some(function (d) { return state.albumOverrides && state.albumOverrides[d.key] && state.albumOverrides[d.key].deleted; });
                         const restoreBtn = document.getElementById('btn-restore-default-albums');
                         if (restoreBtn) restoreBtn.classList.toggle('hidden', !hasDeletedDef);
 
                         const favBtn = document.getElementById('album-filter-fav');
-                        favBtn.className = state.albumFavOnly ? 'h-9 px-3 rounded-full theme-bg theme-shadow text-xs font-extrabold' : 'h-9 px-3 rounded-full liquid-card text-xs font-bold';
+                        favBtn.className = state.albumFavOnly ? 'h-8 px-3 rounded-full theme-bg theme-shadow text-xs font-extrabold' : 'h-8 px-3 rounded-full liquid-pill text-xs font-bold';
 
                         const typeF = document.getElementById('album-filter-type').value;
                         const sortF = document.getElementById('album-sort-select').value;
                         const sortDir = sortF === 'asc' ? 1 : -1;
                         const q = (document.getElementById('album-search-input').value || '').trim().toLowerCase();
+
+                        const activeFiltersCount = (state.albumFavOnly ? 1 : 0) + (typeF !== 'all' ? 1 : 0) + (sortF !== 'desc' ? 1 : 0);
+                        const fBadge = document.getElementById('album-filters-badge');
+                        const fToggleBtn = document.getElementById('btn-album-filters-toggle');
+                        if (fBadge) {
+                            fBadge.textContent = String(activeFiltersCount);
+                            fBadge.classList.toggle('hidden', activeFiltersCount === 0);
+                        }
+                        if (fToggleBtn) {
+                            fToggleBtn.classList.toggle('theme-ring', activeFiltersCount > 0);
+                        }
 
                         if (!isInsideAlbum && coversGrid) {
                             coversGrid.innerHTML = '';
@@ -23396,8 +23707,9 @@
                             }).forEach(function (alb) {
                                 const albItems = horseFiltered.filter(function (it) { return it.albumKey === alb.key; });
                                 const albFoldersCnt = (state.albumFolders || []).filter(function (f) { return f.albumKey === alb.key; }).length;
-                                const autoCover = albItems.find(function (it) { return it.thumbDataUrl; });
-                                const coverSrc = alb.coverThumb || (autoCover ? autoCover.thumbDataUrl : '');
+                                const autoCover = albItems.find(function (it) { return it.thumbDataUrl; }) || albItems.find(function (it) { return it.mediaId; }) || null;
+                                const coverSrc = alb.coverThumb || (autoCover && autoCover.thumbDataUrl ? autoCover.thumbDataUrl : '');
+                                const hasVisualAlbCover = Boolean(coverSrc || autoCover);
                                 const subParts = [];
                                 if (albFoldersCnt) subParts.push(`${albFoldersCnt} dossier${albFoldersCnt > 1 ? 's' : ''}`);
                                 if (albItems.length) subParts.push(`${albItems.length} média${albItems.length > 1 ? 's' : ''}`);
@@ -23405,20 +23717,22 @@
                                 const card = document.createElement('div');
                                 card.setAttribute('role', 'button');
                                 card.tabIndex = 0;
-                                card.className = 'pressable liquid-card rounded-[26px] overflow-hidden text-left flex flex-col group cursor-pointer';
+                                card.className = 'pressable liquid-card rounded-[24px] overflow-hidden text-left flex flex-col group cursor-pointer';
                                 card.innerHTML = `
                                     <div class="relative aspect-[4/3] w-full overflow-hidden flex items-center justify-center" style="background:linear-gradient(135deg, ${escapeHtml(alb.color)}33 0%, ${escapeHtml(alb.color)}14 100%)">
                                         ${coverSrc
-                                            ? `<img src="${coverSrc}" alt="${escapeHtml(alb.name)}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"><div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"></div>`
-                                            : `<div class="w-14 h-14 rounded-2xl liquid-pill flex items-center justify-center text-2xl shadow-sm">${alb.icon}</div>`
+                                            ? `<img src="${coverSrc}" alt="${escapeHtml(alb.name)}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"><div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none"></div>`
+                                            : (autoCover
+                                                ? `${renderMediaThumbSlotHtml(autoCover, alb.name, 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-105')}<div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none"></div>`
+                                                : `<div class="w-12 h-12 rounded-2xl liquid-pill flex items-center justify-center text-2xl shadow-sm">${alb.icon}</div>`)
                                         }
-                                        <div class="absolute top-2.5 left-2.5 flex items-center gap-1 z-10">
-                                            <button type="button" class="edit-alb-card-btn w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold backdrop-blur-md ${coverSrc ? 'bg-black/45 text-white' : 'liquid-pill'}" title="Renommer / changer la couverture">✎</button>
-                                            <button type="button" class="del-alb-card-btn w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold backdrop-blur-md ${coverSrc ? 'bg-black/45 text-rose-300' : 'liquid-pill text-rose-600 dark:text-rose-400'}" title="Supprimer l'album">🗑</button>
+                                        <div class="absolute top-2 left-2 flex items-center gap-1 z-10">
+                                            <button type="button" class="edit-alb-card-btn w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold backdrop-blur-md ${hasVisualAlbCover ? 'bg-black/45 text-white' : 'liquid-pill'}" title="Renommer / changer la couverture">✎</button>
+                                            <button type="button" class="del-alb-card-btn w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold backdrop-blur-md ${hasVisualAlbCover ? 'bg-black/45 text-rose-300' : 'liquid-pill text-rose-600 dark:text-rose-400'}" title="Supprimer l'album">🗑</button>
                                         </div>
-                                        <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold backdrop-blur-md ${coverSrc ? 'bg-black/45 text-white' : 'liquid-pill'}">${albItems.length}</span>
+                                        <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold backdrop-blur-md ${hasVisualAlbCover ? 'bg-black/45 text-white' : 'liquid-pill'}">${albItems.length}</span>
                                     </div>
-                                    <div class="p-3.5 flex items-center justify-between gap-2">
+                                    <div class="p-3 flex items-center justify-between gap-2">
                                         <div class="min-w-0">
                                             <p class="text-xs sm:text-sm font-extrabold truncate">${alb.icon} ${escapeHtml(alb.name)}</p>
                                             <p class="text-[11px] opacity-65 mt-0.5 truncate">${escapeHtml(subTxt)}</p>
@@ -23464,8 +23778,8 @@
                                     const btn = document.createElement('button');
                                     btn.type = 'button';
                                     btn.className = isCurrent
-                                        ? 'px-2.5 py-1 rounded-full theme-soft theme-text text-[11px] font-extrabold truncate max-w-[180px]'
-                                        : 'px-2.5 py-1 rounded-full liquid-pill text-[11px] font-bold opacity-80 hover:opacity-100 truncate max-w-[150px]';
+                                        ? 'shrink-0 px-2.5 py-1 rounded-full theme-soft theme-text text-[11px] font-extrabold truncate max-w-[160px]'
+                                        : 'shrink-0 px-2.5 py-1 rounded-full liquid-pill text-[11px] font-bold opacity-80 hover:opacity-100 truncate max-w-[140px]';
                                     btn.textContent = label;
                                     if (!isCurrent && onClickFn) btn.addEventListener('click', onClickFn);
                                     return btn;
@@ -23541,9 +23855,9 @@
                         const multiBar = document.getElementById('album-multi-bar');
                         if (multiToggleBtn) {
                             multiToggleBtn.className = albumMultiSelectMode
-                                ? 'h-9 px-3 rounded-full theme-bg theme-shadow text-xs font-extrabold'
-                                : 'h-9 px-3 rounded-full liquid-card text-xs font-extrabold';
-                            multiToggleBtn.textContent = albumMultiSelectMode ? '✓ Sélection active' : '☑ Sélectionner';
+                                ? 'h-9 px-3 rounded-full theme-bg theme-shadow text-xs font-extrabold shrink-0'
+                                : 'h-9 px-3 rounded-full liquid-card text-xs font-extrabold shrink-0';
+                            multiToggleBtn.textContent = albumMultiSelectMode ? '✓ Fin' : '☑';
                         }
                         if (multiBar) {
                             multiBar.classList.toggle('hidden', !albumMultiSelectMode);
@@ -23592,30 +23906,28 @@
                                 });
                             });
 
-                            // Dossiers auto-groupés par concours (à la racine de « Mes concours », pour les photos liées à un concours sans dossier perso)
-                            if (state.activeAlbumKey === 'concours' && !parentId) {
-                                const autoMap = new Map();
-                                filteredAll.filter(function (it) { return !(it.folderId || ''); }).forEach(function (it) {
-                                    const info = getAlbumItemFolderInfo(it);
-                                    if (!info || info.key === '__other__' || info.key.startsWith('horse::')) return;
-                                    if (!autoMap.has(info.key)) autoMap.set(info.key, { info: info, items: [] });
-                                    autoMap.get(info.key).items.push(it);
-                                    virtualGroupedItemIds.add(it.id);
+                            // Dossiers auto-groupés par concours : fonctionne à la racine ET dans n'importe quel dossier (ex: Saison 2026) !
+                            const autoMap = new Map();
+                            filteredAll.filter(function (it) { return (it.folderId || '') === parentId; }).forEach(function (it) {
+                                const info = getAlbumItemFolderInfo(it);
+                                if (!info || info.key === '__other__' || info.key.startsWith('horse::')) return;
+                                if (!autoMap.has(info.key)) autoMap.set(info.key, { info: info, items: [] });
+                                autoMap.get(info.key).items.push(it);
+                                virtualGroupedItemIds.add(it.id);
+                            });
+                            autoMap.forEach(function (entry) {
+                                const cDate = (entry.info.compObj && entry.info.compObj.startDate) || (entry.items[0] && entry.items[0].date) || '';
+                                folderEntries.push({
+                                    kind: 'comp_auto',
+                                    info: entry.info,
+                                    title: entry.info.title,
+                                    icon: entry.info.icon || '🏆',
+                                    sortDate: cDate,
+                                    createdAt: (entry.items[0] && entry.items[0].createdAt) || 0,
+                                    items: entry.items,
+                                    childSubCount: 0
                                 });
-                                autoMap.forEach(function (entry) {
-                                    const cDate = (entry.info.compObj && entry.info.compObj.startDate) || (entry.items[0] && entry.items[0].date) || '';
-                                    folderEntries.push({
-                                        kind: 'comp_auto',
-                                        info: entry.info,
-                                        title: entry.info.title,
-                                        icon: entry.info.icon || '🏆',
-                                        sortDate: cDate,
-                                        createdAt: (entry.items[0] && entry.items[0].createdAt) || 0,
-                                        items: entry.items,
-                                        childSubCount: 0
-                                    });
-                                });
-                            }
+                            });
 
                             folderEntries.sort(function (a, b) {
                                 const cmp = (a.sortDate || '').localeCompare(b.sortDate || '') || (a.createdAt || 0) - (b.createdAt || 0);
@@ -23629,11 +23941,12 @@
                             foldersSec.classList.toggle('hidden', !hasFoldersToShow);
                             foldersSec.classList.toggle('flex', hasFoldersToShow);
                             if (hasFoldersToShow) {
-                                if (foldersHeading) foldersHeading.textContent = `📁 ${folderEntries.length} dossier${folderEntries.length > 1 ? 's' : ''} (${sortF === 'asc' ? 'plus anciens' : 'plus récents'})`;
+                                if (foldersHeading) foldersHeading.textContent = `📁 ${folderEntries.length} dossier${folderEntries.length > 1 ? 's' : ''}`;
                                 folderEntries.forEach(function (fe) {
                                     const vids = fe.items.filter(function (x) { return x.mediaType === 'video'; }).length;
                                     const phs = fe.items.length - vids;
-                                    const cover = fe.items.find(function (x) { return x.thumbDataUrl; });
+                                    const cover = fe.items.find(function (x) { return x.thumbDataUrl; }) || fe.items.find(function (x) { return x.mediaId; }) || null;
+                                    const hasVisualCover = Boolean(cover);
                                     const metaParts = [];
                                     if (fe.childSubCount) metaParts.push(`${fe.childSubCount} sous-dossier${fe.childSubCount > 1 ? 's' : ''}`);
                                     if (phs) metaParts.push(`${phs} photo${phs > 1 ? 's' : ''}`);
@@ -23641,24 +23954,24 @@
                                     const countsTxt = metaParts.length ? metaParts.join(' • ') : 'Dossier vide';
 
                                     const card = document.createElement('div');
-                                    card.className = 'pressable liquid-card rounded-[24px] overflow-hidden flex flex-col cursor-pointer group';
+                                    card.className = 'pressable liquid-card rounded-[22px] overflow-hidden flex flex-col cursor-pointer group';
                                     card.innerHTML = `
                                         <div class="relative aspect-[4/3] bg-black/10 overflow-hidden flex items-center justify-center">
-                                            ${cover
-                                                ? `<img src="${cover.thumbDataUrl}" alt="${escapeHtml(fe.title)}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"><div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"></div>`
-                                                : `<div class="w-14 h-14 rounded-2xl liquid-pill flex items-center justify-center text-3xl shadow-sm">${fe.icon}</div>`
+                                            ${hasVisualCover
+                                                ? `${renderMediaThumbSlotHtml(cover, fe.title, 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-105')}<div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>`
+                                                : `<div class="w-12 h-12 rounded-2xl liquid-pill flex items-center justify-center text-2xl shadow-sm">${fe.icon}</div>`
                                             }
                                             ${fe.kind === 'custom'
                                                 ? `<div class="absolute top-2 left-2 flex items-center gap-1 z-10">
-                                                    <button type="button" class="edit-fold-btn w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold backdrop-blur-md ${cover ? 'bg-black/50 text-white' : 'liquid-pill'}" title="Modifier le dossier">✎</button>
-                                                    <button type="button" class="del-fold-btn w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold backdrop-blur-md ${cover ? 'bg-black/50 text-rose-300' : 'liquid-pill text-rose-600 dark:text-rose-400'}" title="Supprimer le dossier">🗑</button>
+                                                    <button type="button" class="edit-fold-btn w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold backdrop-blur-md ${hasVisualCover ? 'bg-black/50 text-white' : 'liquid-pill'}" title="Modifier le dossier">✎</button>
+                                                    <button type="button" class="del-fold-btn w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold backdrop-blur-md ${hasVisualCover ? 'bg-black/50 text-rose-300' : 'liquid-pill text-rose-600 dark:text-rose-400'}" title="Supprimer le dossier">🗑</button>
                                                 </div>`
-                                                : `<span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold backdrop-blur-md bg-black/55 text-white">${fe.icon} Auto</span>`
+                                                : `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold backdrop-blur-md bg-black/55 text-white">${fe.icon} Concours</span>`
                                             }
-                                            <span class="absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold backdrop-blur-md ${cover ? 'bg-black/55 text-white' : 'liquid-pill'}">${fe.items.length}</span>
-                                            ${fe.sortDate ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold backdrop-blur-md ${cover ? 'bg-black/60 text-white' : 'liquid-pill'}">📅 ${escapeHtml(fe.sortDate)}</span>` : ''}
+                                            <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold backdrop-blur-md ${hasVisualCover ? 'bg-black/55 text-white' : 'liquid-pill'}">${fe.items.length}</span>
+                                            ${fe.sortDate ? `<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold backdrop-blur-md ${hasVisualCover ? 'bg-black/60 text-white' : 'liquid-pill'}">${escapeHtml(fe.sortDate)}</span>` : ''}
                                         </div>
-                                        <div class="p-3 flex flex-col gap-0.5">
+                                        <div class="p-2.5 sm:p-3 flex flex-col gap-0.5">
                                             <p class="text-xs sm:text-sm font-extrabold truncate">${fe.icon} ${escapeHtml(fe.title)}</p>
                                             <p class="text-[10px] opacity-70 truncate">${escapeHtml(countsTxt)}</p>
                                         </div>
@@ -23692,15 +24005,20 @@
                         let shownItems = filteredAll;
                         let activeCompFolderMeta = null;
                         if (isInsideAlbum) {
+                            const curParentFolderId = state.activeAlbumFolderId || '';
                             if (state.activeAlbumCompFolder) {
                                 shownItems = filteredAll.filter(function (it) {
-                                    return !(it.folderId || '') && getAlbumItemFolderInfo(it).key === state.activeAlbumCompFolder;
+                                    return (it.folderId || '') === curParentFolderId && getAlbumItemFolderInfo(it).key === state.activeAlbumCompFolder;
                                 });
                                 if (shownItems.length) {
                                     activeCompFolderMeta = getAlbumItemFolderInfo(shownItems[0]);
                                 } else {
                                     const cObj = (state.competitions || []).find(function (c) { return c.id === state.activeAlbumCompFolder; });
                                     if (cObj) activeCompFolderMeta = { key: cObj.id, title: cObj.name, icon: '🏆', compObj: cObj };
+                                }
+                                if (activeCompFolderMeta) {
+                                    document.getElementById('album-open-title').textContent = `${activeCompFolderMeta.icon} ${activeCompFolderMeta.title}`;
+                                    document.getElementById('album-open-count').textContent = `${shownItems.length} média${shownItems.length > 1 ? 's' : ''}`;
                                 }
                             } else if (q || albumMultiSelectMode) {
                                 if (state.activeAlbumFolderId) {
@@ -23709,23 +24027,18 @@
                                 } else {
                                     shownItems = filteredAll;
                                 }
-                            } else if (state.activeAlbumFolderId) {
-                                shownItems = filteredAll.filter(function (it) { return (it.folderId || '') === state.activeAlbumFolderId; });
                             } else {
                                 shownItems = filteredAll.filter(function (it) {
-                                    return !(it.folderId || '') && !virtualGroupedItemIds.has(it.id);
+                                    return (it.folderId || '') === curParentFolderId && !virtualGroupedItemIds.has(it.id);
                                 });
                             }
                         }
 
-                        if (folderCrumb) {
-                            const showCompBanner = Boolean(state.activeAlbumCompFolder && activeCompFolderMeta && activeCompFolderMeta.compObj);
-                            folderCrumb.classList.toggle('hidden', !showCompBanner);
-                            if (showCompBanner) {
-                                document.getElementById('album-folder-crumb-title').textContent = `${activeCompFolderMeta.icon} ${activeCompFolderMeta.title}`;
-                                document.getElementById('album-folder-crumb-count').textContent = `${shownItems.length} média${shownItems.length > 1 ? 's' : ''}`;
-                                const openCompBtn = document.getElementById('btn-album-folder-open-comp');
-                                openCompBtn.classList.remove('hidden');
+                        const openCompBtn = document.getElementById('btn-album-folder-open-comp');
+                        if (openCompBtn) {
+                            const showCompBtn = Boolean(state.activeAlbumCompFolder && activeCompFolderMeta && activeCompFolderMeta.compObj);
+                            openCompBtn.classList.toggle('hidden', !showCompBtn);
+                            if (showCompBtn) {
                                 openCompBtn.onclick = function () {
                                     switchTab('concours');
                                     if (typeof openCompDetailModal === 'function') openCompDetailModal(activeCompFolderMeta.compObj.id);
@@ -23739,23 +24052,19 @@
                         if (!shownItems.length) {
                             lastShownAlbumItemIds = [];
                             if (folderEntries.length > 0) {
-                                grid.innerHTML = `<div class="col-span-2 sm:col-span-3 lg:col-span-4 liquid-pill rounded-2xl px-4 py-3 flex items-center justify-between gap-2 flex-wrap text-xs">
-                                    <span class="opacity-70">Ouvre un dossier ci-dessus, crée un sous-dossier ou ajoute une photo directement ici.</span>
-                                    <button type="button" id="alb-empty-upload" class="px-3.5 py-1.5 rounded-full theme-bg text-[11px] font-extrabold shrink-0">📸 + Ajouter une photo</button>
-                                </div>`;
-                                document.getElementById('alb-empty-upload').addEventListener('click', openAlbumUploadModal);
+                                grid.innerHTML = '';
                             } else {
-                                grid.innerHTML = `<div class="col-span-2 sm:col-span-3 lg:col-span-4 liquid-card rounded-[26px] p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-                                    <div class="flex items-center gap-3.5 text-center sm:text-left">
-                                        <span class="w-12 h-12 rounded-2xl theme-soft flex items-center justify-center text-2xl shrink-0">📸</span>
+                                grid.innerHTML = `<div class="col-span-2 sm:col-span-3 lg:col-span-4 liquid-card rounded-[24px] p-5 flex flex-col sm:flex-row items-center justify-between gap-3.5">
+                                    <div class="flex items-center gap-3 text-center sm:text-left">
+                                        <span class="w-11 h-11 rounded-2xl theme-soft flex items-center justify-center text-xl shrink-0">📸</span>
                                         <div>
-                                            <p class="text-sm font-extrabold">Aucun souvenir ici pour le moment</p>
-                                            <p class="text-xs opacity-65 mt-0.5">${isInsideAlbum ? 'Crée un dossier daté ou ajoute directement tes photos et vidéos ici.' : 'Choisis un album et ajoute tes photos ou vidéos depuis ton iPhone, iPad ou Mac.'}</p>
+                                            <p class="text-sm font-extrabold">Aucun souvenir ici</p>
+                                            <p class="text-xs opacity-65 mt-0.5">${isInsideAlbum ? 'Ajoute tes photos/vidéos ou crée un dossier.' : 'Choisis un album et ajoute tes souvenirs.'}</p>
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0 flex-wrap justify-center">
-                                        ${isInsideAlbum && !state.activeAlbumCompFolder ? `<button type="button" id="alb-empty-new-folder" class="px-3.5 py-2.5 rounded-full theme-soft theme-text text-xs font-extrabold">📁 + Dossier</button>` : ''}
-                                        <button type="button" id="alb-empty-upload" class="px-4 py-2.5 rounded-full theme-bg theme-shadow text-xs font-extrabold">📸 + Photo</button>
+                                        ${isInsideAlbum && !state.activeAlbumCompFolder ? `<button type="button" id="alb-empty-new-folder" class="px-3.5 py-2 rounded-full theme-soft theme-text text-xs font-extrabold">📁 + Dossier</button>` : ''}
+                                        <button type="button" id="alb-empty-upload" class="px-4 py-2 rounded-full theme-bg theme-shadow text-xs font-extrabold">📸 + Ajouter</button>
                                     </div>
                                 </div>`;
                                 document.getElementById('alb-empty-upload').addEventListener('click', openAlbumUploadModal);
@@ -23778,15 +24087,15 @@
                                     : (it.title || 'Souvenir');
                                 const badgeTxt = fObj ? `${fObj.icon || '📁'} ${fObj.name}` : `${alb.icon} ${alb.name}`;
                                 const card = document.createElement('div');
-                                card.className = `pressable liquid-card rounded-[22px] overflow-hidden flex flex-col cursor-pointer transition ${albumMultiSelectMode && isChecked ? 'theme-ring scale-[0.98]' : ''}`;
+                                card.className = `pressable liquid-card rounded-[20px] overflow-hidden flex flex-col cursor-pointer transition ${albumMultiSelectMode && isChecked ? 'theme-ring scale-[0.98]' : ''}`;
                                 card.innerHTML = `
                                     <div class="relative aspect-square bg-black/15 overflow-hidden">
-                                        ${it.thumbDataUrl ? `<img src="${it.thumbDataUrl}" alt="${escapeHtml(cleanTitle)}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex flex-col items-center justify-center gap-1 opacity-75"><span class="text-3xl">${it.mediaType === 'video' ? '🎬' : '📸'}</span><span class="text-[10px] font-bold">Appuyer pour lire</span></div>`}
+                                        ${renderMediaThumbSlotHtml(it, cleanTitle, 'w-full h-full object-cover')}
                                         ${albumMultiSelectMode
                                             ? `<span class="absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold shadow ${isChecked ? 'theme-bg' : 'bg-black/45 text-white border-2 border-white/80'}">${isChecked ? '✓' : ''}</span>`
                                             : (it.favorite ? `<span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/55 text-amber-400 flex items-center justify-center text-xs">★</span>` : '')
                                         }
-                                        ${it.mediaType === 'video' ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-extrabold">▶ Vidéo</span>` : ''}
+                                        ${it.mediaType === 'video' ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-extrabold backdrop-blur-sm">▶ Vidéo</span>` : ''}
                                         <span class="absolute bottom-2 left-2 max-w-[85%] truncate px-2 py-0.5 rounded-full text-[9px] font-extrabold backdrop-blur-md bg-black/50 text-white">${escapeHtml(badgeTxt)}</span>
                                     </div>
                                     <div class="p-2.5 flex flex-col gap-0.5">
@@ -23806,6 +24115,7 @@
                                 grid.appendChild(card);
                             });
                         }
+                        hydrateVisibleAlbumThumbs();
                     } else if (sub === 'timeline') {
                         const entries = [];
                         const consumedAlbumIds = new Set();
