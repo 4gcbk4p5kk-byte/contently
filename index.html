@@ -4299,7 +4299,7 @@
     <!-- MODALE 4 : CRÉER / MODIFIER UN CONCOURS BELGE MULTI-ÉPREUVES          -->
     <!-- ===================================================================== -->
     <div id="comp-modal" class="modal-backdrop hidden fixed inset-0 z-[55] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
-        <form id="comp-form" class="w-full sm:max-w-2xl liquid-elevated rounded-t-[32px] sm:rounded-[34px] px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-5 flex flex-col gap-4 max-h-[92dvh] overflow-y-auto modal-scroll">
+        <form id="comp-form" novalidate class="w-full sm:max-w-2xl liquid-elevated rounded-t-[32px] sm:rounded-[34px] px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-5 flex flex-col gap-4 max-h-[92dvh] overflow-y-auto modal-scroll">
             <div class="sticky top-0 z-20 -mx-5 px-5 pt-4 pb-3 flex items-center justify-between gap-2 bg-[#FBF9F5]/95 dark:bg-[#1E1A17]/95 backdrop-blur-md border-b border-current/10 rounded-t-[32px]">
                 <div class="min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-60">Compétition équestre • Belgique</span>
@@ -4587,7 +4587,7 @@
     <!-- MODALE 5 : ENCODER / MODIFIER UN RÉSULTAT D'ÉPREUVE (COMPLET)         -->
     <!-- ===================================================================== -->
     <div id="comp-result-modal" class="modal-backdrop hidden fixed inset-0 z-[56] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
-        <form id="comp-result-form" class="w-full sm:max-w-lg liquid-elevated rounded-t-[32px] sm:rounded-[34px] p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 flex flex-col gap-3.5 max-h-[92dvh] overflow-y-auto modal-scroll">
+        <form id="comp-result-form" novalidate class="w-full sm:max-w-lg liquid-elevated rounded-t-[32px] sm:rounded-[34px] p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 flex flex-col gap-3.5 max-h-[92dvh] overflow-y-auto modal-scroll">
             <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
                     <span class="text-[10px] font-bold uppercase tracking-widest opacity-60">Résultat d'épreuve</span>
@@ -4607,10 +4607,14 @@
                     </div>
                     <div>
                         <label for="cr-height" class="text-[10px] font-bold opacity-65 ml-1">Hauteur (cm)</label>
-                        <input type="number" id="cr-height" list="be-heights-list" placeholder="105" class="mt-0.5 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none">
+                        <input type="text" inputmode="numeric" id="cr-height" list="be-heights-list" placeholder="105" class="mt-0.5 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none">
                     </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                        <label for="cr-date" class="text-[10px] font-bold opacity-65 ml-1">📅 Jour / Date</label>
+                        <input type="date" id="cr-date" class="mt-0.5 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none">
+                    </div>
                     <div>
                         <label for="cr-horse" class="text-[10px] font-bold opacity-65 ml-1">🐴 Cheval engagé</label>
                         <select id="cr-horse" class="mt-0.5 w-full px-3 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none"></select>
@@ -4638,7 +4642,7 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 <div>
                     <label for="cr-penalties" class="text-[10px] font-bold opacity-65 ml-1">Points / Pénalités</label>
-                    <input type="number" step="0.25" min="0" id="cr-penalties" placeholder="0" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
+                    <input type="text" inputmode="decimal" id="cr-penalties" placeholder="0" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
                 </div>
                 <div>
                     <label for="cr-time" class="text-[10px] font-bold opacity-65 ml-1">Temps réalisé (s)</label>
@@ -4646,15 +4650,15 @@
                 </div>
                 <div>
                     <label for="cr-winnings" class="text-[10px] font-bold opacity-65 ml-1">Gains éventuels (€)</label>
-                    <input type="number" step="0.01" min="0" id="cr-winnings" placeholder="0" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
+                    <input type="text" inputmode="decimal" id="cr-winnings" placeholder="0" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
                 </div>
                 <div>
                     <label for="cr-rank" class="text-[10px] font-bold opacity-65 ml-1">Classement</label>
-                    <input type="number" min="1" id="cr-rank" placeholder="Ex: 3" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
+                    <input type="text" inputmode="numeric" id="cr-rank" placeholder="Ex: 3" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
                 </div>
                 <div>
                     <label for="cr-total" class="text-[10px] font-bold opacity-65 ml-1">Nb participants</label>
-                    <input type="number" min="1" id="cr-total" placeholder="Ex: 42" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
+                    <input type="text" inputmode="numeric" id="cr-total" placeholder="Ex: 42" class="mt-1 w-full px-3 py-2 rounded-xl liquid-pill font-bold focus:outline-none">
                 </div>
                 <div>
                     <label for="cr-score" class="text-[10px] font-bold opacity-65 ml-1">Note / % (opt.)</label>
@@ -4726,7 +4730,7 @@
 
             <div class="flex items-center gap-2">
                 <button type="button" id="btn-cr-delete-class" class="hidden px-4 py-3 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-extrabold shrink-0">🗑</button>
-                <button type="submit" class="flex-1 py-3 rounded-2xl theme-bg theme-shadow text-sm font-extrabold">✓ Enregistrer le résultat</button>
+                <button type="submit" id="btn-cr-submit" class="flex-1 py-3 rounded-2xl theme-bg theme-shadow text-sm font-extrabold">✓ Enregistrer le résultat</button>
             </div>
         </form>
     </div>
@@ -4867,7 +4871,7 @@
     <!-- MODALE 8 : AJOUTER PHOTO / VIDÉO — CHOIX DE L'ALBUM AVANT L'AJOUT     -->
     <!-- ===================================================================== -->
     <div id="album-upload-modal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 backdrop-blur-md">
-        <form id="album-upload-form" class="w-full sm:max-w-lg liquid-elevated rounded-t-[32px] sm:rounded-[34px] p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 flex flex-col gap-4 max-h-[92dvh] overflow-y-auto modal-scroll">
+        <form id="album-upload-form" novalidate class="w-full sm:max-w-lg liquid-elevated rounded-t-[32px] sm:rounded-[34px] p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 flex flex-col gap-4 max-h-[92dvh] overflow-y-auto modal-scroll">
             <div class="flex items-center justify-between gap-2">
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-widest opacity-60">Albums & Souvenirs</span>
@@ -5556,14 +5560,28 @@
                         });
                     },
                     save: async function (storeName, id, blob) {
-                        try {
-                            const db = await this.open();
+                        const writeOnce = async function (payload) {
+                            const db = await ContentlyMediaStore.open();
                             return new Promise(function (resolve) {
-                                const tx = db.transaction(storeName, 'readwrite');
-                                tx.objectStore(storeName).put(blob, id);
-                                tx.oncomplete = function () { resolve(id); };
-                                tx.onerror = function () { resolve(null); };
+                                try {
+                                    const tx = db.transaction(storeName, 'readwrite');
+                                    tx.objectStore(storeName).put(payload, id);
+                                    tx.oncomplete = function () { resolve(id); };
+                                    tx.onerror = function () { resolve(null); };
+                                    tx.onabort = function () { resolve(null); };
+                                } catch (err) { resolve(null); }
                             });
+                        };
+                        try {
+                            const res = await writeOnce(blob);
+                            if (res) return res;
+                            // Repli iOS Safari : convertir File en Blob frais si le handle Safari a refusé l'écriture directe
+                            if (blob && typeof blob.arrayBuffer === 'function' && (blob.size || 0) < 150 * 1024 * 1024) {
+                                const buf = await blob.arrayBuffer();
+                                const freshBlob = new Blob([buf], { type: blob.type || 'application/octet-stream' });
+                                return await writeOnce(freshBlob);
+                            }
+                            return null;
                         } catch (e) { return null; }
                     },
                     get: async function (storeName, id) {
@@ -5923,27 +5941,33 @@
 
                 function compressImageFile(file, maxWidth, quality) {
                     return new Promise(function (resolve) {
-                        const reader = new FileReader();
-                        reader.onload = function (ev) {
-                            const img = new Image();
-                            img.onload = function () {
-                                let w = img.width;
-                                let h = img.height;
-                                if (w > maxWidth) {
-                                    h = Math.round(h * (maxWidth / w));
-                                    w = maxWidth;
-                                }
-                                const canvas = document.createElement('canvas');
-                                canvas.width = w;
-                                canvas.height = h;
-                                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                                resolve(canvas.toDataURL('image/jpeg', quality));
+                        if (!file) { resolve(''); return; }
+                        try {
+                            const reader = new FileReader();
+                            reader.onload = function (ev) {
+                                const rawUrl = (ev && ev.target && ev.target.result) || '';
+                                const img = new Image();
+                                img.onload = function () {
+                                    try {
+                                        const lim = maxWidth || 320;
+                                        const ratio = Math.min(1, lim / Math.max(img.width || 1, img.height || 1));
+                                        const w = Math.max(1, Math.round((img.width || 1) * ratio));
+                                        const h = Math.max(1, Math.round((img.height || 1) * ratio));
+                                        const canvas = document.createElement('canvas');
+                                        canvas.width = w;
+                                        canvas.height = h;
+                                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                                        resolve(canvas.toDataURL('image/jpeg', quality || 0.66));
+                                    } catch (err) {
+                                        resolve(rawUrl.length < 45000 ? rawUrl : '');
+                                    }
+                                };
+                                img.onerror = function () { resolve(rawUrl.length < 45000 ? rawUrl : ''); };
+                                img.src = rawUrl;
                             };
-                            img.onerror = function () { resolve(ev.target.result || ''); };
-                            img.src = ev.target.result;
-                        };
-                        reader.onerror = function () { resolve(''); };
-                        reader.readAsDataURL(file);
+                            reader.onerror = function () { resolve(''); };
+                            reader.readAsDataURL(file);
+                        } catch (e) { resolve(''); }
                     });
                 }
 
@@ -6249,6 +6273,7 @@
                             const accTargets = [
                                 { key: accKey(accountId, 'horses'), prop: 'horses', mediaField: 'photo' },
                                 { key: accKey(accountId, 'events'), prop: 'events', mediaField: 'photo' },
+                                { key: accKey(accountId, 'competitions'), prop: 'competitions', mediaField: '' },
                                 { key: accKey(accountId, 'album_items'), prop: 'albumItems', mediaField: 'thumbDataUrl' },
                                 { key: accKey(accountId, 'health_weights'), prop: 'healthWeights', mediaField: 'thumbDataUrl' },
                                 { key: accKey(accountId, 'exercise_logs'), prop: 'exerciseLogs', mediaField: 'thumbDataUrl' },
@@ -6472,7 +6497,19 @@
                             checklist: state.checklist,
                             quickNotes: state.quickNotes || [],
                             structuredContacts: state.structuredContacts || [],
-                            competitions: state.competitions,
+                            competitions: (state.competitions || []).map(function (c) {
+                                if (!c || !Array.isArray(c.classes)) return c;
+                                return Object.assign({}, c, {
+                                    classes: c.classes.map(function (cl) {
+                                        if (!cl || !cl.result || !cl.result.photoThumb) return cl;
+                                        return Object.assign({}, cl, {
+                                            result: Object.assign({}, cl.result, {
+                                                photoThumb: cl.result.photoThumb.length < 28000 ? cl.result.photoThumb : ''
+                                            })
+                                        });
+                                    })
+                                });
+                            }),
                             compSeasons: state.compSeasons || [],
                             compChecklist: state.compChecklist || [],
                             compChecklistChecks: state.compChecklistChecks || {},
@@ -19391,11 +19428,11 @@
                             </div>
                             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                 <input type="text" data-f="name" value="${escapeHtml(cl.name || '')}" placeholder="Nom (ex: 1m05 Barème A)" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
-                                <input type="number" data-f="height" list="be-heights-list" value="${escapeHtml(cl.height || '')}" placeholder="Hauteur cm (ex: 105)" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
+                                <input type="text" inputmode="numeric" data-f="height" list="be-heights-list" value="${escapeHtml(cl.height || '')}" placeholder="Hauteur cm (ex: 105)" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
                                 <input type="text" data-f="category" list="be-categories-list" value="${escapeHtml(cl.category || '')}" placeholder="Catégorie / barème" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
                                 <select data-f="horseId" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">${horseOpts}</select>
                                 <select data-f="riderName" class="cls-rider-sel px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none" title="Qui monte le cheval">${buildRiderSelectOptionsHtml(cl.riderName || state.riderName || '')}</select>
-                                <input type="number" step="0.01" min="0" data-f="entryFee" value="${escapeHtml(cl.entryFee || '')}" placeholder="Engagement (€)" class="cls-inp cls-fee-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
+                                <input type="text" inputmode="decimal" data-f="entryFee" value="${escapeHtml(cl.entryFee || '')}" placeholder="Engagement (€)" class="cls-inp cls-fee-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs font-bold focus:outline-none">
                                 <input type="date" data-f="date" value="${escapeHtml(cl.date || '')}" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
                                 <input type="time" data-f="time" value="${escapeHtml(cl.time || '10:00')}" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
                                 <input type="text" data-f="startNumber" value="${escapeHtml(cl.startNumber || '')}" placeholder="N° départ / Reco" class="cls-inp px-2.5 py-1.5 rounded-xl liquid-card text-xs focus:outline-none">
@@ -19653,33 +19690,62 @@
                 })();
                 document.getElementById('btn-add-comp-class-row').addEventListener('click', function () {
                     const startD = document.getElementById('comp-start').value || toISO(new Date());
+                    const endD = document.getElementById('comp-end').value || startD;
+                    let nextDate = startD;
+                    if (endD > startD && editingCompClasses.length > 0) {
+                        const lastClsDate = editingCompClasses[editingCompClasses.length - 1].date || startD;
+                        const plusOne = toISO(addDays(parseISO(lastClsDate), 1));
+                        nextDate = plusOne <= endD ? plusOne : lastClsDate;
+                    }
                     const firstChk = document.querySelector('.comp-horse-chk:checked');
                     editingCompClasses.push({
                         id: 'cls_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-                        name: '', height: '', category: '', date: startD, time: '10:00',
+                        name: '', height: '', category: '', date: nextDate, time: '10:00',
                         horseId: firstChk ? firstChk.value : '', riderName: state.riderName || '',
                         entryFee: '', startNumber: '', walkTime: '', notes: '', result: null
                     });
                     renderCompClassesEditor();
                 });
 
+                function parseFlexibleNum(raw) {
+                    const s = String(raw === undefined || raw === null ? '' : raw).replace(',', '.').replace(/[^0-9.-]/g, '').trim();
+                    const n = parseFloat(s);
+                    return isFinite(n) ? n : 0;
+                }
+
                 document.getElementById('comp-form').addEventListener('submit', function (e) {
                     e.preventDefault();
+                    const compNameVal = (document.getElementById('comp-name').value || '').trim();
+                    if (!compNameVal) {
+                        showUndo('Indique le nom du concours', null);
+                        document.getElementById('comp-name').focus();
+                        return;
+                    }
                     const id = document.getElementById('comp-id').value;
                     const existing = id ? state.competitions.find(function (x) { return x.id === id; }) : null;
                     const horseIds = Array.from(document.querySelectorAll('.comp-horse-chk:checked')).map(function (c) { return c.value; });
-                    const startDate = document.getElementById('comp-start').value;
-                    const endDate = document.getElementById('comp-end').value || startDate;
+                    const startDate = document.getElementById('comp-start').value || toISO(new Date());
+                    let endDate = document.getElementById('comp-end').value || startDate;
+                    if (endDate < startDate) endDate = startDate;
                     const cityVal = document.getElementById('comp-city').value.trim();
                     const cleanedClasses = editingCompClasses.filter(function (c) {
-                        return c.name || c.height || c.category || (c.result && c.result.status);
+                        return c && (c.name || c.height || c.category || c.date || c.horseId || c.entryFee || (c.result && c.result.status));
+                    }).map(function (c, i) {
+                        const cleanHeight = String(c.height || '').replace(/[^0-9]/g, '');
+                        return Object.assign({}, c, {
+                            id: c.id || ('cls_' + Date.now() + '_' + i),
+                            name: (c.name || '').trim() || (cleanHeight ? `${cleanHeight} cm` : `Épreuve #${i + 1}`),
+                            height: cleanHeight,
+                            date: c.date || startDate,
+                            entryFee: c.entryFee !== '' && c.entryFee !== undefined ? String(parseFlexibleNum(c.entryFee) || '') : ''
+                        });
                     });
                     const rawSeasonVal = document.getElementById('comp-season-select').value || '';
                     const safeSeasonVal = rawSeasonVal.startsWith('__create_') ? (document.getElementById('comp-season-select').dataset.prevSeasonId || '') : rawSeasonVal;
                     const compObj = {
                         id: id || ('comp_' + Date.now()),
                         seasonId: safeSeasonVal,
-                        name: document.getElementById('comp-name').value.trim(),
+                        name: compNameVal,
                         venue: document.getElementById('comp-venue').value.trim(),
                         city: cityVal,
                         address: cityVal,
@@ -19694,13 +19760,13 @@
                         discipline: document.getElementById('comp-discipline').value || 'CSO',
                         horseIds: horseIds,
                         notes: document.getElementById('comp-notes').value.trim(),
-                        budgetPlan: parseFloat(document.getElementById('cb-plan').value) || 0,
+                        budgetPlan: parseFlexibleNum(document.getElementById('cb-plan').value),
                         budget: {
-                            entry: parseFloat(document.getElementById('cb-entry').value) || 0,
-                            transport: parseFloat(document.getElementById('cb-transport').value) || 0,
-                            box: parseFloat(document.getElementById('cb-box').value) || 0,
-                            lodging: parseFloat(document.getElementById('cb-lodging').value) || 0,
-                            misc: parseFloat(document.getElementById('cb-misc').value) || 0
+                            entry: parseFlexibleNum(document.getElementById('cb-entry').value),
+                            transport: parseFlexibleNum(document.getElementById('cb-transport').value),
+                            box: parseFlexibleNum(document.getElementById('cb-box').value),
+                            lodging: parseFlexibleNum(document.getElementById('cb-lodging').value),
+                            misc: parseFlexibleNum(document.getElementById('cb-misc').value)
                         },
                         classes: cleanedClasses,
                         linkedEventId: existing ? (existing.linkedEventId || '') : '',
@@ -20385,9 +20451,14 @@
                         wrap.classList.remove('flex');
                     }
                 }
+                let pendingCrMediaFiles = [];
+                let crIsSubmitting = false;
+
                 document.getElementById('btn-cr-remove-photo').addEventListener('click', function () {
                     pendingResultPhotoThumb = '';
+                    pendingCrMediaFiles = [];
                     document.getElementById('cr-media-files').value = '';
+                    document.getElementById('cr-media-hint').textContent = 'Choisis le dossier où ranger la photo ou vidéo (modifiable à tout moment).';
                     refreshCrPhotoPreview();
                 });
 
@@ -20407,6 +20478,8 @@
 
                     document.getElementById('cr-class-name').value = cls ? (cls.name || '') : '';
                     document.getElementById('cr-height').value = cls ? (cls.height || '') : '';
+                    const crDateEl = document.getElementById('cr-date');
+                    if (crDateEl) crDateEl.value = (cls && cls.date) || comp.startDate || toISO(new Date());
 
                     const hSel = document.getElementById('cr-horse');
                     hSel.innerHTML = `<option value="">Cheval...</option>` + state.horses.map(function (h) {
@@ -20432,6 +20505,10 @@
                     document.getElementById('cr-winnings').value = res.winnings || '';
                     document.getElementById('cr-comment').value = res.comment || '';
                     document.getElementById('cr-media-files').value = '';
+                    pendingCrMediaFiles = [];
+                    crIsSubmitting = false;
+                    const crBtn = document.getElementById('btn-cr-submit');
+                    if (crBtn) { crBtn.disabled = false; crBtn.textContent = '✓ Enregistrer le résultat'; }
                     pendingResultPhotoThumb = res.photoThumb || '';
                     refreshCrPhotoPreview();
                     if (typeof populateCompResultFolderPicker === 'function') {
@@ -20531,129 +20608,176 @@
                 });
 
                 document.getElementById('cr-media-files').addEventListener('change', async function (e) {
-                    const files = e.target.files;
-                    const n = files ? files.length : 0;
+                    const picked = Array.from((e.target && e.target.files) || []);
+                    if (picked.length) {
+                        pendingCrMediaFiles = pendingCrMediaFiles.concat(picked);
+                    }
+                    const n = pendingCrMediaFiles.length;
                     const selEl = document.getElementById('cr-folder-select');
                     const destTxt = selEl && selEl.selectedOptions && selEl.selectedOptions[0] ? selEl.selectedOptions[0].textContent : 'Mes concours';
                     document.getElementById('cr-media-hint').textContent = n
                         ? `${n} média${n > 1 ? 's' : ''} prêt${n > 1 ? 's' : ''} → ${destTxt} ✓`
                         : 'Choisis le dossier où ranger la photo ou vidéo (modifiable à tout moment).';
-                    if (n) {
-                        const arr = Array.from(files);
-                        const firstImg = arr.find(function (f) { return f.type && f.type.startsWith('image/'); });
-                        const firstVid = arr.find(function (f) { return (f.type && f.type.startsWith('video/')) || /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(f.name || ''); });
-                        if (firstImg && typeof compressImageFile === 'function') {
-                            const thumb = await compressImageFile(firstImg, 420, 0.72);
-                            if (thumb) {
-                                pendingResultPhotoThumb = thumb;
-                                refreshCrPhotoPreview();
+                    if (picked.length) {
+                        try {
+                            const firstImg = picked.find(function (f) { return f.type && f.type.startsWith('image/'); });
+                            const firstVid = picked.find(function (f) { return (f.type && f.type.startsWith('video/')) || /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(f.name || ''); });
+                            if (firstImg && typeof compressImageFile === 'function') {
+                                const thumb = await compressImageFile(firstImg, 320, 0.66);
+                                if (thumb) {
+                                    pendingResultPhotoThumb = thumb;
+                                    refreshCrPhotoPreview();
+                                }
+                            } else if (firstVid && typeof extractVideoThumbDataUrl === 'function') {
+                                const thumb = await extractVideoThumbDataUrl(firstVid, 300);
+                                if (thumb) {
+                                    pendingResultPhotoThumb = thumb;
+                                    refreshCrPhotoPreview();
+                                }
                             }
-                        } else if (firstVid && typeof extractVideoThumbDataUrl === 'function') {
-                            const thumb = await extractVideoThumbDataUrl(firstVid, 340);
-                            if (thumb) {
-                                pendingResultPhotoThumb = thumb;
-                                refreshCrPhotoPreview();
-                            }
-                        }
+                        } catch (err) {}
                     }
                 });
 
                 document.getElementById('comp-result-form').addEventListener('submit', async function (e) {
                     e.preventDefault();
+                    if (crIsSubmitting) return;
                     const compId = document.getElementById('cr-comp-id').value;
                     const classId = document.getElementById('cr-class-id').value;
                     const comp = state.competitions.find(function (c) { return c.id === compId; });
-                    if (!comp) return;
+                    if (!comp) { showUndo('Concours introuvable', null); return; }
 
-                    const className = document.getElementById('cr-class-name').value.trim() || 'Épreuve';
-                    const heightVal = document.getElementById('cr-height').value.trim();
-                    const horseId = document.getElementById('cr-horse').value || '';
-                    const chosenRider = crRiderSelect.value === '__custom__'
-                        ? crRiderCustom.value.trim()
-                        : (crRiderSelect.value || state.riderName || '');
+                    crIsSubmitting = true;
+                    const submitBtn = document.getElementById('btn-cr-submit');
+                    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '⏳ Enregistrement…'; }
 
-                    let cls = null;
-                    if (classId === '__new__') {
-                        cls = {
-                            id: 'cls_' + Date.now() + '_' + Math.floor(Math.random() * 999),
-                            name: className,
-                            height: heightVal,
-                            category: comp.compType || '',
-                            date: comp.startDate || toISO(new Date()),
-                            time: comp.startTime || '10:00',
-                            horseId: horseId,
-                            riderName: chosenRider,
-                            result: null
-                        };
-                        if (!Array.isArray(comp.classes)) comp.classes = [];
-                        comp.classes.push(cls);
-                    } else {
-                        cls = (comp.classes || []).find(function (cl) { return cl.id === classId; });
-                        if (!cls) return;
-                        cls.name = className;
-                        cls.height = heightVal;
-                        cls.horseId = horseId;
-                        cls.riderName = chosenRider;
-                    }
-                    if (horseId && Array.isArray(comp.horseIds) && !comp.horseIds.includes(horseId)) {
-                        comp.horseIds.push(horseId);
-                    }
+                    try {
+                        const className = document.getElementById('cr-class-name').value.trim() || 'Épreuve';
+                        const heightVal = String(document.getElementById('cr-height').value || '').replace(/[^0-9]/g, '');
+                        const crDateVal = (document.getElementById('cr-date') && document.getElementById('cr-date').value) || '';
+                        const horseId = document.getElementById('cr-horse').value || '';
+                        const chosenRider = crRiderSelect.value === '__custom__'
+                            ? crRiderCustom.value.trim()
+                            : (crRiderSelect.value || state.riderName || '');
 
-                    const st = document.getElementById('cr-status').value;
-                    const pens = document.getElementById('cr-penalties').value;
-                    const resultObj = {
-                        status: st,
-                        penalties: pens !== '' ? Number(pens) : (st === 'sf' ? 0 : (st === '4pts' ? 4 : 0)),
-                        poles: parseInt(document.getElementById('cr-poles').value, 10) || 0,
-                        refusals: parseInt(document.getElementById('cr-refusals').value, 10) || 0,
-                        runouts: parseInt(document.getElementById('cr-runouts').value, 10) || 0,
-                        timeTaken: document.getElementById('cr-time').value.trim(),
-                        timeAllowed: document.getElementById('cr-time-allowed').value.trim(),
-                        rank: parseInt(document.getElementById('cr-rank').value, 10) || 0,
-                        totalEntries: parseInt(document.getElementById('cr-total').value, 10) || 0,
-                        score: document.getElementById('cr-score').value.trim(),
-                        winnings: parseFloat(document.getElementById('cr-winnings').value) || 0,
-                        riderName: chosenRider,
-                        comment: document.getElementById('cr-comment').value.trim(),
-                        photoThumb: pendingResultPhotoThumb || '',
-                        updatedAt: Date.now()
-                    };
-                    const chosenFolderTarget = document.getElementById('cr-folder-select') ? document.getElementById('cr-folder-select').value : '__comp_auto__';
-                    resultObj.preferredFolderTarget = chosenFolderTarget;
-                    cls.result = resultObj;
-
-                    let savedMediaDestLabel = '';
-                    const files = document.getElementById('cr-media-files').files;
-                    if (files && files.length && typeof importAlbumMediaFiles === 'function') {
-                        let targetAlbKey = 'concours';
-                        let targetFolderId = '';
-                        if (chosenFolderTarget && chosenFolderTarget !== '__comp_auto__') {
-                            const parsedDest = parseAlbumFolderTarget(chosenFolderTarget, 'concours');
-                            targetAlbKey = parsedDest.albumKey;
-                            targetFolderId = parsedDest.folderId;
-                            savedMediaDestLabel = getFolderDisplayLabel(targetAlbKey, targetFolderId);
+                        let cls = null;
+                        if (classId === '__new__') {
+                            cls = {
+                                id: 'cls_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+                                name: className,
+                                height: heightVal,
+                                category: comp.compType || '',
+                                date: crDateVal || comp.startDate || toISO(new Date()),
+                                time: comp.startTime || '10:00',
+                                horseId: horseId,
+                                riderName: chosenRider,
+                                result: null
+                            };
+                            if (!Array.isArray(comp.classes)) comp.classes = [];
+                            comp.classes.push(cls);
                         } else {
-                            savedMediaDestLabel = `🏆 ${comp.name}`;
+                            cls = (comp.classes || []).find(function (cl) { return cl.id === classId; });
+                            if (!cls) {
+                                cls = {
+                                    id: classId || ('cls_' + Date.now()),
+                                    name: className,
+                                    height: heightVal,
+                                    category: comp.compType || '',
+                                    date: crDateVal || comp.startDate || toISO(new Date()),
+                                    time: comp.startTime || '10:00',
+                                    horseId: horseId,
+                                    riderName: chosenRider,
+                                    result: null
+                                };
+                                if (!Array.isArray(comp.classes)) comp.classes = [];
+                                comp.classes.push(cls);
+                            } else {
+                                cls.name = className;
+                                cls.height = heightVal;
+                                if (crDateVal) cls.date = crDateVal;
+                                cls.horseId = horseId;
+                                cls.riderName = chosenRider;
+                            }
                         }
-                        await importAlbumMediaFiles(files, {
-                            horseId: cls.horseId || (comp.horseIds && comp.horseIds[0]) || '',
-                            albumKey: targetAlbKey,
-                            folderId: targetFolderId,
-                            title: `${comp.name} — ${cls.name || 'Parcours'}`,
-                            description: resultObj.comment || '',
-                            date: cls.date || comp.startDate || toISO(new Date()),
-                            linkedCompId: comp.id,
-                            linkedClassId: cls.id
-                        });
-                    }
+                        if (horseId && Array.isArray(comp.horseIds) && !comp.horseIds.includes(horseId)) {
+                            comp.horseIds.push(horseId);
+                        }
 
-                    savePersonalLocal();
-                    closeModalEl(compResultModal);
-                    if (activeDetailCompId === comp.id && !compDetailModal.classList.contains('hidden')) {
-                        openCompDetailModal(comp.id);
+                        const st = document.getElementById('cr-status').value || 'sf';
+                        const pensRaw = String(document.getElementById('cr-penalties').value || '').trim();
+                        const resultObj = {
+                            status: st,
+                            penalties: pensRaw !== '' ? parseFlexibleNum(pensRaw) : (st === 'sf' ? 0 : (st === '4pts' ? 4 : 0)),
+                            poles: parseInt(document.getElementById('cr-poles').value, 10) || 0,
+                            refusals: parseInt(document.getElementById('cr-refusals').value, 10) || 0,
+                            runouts: parseInt(document.getElementById('cr-runouts').value, 10) || 0,
+                            timeTaken: document.getElementById('cr-time').value.trim(),
+                            timeAllowed: document.getElementById('cr-time-allowed').value.trim(),
+                            rank: parseInt(document.getElementById('cr-rank').value, 10) || 0,
+                            totalEntries: parseInt(document.getElementById('cr-total').value, 10) || 0,
+                            score: document.getElementById('cr-score').value.trim(),
+                            winnings: parseFlexibleNum(document.getElementById('cr-winnings').value),
+                            riderName: chosenRider,
+                            comment: document.getElementById('cr-comment').value.trim(),
+                            photoThumb: (pendingResultPhotoThumb && pendingResultPhotoThumb.length < 45000) ? pendingResultPhotoThumb : '',
+                            updatedAt: Date.now()
+                        };
+                        const chosenFolderTarget = document.getElementById('cr-folder-select') ? document.getElementById('cr-folder-select').value : '__comp_auto__';
+                        resultObj.preferredFolderTarget = chosenFolderTarget;
+                        cls.result = resultObj;
+                        comp.updatedAt = Date.now();
+
+                        // 1. Sauvegarder immédiatement le résultat (garanti même si un média prend du temps)
+                        savePersonalLocal();
+
+                        // 2. Enregistrer toutes les photos & vidéos sélectionnées dans l'album / dossier choisi
+                        let savedMediaDestLabel = '';
+                        let importedMediaCount = 0;
+                        const inputFiles = Array.from((document.getElementById('cr-media-files') && document.getElementById('cr-media-files').files) || []);
+                        const filesToImport = pendingCrMediaFiles.length ? pendingCrMediaFiles.slice() : inputFiles;
+                        if (filesToImport.length && typeof importAlbumMediaFiles === 'function') {
+                            let targetAlbKey = 'concours';
+                            let targetFolderId = '';
+                            if (chosenFolderTarget && chosenFolderTarget !== '__comp_auto__') {
+                                const parsedDest = parseAlbumFolderTarget(chosenFolderTarget, 'concours');
+                                targetAlbKey = parsedDest.albumKey;
+                                targetFolderId = parsedDest.folderId;
+                                savedMediaDestLabel = getFolderDisplayLabel(targetAlbKey, targetFolderId);
+                            } else {
+                                savedMediaDestLabel = `🏆 ${comp.name}`;
+                            }
+                            try {
+                                importedMediaCount = await importAlbumMediaFiles(filesToImport, {
+                                    horseId: cls.horseId || (comp.horseIds && comp.horseIds[0]) || '',
+                                    albumKey: targetAlbKey,
+                                    folderId: targetFolderId,
+                                    title: `${comp.name} — ${cls.name || 'Parcours'}`,
+                                    description: resultObj.comment || '',
+                                    date: cls.date || comp.startDate || toISO(new Date()),
+                                    linkedCompId: comp.id,
+                                    linkedClassId: cls.id
+                                });
+                            } catch (mediaErr) {}
+                        }
+
+                        pendingCrMediaFiles = [];
+                        document.getElementById('cr-media-files').value = '';
+                        savePersonalLocal();
+                        closeModalEl(compResultModal);
+                        if (activeDetailCompId === comp.id && !compDetailModal.classList.contains('hidden')) {
+                            openCompDetailModal(comp.id);
+                        }
+                        renderApp();
+                        showUndo(
+                            importedMediaCount > 0
+                                ? `Résultat + ${importedMediaCount} média${importedMediaCount > 1 ? 's' : ''} enregistrés dans ${savedMediaDestLabel} ✓`
+                                : 'Résultat enregistré & statistiques mises à jour ✓',
+                            null
+                        );
+                    } finally {
+                        crIsSubmitting = false;
+                        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '✓ Enregistrer le résultat'; }
                     }
-                    renderApp();
-                    showUndo(savedMediaDestLabel ? `Résultat & photo enregistrés dans ${savedMediaDestLabel} ✓` : 'Résultat enregistré & statistiques mises à jour ✓', null);
                 });
 
                 function getResultBadgeHtml(res) {
@@ -22712,35 +22836,43 @@
                 async function importAlbumMediaFiles(fileList, opts) {
                     const files = Array.from(fileList || []);
                     if (!files.length) return 0;
+                    const o = opts || {};
+                    if (!Array.isArray(state.albumItems)) state.albumItems = [];
                     let added = 0;
                     for (let i = 0; i < files.length; i++) {
-                        const file = files[i];
-                        const isVid = String(file.type || '').startsWith('video/') || /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(file.name || '');
-                        const mId = 'alb_' + Date.now() + '_' + i + '_' + Math.floor(Math.random() * 999);
-                        await ContentlyMediaStore.save('media', mId, file);
-                        let thumb = '';
-                        if (!isVid) {
-                            thumb = await compressImageFile(file, 320, 0.66);
-                        } else {
-                            thumb = await extractVideoThumbDataUrl(file, 300);
-                        }
-                        state.albumItems.unshift({
-                            id: mId,
-                            horseId: opts.horseId || '',
-                            albumKey: opts.albumKey || 'souvenirs',
-                            folderId: opts.folderId || '',
-                            mediaType: isVid ? 'video' : 'photo',
-                            title: opts.title || file.name.replace(/\.[^.]+$/, ''),
-                            description: opts.description || '',
-                            date: opts.date || toISO(new Date()),
-                            favorite: false,
-                            mediaId: mId,
-                            thumbDataUrl: thumb,
-                            linkedCompId: opts.linkedCompId || '',
-                            linkedClassId: opts.linkedClassId || '',
-                            createdAt: Date.now() + i
-                        });
-                        added += 1;
+                        try {
+                            const file = files[i];
+                            if (!file) continue;
+                            const isVid = String(file.type || '').startsWith('video/') || /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(file.name || '');
+                            const mId = 'alb_' + Date.now() + '_' + i + '_' + Math.floor(Math.random() * 9999);
+                            try { await ContentlyMediaStore.save('media', mId, file); } catch (saveErr) {}
+                            let thumb = '';
+                            try {
+                                if (!isVid) {
+                                    thumb = await compressImageFile(file, 320, 0.66);
+                                } else {
+                                    thumb = await extractVideoThumbDataUrl(file, 300);
+                                }
+                            } catch (thumbErr) { thumb = ''; }
+                            if (thumb && thumb.length > 45000) thumb = '';
+                            state.albumItems.unshift({
+                                id: mId,
+                                horseId: o.horseId || '',
+                                albumKey: o.albumKey || 'souvenirs',
+                                folderId: o.folderId || '',
+                                mediaType: isVid ? 'video' : 'photo',
+                                title: o.title || (file.name ? file.name.replace(/\.[^.]+$/, '') : 'Souvenir'),
+                                description: o.description || '',
+                                date: o.date || toISO(new Date()),
+                                favorite: false,
+                                mediaId: mId,
+                                thumbDataUrl: thumb,
+                                linkedCompId: o.linkedCompId || '',
+                                linkedClassId: o.linkedClassId || '',
+                                createdAt: Date.now() + i
+                            });
+                            added += 1;
+                        } catch (fileErr) {}
                     }
                     savePersonalLocal();
                     return added;
@@ -22998,28 +23130,31 @@
                     if (!files || !files.length) { showUndo('Sélectionne au moins une photo ou vidéo', null); return; }
                     const btn = document.getElementById('btn-submit-album-upload');
                     btn.disabled = true;
-                    btn.textContent = 'Enregistrement...';
-                    const chosenCompId = document.getElementById('au-comp-select') ? document.getElementById('au-comp-select').value : '';
-                    const chosenComp = chosenCompId ? (state.competitions || []).find(function (c) { return c.id === chosenCompId; }) : null;
-                    const rawTitle = document.getElementById('au-title').value.trim();
-                    const chosenAlbKey = document.getElementById('au-album').value || 'souvenirs';
-                    const chosenFolderId = document.getElementById('au-folder') ? document.getElementById('au-folder').value : '';
-                    const finalAlbumKey = (!chosenFolderId && chosenComp) ? 'concours' : chosenAlbKey;
-                    const count = await importAlbumMediaFiles(files, {
-                        horseId: document.getElementById('au-horse').value,
-                        albumKey: finalAlbumKey,
-                        folderId: chosenFolderId,
-                        title: rawTitle || (chosenComp ? chosenComp.name : ''),
-                        description: document.getElementById('au-desc').value.trim(),
-                        date: document.getElementById('au-date').value || (chosenComp && chosenComp.startDate) || toISO(new Date()),
-                        linkedCompId: chosenComp ? chosenComp.id : ''
-                    });
-                    const destLabel = getFolderDisplayLabel(finalAlbumKey, chosenFolderId);
-                    btn.disabled = false;
-                    btn.textContent = '✨ Enregistrer dans l\'album';
-                    closeModalEl(albumUploadModal);
-                    renderApp();
-                    showUndo(`${count} média${count > 1 ? 's' : ''} enregistré${count > 1 ? 's' : ''} dans ${destLabel} ✓`, null);
+                    btn.textContent = '⏳ Enregistrement...';
+                    try {
+                        const chosenCompId = document.getElementById('au-comp-select') ? document.getElementById('au-comp-select').value : '';
+                        const chosenComp = chosenCompId ? (state.competitions || []).find(function (c) { return c.id === chosenCompId; }) : null;
+                        const rawTitle = document.getElementById('au-title').value.trim();
+                        const chosenAlbKey = document.getElementById('au-album').value || 'souvenirs';
+                        const chosenFolderId = document.getElementById('au-folder') ? document.getElementById('au-folder').value : '';
+                        const finalAlbumKey = (!chosenFolderId && chosenComp) ? 'concours' : chosenAlbKey;
+                        const count = await importAlbumMediaFiles(files, {
+                            horseId: document.getElementById('au-horse').value,
+                            albumKey: finalAlbumKey,
+                            folderId: chosenFolderId,
+                            title: rawTitle || (chosenComp ? chosenComp.name : ''),
+                            description: document.getElementById('au-desc').value.trim(),
+                            date: document.getElementById('au-date').value || (chosenComp && chosenComp.startDate) || toISO(new Date()),
+                            linkedCompId: chosenComp ? chosenComp.id : ''
+                        });
+                        const destLabel = getFolderDisplayLabel(finalAlbumKey, chosenFolderId);
+                        closeModalEl(albumUploadModal);
+                        renderApp();
+                        showUndo(`${count} média${count > 1 ? 's' : ''} enregistré${count > 1 ? 's' : ''} dans ${destLabel} ✓`, null);
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = '✨ Enregistrer dans l\'album';
+                    }
                 });
 
                 function refreshAlbumCatCoverPreview(iconStr) {
