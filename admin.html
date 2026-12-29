@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Contently Manager">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#16120F">
+    <title>Contently &amp; GlowBag Manager</title>
+    <link rel="icon" type="image/png" href="./icone-manager.png?v=3">
+    <link rel="apple-touch-icon" href="./icone-manager.png?v=3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        editorial: ['"Instrument Serif"', 'Georgia', 'serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --bg-canvas: #EFECE6;
+            --text-primary: #211914;
+            --accent: #3D2B1F;
+            --accent-contrast: #F9F7F3;
+            --glass-surface: rgba(249, 247, 243, 0.86);
+            --glass-elevated: rgba(255, 253, 250, 0.94);
+            --glass-pill: rgba(255, 255, 255, 0.74);
+            --glass-border: rgba(255, 255, 255, 0.92);
+        }
+        .dark {
+            --bg-canvas: #15110E;
+            --text-primary: #F5EFE6;
+            --accent: #C9A27E;
+            --accent-contrast: #1A130E;
+            --glass-surface: rgba(34, 28, 24, 0.80);
+            --glass-elevated: rgba(42, 34, 29, 0.94);
+            --glass-pill: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.14);
+        }
+        [data-app="glowbag"] {
+            --accent: #d84a7c;
+            --accent-contrast: #ffffff;
+        }
+        .dark[data-app="glowbag"] {
+            --bg-canvas: #181016;
+            --accent: #f48fb1;
+            --accent-contrast: #1e0c15;
+            --glass-surface: rgba(42, 26, 36, 0.82);
+            --glass-elevated: rgba(52, 32, 44, 0.95);
+        }
+        html, body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            max-width: 100vw;
+            touch-action: pan-y;
+            min-height: 100dvh;
+            transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        body {
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .card {
+            background: var(--glass-surface);
+            backdrop-filter: blur(20px) saturate(175%);
+            -webkit-backdrop-filter: blur(20px) saturate(175%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 16px 38px -14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+        .elevated {
+            background: var(--glass-elevated);
+            backdrop-filter: blur(28px) saturate(185%);
+            -webkit-backdrop-filter: blur(28px) saturate(185%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.55);
+        }
+        .pill {
+            background: var(--glass-pill);
+            border: 1px solid var(--glass-border);
+        }
+        .accent-bg {
+            background-color: var(--accent);
+            color: var(--accent-contrast);
+        }
+        .accent-text { color: var(--accent); }
+        .accent-ring { box-shadow: 0 0 0 2px var(--accent); }
+        button { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, background-color 0.2s ease; }
+        button:active:not(:disabled) { transform: scale(0.96); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        input, select, textarea { font-size: 16px; }
+        input, select { min-height: 42px; }
+        @media (min-width: 768px) {
+            input, select, textarea { font-size: 14px; }
+            input, select { min-height: 38px; }
+        }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translate(-50%, 16px) scale(0.94); }
+            to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+        }
+        .toast-enter { animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Orbes d'ambiance Liquid Glass -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div id="orb-1" class="absolute -top-28 -left-24 w-[380px] h-[380px] rounded-full blur-[95px] transition-colors duration-500" style="background: rgba(140, 109, 83, 0.25);"></div>
+        <div id="orb-2" class="absolute bottom-0 -right-24 w-[420px] h-[420px] rounded-full blur-[105px] transition-colors duration-500" style="background: rgba(201, 162, 126, 0.16);"></div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- ÉCRAN DE CONNEXION ADMIN (RÉSERVÉ UNIQUEMENT À EMMA)            -->
+    <!-- =============================================================== -->
+    <div id="admin-login-screen" class="relative z-10 min-h-dvh flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-sm flex flex-col gap-4 text-center">
+            <div class="card rounded-[30px] p-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl shadow-lg mb-3 overflow-hidden flex items-center justify-center pill">
+                    <img src="./icone-manager.png?v=3" alt="Manager" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    <div style="display:none" class="w-full h-full items-center justify-center font-editorial text-3xl accent-text bg-[#E0D4C2]/15">CM</div>
+                </div>
+                <p class="text-[10px] font-bold uppercase tracking-[0.26em] opacity-60">Espace Créatrice</p>
+                <h1 class="font-editorial text-4xl mt-0.5">MANAGER</h1>
+                <p class="text-xs font-bold accent-text uppercase tracking-[0.16em] mt-1">Contently &amp; GlowBag • Sessions &amp; Stats</p>
+            </div>
+
+            <form id="admin-login-form" class="card rounded-[28px] p-5 flex flex-col gap-3 text-left">
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl pill">
+                    <button type="button" id="tab-admin-login" class="py-2 rounded-xl text-xs font-extrabold accent-bg">Connexion</button>
+                    <button type="button" id="tab-admin-signup" class="py-2 rounded-xl text-xs font-extrabold opacity-70">Créer mon accès</button>
+                </div>
+                <div>
+                    <label for="admin-email" class="text-[10px] font-bold uppercase tracking-wider opacity-65 ml-1">Email créatrice</label>
+                    <input type="email" id="admin-email" required value="emma.balcaen22@gmail.com" readonly class="mt-1 w-full px-3.5 py-2 rounded-2xl pill font-semibold opacity-80 focus:outline-none">
+                </div>
+                <div>
+                    <label for="admin-password" class="text-[10px] font-bold uppercase tracking-wider opacity-65 ml-1">Mot de passe</label>
+                    <input type="password" id="admin-password" required minlength="6" placeholder="Minimum 6 caractères" class="mt-1 w-full px-3.5 py-2 rounded-2xl pill font-semibold focus:outline-none">
+                </div>
+                <div id="admin-confirm-wrap" class="hidden">
+                    <label for="admin-password-confirm" class="text-[10px] font-bold uppercase tracking-wider opacity-65 ml-1">Confirmer le mot de passe</label>
+                    <input type="password" id="admin-password-confirm" minlength="6" placeholder="Répète ton mot de passe" class="mt-1 w-full px-3.5 py-2 rounded-2xl pill font-semibold focus:outline-none">
+                </div>
+                <p id="admin-login-error" class="hidden text-xs font-bold text-rose-400"></p>
+                <p id="admin-login-info" class="hidden text-xs font-bold text-emerald-400"></p>
+                <button type="submit" id="btn-admin-signin" class="w-full py-3 rounded-2xl accent-bg text-sm font-extrabold mt-1">Ouvrir mon Manager</button>
+                <button type="button" id="btn-admin-reset" class="text-[11px] font-bold accent-text text-center py-1">Mot de passe oublié ?</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- TABLEAU DE BORD MULTI-APPLICATIONS (100 % SÉPARÉ)               -->
+    <!-- =============================================================== -->
+    <div id="admin-dashboard" class="hidden relative z-10 w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-4 pb-16 flex flex-col gap-4">
+        <!-- En-tête -->
+        <header class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl shadow shrink-0 overflow-hidden flex items-center justify-center pill">
+                    <img src="./icone-manager.png?v=3" alt="Manager" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    <div style="display:none" class="w-full h-full items-center justify-center font-editorial text-2xl accent-text bg-[#E0D4C2]/15">CM</div>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span id="app-kicker" class="text-[10px] font-extrabold uppercase tracking-[0.2em] accent-text">Contently Manager</span>
+                        <span id="live-status-pill" class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">● En direct</span>
+                    </div>
+                    <h1 id="app-main-title" class="text-lg sm:text-2xl font-extrabold tracking-tight truncate">Contently — Activité Équestre</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" id="btn-export-csv" class="h-10 px-3.5 rounded-full card text-xs font-bold flex items-center gap-1.5" title="Exporter le rapport CSV">📥 CSV</button>
+                <button type="button" id="btn-toggle-anon" class="h-10 px-3.5 rounded-full card text-xs font-bold flex items-center gap-1.5">👤 Prénoms</button>
+                <button type="button" id="btn-toggle-theme" class="w-10 h-10 rounded-full card flex items-center justify-center text-sm" title="Clair / Sombre">☀️</button>
+                <button type="button" id="btn-admin-signout" class="h-10 px-3.5 rounded-full bg-rose-500/15 text-rose-400 text-xs font-extrabold">Déconnexion</button>
+            </div>
+        </header>
+
+        <!-- SÉLECTEUR D'APPLICATION + 3 ONGLETS (GÉNÉRAL / PAR PERSONNE / SESSIONS) -->
+        <div class="card rounded-[26px] p-2 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+            <div class="grid grid-cols-2 gap-1.5 w-full lg:w-auto lg:min-w-[300px]">
+                <button type="button" id="app-switch-contently" class="px-4 py-2.5 rounded-[18px] text-xs sm:text-sm font-extrabold accent-bg transition-all flex items-center justify-center gap-2">
+                    <span>🐴 Contently</span>
+                    <span id="badge-app-contently" class="px-2 py-0.5 rounded-full bg-black/20 text-[11px]">0</span>
+                </button>
+                <button type="button" id="app-switch-glowbag" class="px-4 py-2.5 rounded-[18px] text-xs sm:text-sm font-extrabold opacity-75 transition-all flex items-center justify-center gap-2">
+                    <span>👜 GlowBag</span>
+                    <span id="badge-app-glowbag" class="px-2 py-0.5 rounded-full bg-current/15 text-[11px]">0</span>
+                </button>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
+                <div class="grid grid-cols-3 gap-1 p-1 rounded-full pill w-full sm:w-auto">
+                    <button type="button" id="view-tab-general" class="px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold accent-bg transition-all truncate">📊 Général</button>
+                    <button type="button" id="view-tab-people" class="px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold opacity-75 transition-all truncate">👥 Comptes <span id="people-tab-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-current/15 text-[10px]">0</span></button>
+                    <button type="button" id="view-tab-sessions" class="px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold opacity-75 transition-all truncate">🛡️ Sessions <span id="sessions-tab-badge" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px]">0</span></button>
+                </div>
+                <span id="last-refresh-label" class="hidden sm:inline text-[11px] font-mono opacity-65 px-1"></span>
+            </div>
+        </div>
+
+        <!-- Erreur permissions Firestore éventuelle -->
+        <div id="rules-warning" class="hidden rounded-2xl p-4 bg-amber-500/15 border border-amber-500/30 text-xs font-semibold leading-relaxed"></div>
+
+        <!-- =========================================================== -->
+        <!-- VUE 1 : ASPECT GÉNÉRAL                                      -->
+        <!-- =========================================================== -->
+        <section id="section-general" class="flex flex-col gap-4">
+            <!-- Bandeau En ligne maintenant + accès rapide Sessions -->
+            <div class="card rounded-[24px] p-3.5 flex items-center justify-between gap-3 flex-wrap">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                    <span id="online-bar-title" class="text-xs font-extrabold">En ligne sur Contently</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <div id="online-now-pills" class="flex items-center gap-1.5 flex-wrap"></div>
+                    <button type="button" id="btn-jump-sessions" class="px-3 py-1 rounded-full pill text-[11px] font-extrabold accent-text">🛡️ Gérer les sessions →</button>
+                </div>
+            </div>
+
+            <!-- 6 Cartes KPI dynamiques selon l'application sélectionnée -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+                <div class="card rounded-[24px] p-3.5 flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Utilisateurs</span>
+                    <span id="kpi-users" class="text-2xl sm:text-3xl font-extrabold accent-text">0</span>
+                    <span id="kpi-online" class="text-[10px] font-bold text-emerald-400">0 en ligne</span>
+                </div>
+                <div class="card rounded-[24px] p-3.5 flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Actifs (24h)</span>
+                    <span id="kpi-active-24h" class="text-2xl sm:text-3xl font-extrabold">0</span>
+                    <span id="kpi-active-7d" class="text-[10px] opacity-65">0 cette semaine</span>
+                </div>
+                <div class="card rounded-[24px] p-3.5 flex flex-col gap-1">
+                    <span id="kpi-m1-label" class="text-[10px] font-bold uppercase tracking-wider opacity-60">🐴 Chevaux</span>
+                    <span id="kpi-m1-val" class="text-2xl sm:text-3xl font-extrabold">0</span>
+                    <span id="kpi-m1-sub" class="text-[10px] opacity-65">0 / compte</span>
+                </div>
+                <div class="card rounded-[24px] p-3.5 flex flex-col gap-1">
+                    <span id="kpi-m2-label" class="text-[10px] font-bold uppercase tracking-wider opacity-60">📅 Séances</span>
+                    <span id="kpi-m2-val" class="text-2xl sm:text-3xl font-extrabold">0</span>
+                    <span id="kpi-m2-sub" class="text-[10px] opacity-65">0 terminées</span>
+                </div>
+                <div class="card rounded-[24px] p-3.5 flex flex-col gap-1">
+                    <span id="kpi-m3-label" class="text-[10px] font-bold uppercase tracking-wider opacity-60">🏆 Concours</span>
+                    <span id="kpi-m3-val" class="text-2xl sm:text-3xl font-extrabold">0</span>
+                    <span id="kpi-m3-sub" class="text-[10px] opacity-65">0 albums</span>
+                </div>
+                <div class="card rounded-[24px] p-3.5 flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">📲 Installée</span>
+                    <span id="kpi-standalone" class="text-2xl sm:text-3xl font-extrabold">0%</span>
+                    <span id="kpi-notifs" class="text-[10px] opacity-65">🔔 0 notifs actives</span>
+                </div>
+            </div>
+
+            <!-- 3 Graphiques de répartition (+ 4e graphique Formats de trousse sur GlowBag) -->
+            <div id="charts-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                <div class="card rounded-[26px] p-4 flex flex-col gap-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider opacity-75">🔄 Versions installées</h2>
+                        <span id="outdated-pill" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300"></span>
+                    </div>
+                    <div id="chart-versions" class="flex flex-col gap-2"></div>
+                </div>
+                <div class="card rounded-[26px] p-4 flex flex-col gap-2.5">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider opacity-75">📱 Appareils utilisés</h2>
+                    <div id="chart-devices" class="flex flex-col gap-2"></div>
+                </div>
+                <div class="card rounded-[26px] p-4 flex flex-col gap-2.5">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider opacity-75">🎨 Thèmes préférés</h2>
+                    <div id="chart-themes" class="flex flex-col gap-2"></div>
+                </div>
+                <div id="chart-bags-card" class="hidden card rounded-[26px] p-4 flex flex-col gap-2.5">
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider opacity-75">👜 Formats de trousse</h2>
+                    <div id="chart-bags" class="flex flex-col gap-2"></div>
+                </div>
+            </div>
+
+            <!-- Aperçu rapide des comptes -->
+            <div class="card rounded-[28px] p-4 sm:p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div>
+                        <h2 id="recent-list-title" class="text-base font-extrabold">Dernières connexions</h2>
+                        <p class="text-[11px] opacity-65">Clique sur un compte pour voir son activité ou gérer sa session</p>
+                    </div>
+                    <button type="button" id="btn-open-all-people" class="px-3.5 py-1.5 rounded-full pill text-xs font-bold accent-text">Tous les comptes →</button>
+                </div>
+                <div id="general-recent-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+            </div>
+        </section>
+
+        <!-- =========================================================== -->
+        <!-- VUE 2 : PAR PERSONNE (LISTE + FICHE + CONTRÔLE SESSION)     -->
+        <!-- =========================================================== -->
+        <section id="section-people" class="hidden flex flex-col gap-3.5">
+            <div class="card rounded-[24px] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                    <button type="button" data-status-filter="all" class="status-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold accent-bg">Tous</button>
+                    <button type="button" data-status-filter="online" class="status-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold pill opacity-80">🟢 En ligne</button>
+                    <button type="button" data-status-filter="today" class="status-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold pill opacity-80">🟡 24h</button>
+                    <button type="button" data-status-filter="blocked" class="status-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold pill opacity-80">🚫 Suspendus</button>
+                    <button type="button" data-status-filter="offline" class="status-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold pill opacity-80">⚪ Hors-ligne</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="search" id="admin-search" placeholder="Chercher un prénom, note..." class="flex-1 sm:w-48 px-3.5 py-2 rounded-full pill text-xs font-semibold focus:outline-none">
+                    <select id="admin-sort" class="px-3 py-2 rounded-full pill text-xs font-bold focus:outline-none"></select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+                <div class="lg:col-span-5 card rounded-[26px] p-3.5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between px-1 pb-1">
+                        <span class="text-xs font-extrabold uppercase tracking-wider opacity-70">Comptes (<span id="people-filtered-count">0</span>)</span>
+                        <span class="text-[10px] opacity-55">Sélectionne un compte</span>
+                    </div>
+                    <div id="people-selector-list" class="flex flex-col gap-2 max-h-[65vh] overflow-y-auto pr-0.5"></div>
+                </div>
+                <div class="lg:col-span-7 card rounded-[28px] p-4 sm:p-5 flex flex-col gap-4" id="person-detail-panel">
+                    <div id="person-detail-content"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================== -->
+        <!-- VUE 3 : SESSIONS & CONTRÔLE EN DIRECT + SÉCURITÉ DU LIEN    -->
+        <!-- =========================================================== -->
+        <section id="section-sessions" class="hidden flex flex-col gap-4">
+            <!-- Carte Sécurité du lien partagé (Rassurance claire) -->
+            <div class="card rounded-[26px] p-4 sm:p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl shrink-0">🔒</span>
+                        <div>
+                            <h2 class="text-sm sm:text-base font-extrabold">Protection de ton lien partagé</h2>
+                            <p class="text-[11px] opacity-70">Tes amies utilisent l'application, mais elles ne peuvent rien modifier dans ton code ni chez les autres.</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-extrabold">✓ Protégé</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div class="pill rounded-2xl p-3 flex flex-col gap-1">
+                        <span class="font-extrabold text-emerald-400">🛡️ Lien GitHub lecture seule</span>
+                        <p class="text-[11px] opacity-75 leading-relaxed">Personne ne peut modifier le lien ou le code sans ton compte GitHub personnel.</p>
+                    </div>
+                    <div class="pill rounded-2xl p-3 flex flex-col gap-1">
+                        <span class="font-extrabold text-emerald-400">🔐 Comptes 100 % isolés</span>
+                        <p class="text-[11px] opacity-75 leading-relaxed">Chaque personne a son espace privé Firebase. Aucun mélange de chevaux ou photos.</p>
+                    </div>
+                    <div class="pill rounded-2xl p-3 flex flex-col gap-1">
+                        <span class="font-extrabold text-emerald-400">👑 Manager réservé à toi</span>
+                        <p class="text-[11px] opacity-75 leading-relaxed">Verrouillé uniquement sur <span class="font-mono text-[10px]">emma.balcaen22@gmail.com</span>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions globales sur les sessions de l'app active -->
+            <div class="card rounded-[26px] p-4 sm:p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div>
+                        <h2 id="global-actions-title" class="text-sm sm:text-base font-extrabold">⚡ Actions globales — Contently</h2>
+                        <p class="text-[11px] opacity-65">Contrôle toutes les sessions en 1 clic (ton compte créatrice reste toujours protégé)</p>
+                    </div>
+                    <span id="sessions-summary-pill" class="px-3 py-1 rounded-full pill text-[11px] font-extrabold">0 active • 0 suspendue</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button type="button" id="btn-global-broadcast" class="pill hover:accent-ring rounded-2xl p-3.5 text-left flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl accent-bg flex items-center justify-center text-lg shrink-0">📢</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold">Envoyer une annonce</p>
+                            <p class="text-[10px] opacity-65 truncate">Message pop-up à tout le monde</p>
+                        </div>
+                    </button>
+                    <button type="button" id="btn-global-update-outdated" class="pill hover:accent-ring rounded-2xl p-3.5 text-left flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg shrink-0">🔄</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold">Forcer la MàJ (<span id="outdated-btn-count">0</span>)</p>
+                            <p class="text-[10px] opacity-65 truncate">Actualise les anciennes versions</p>
+                        </div>
+                    </button>
+                    <button type="button" id="btn-global-logout-all" class="pill hover:accent-ring rounded-2xl p-3.5 text-left flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-lg shrink-0">🔌</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-rose-400">Déconnecter tout le monde</p>
+                            <p class="text-[10px] opacity-65 truncate">Ferme toutes les sessions (sauf toi)</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Liste détaillée de toutes les sessions avec boutons d'action directs -->
+            <div class="card rounded-[28px] p-4 sm:p-5 flex flex-col gap-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold">🛡️ Sessions utilisateurs en direct</h2>
+                        <p class="text-[11px] opacity-65">Déconnecte une session, suspends/réactive un accès, force une mise à jour ou envoie un message en direct.</p>
+                    </div>
+                    <input type="search" id="sessions-search" placeholder="Filtrer les sessions..." class="w-full sm:w-52 px-3.5 py-2 rounded-full pill text-xs font-semibold focus:outline-none">
+                </div>
+                <div id="sessions-control-list" class="flex flex-col gap-2.5"></div>
+            </div>
+
+            <!-- Règles Firestore (discret, repliable si besoin d'activer l'écriture admin dans Firebase) -->
+            <details id="firestore-rules-details" class="card rounded-[24px] p-4">
+                <summary class="cursor-pointer text-xs font-extrabold flex items-center justify-between gap-2 select-none">
+                    <span>⚙️ Vérifier les règles Firestore (si une action de session est refusée)</span>
+                    <span class="text-[11px] opacity-65">Afficher ▾</span>
+                </summary>
+                <div class="mt-3 flex flex-col gap-2.5 text-xs">
+                    <p class="opacity-75 leading-relaxed">Si Firebase affiche une erreur de permission quand tu cliques sur <strong>Déconnecter</strong> ou <strong>Suspendre</strong>, colle ces règles dans <strong>Firebase Console → Firestore → Règles</strong> pour autoriser ton compte admin à piloter les sessions :</p>
+                    <pre id="firestore-rules-snippet" class="pill rounded-2xl p-3 text-[11px] font-mono overflow-x-auto leading-relaxed">match /stats/{userId} {
+  allow read, write: if request.auth != null &amp;&amp; (request.auth.uid == userId || request.auth.token.email == 'emma.balcaen22@gmail.com');
+}
+match /glowbag_stats/{userId} {
+  allow read, write: if request.auth != null &amp;&amp; (request.auth.uid == userId || request.auth.token.email == 'emma.balcaen22@gmail.com');
+}</pre>
+                    <button type="button" id="btn-copy-rules" class="self-start px-3.5 py-2 rounded-full accent-bg text-xs font-extrabold">📋 Copier les règles Firestore</button>
+                </div>
+            </details>
+        </section>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- MODALE UNIVERSELLE D'ACTION (MESSAGE / SUSPENDRE / NOTE / CONF) -->
+    <!-- =============================================================== -->
+    <div id="action-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-md">
+        <form id="action-modal-form" class="w-full sm:max-w-md elevated rounded-t-[30px] sm:rounded-[30px] p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 flex flex-col gap-3.5">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <p id="am-kicker" class="text-[10px] font-extrabold uppercase tracking-[0.2em] accent-text">Contrôle session</p>
+                    <h3 id="am-title" class="text-lg font-extrabold mt-0.5">Action</h3>
+                </div>
+                <button type="button" id="btn-am-close" class="w-9 h-9 rounded-full pill flex items-center justify-center font-bold text-sm">✕</button>
+            </div>
+            <p id="am-desc" class="text-xs opacity-75 leading-relaxed"></p>
+            <div id="am-input-wrap" class="hidden flex-col gap-1.5">
+                <label id="am-input-label" for="am-input" class="text-[10px] font-bold uppercase tracking-wider opacity-65 ml-1">Message</label>
+                <textarea id="am-input" rows="3" class="w-full px-3.5 py-2.5 rounded-2xl pill font-semibold focus:outline-none resize-none"></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" id="btn-am-cancel" class="py-2.5 rounded-2xl pill text-xs font-extrabold">Annuler</button>
+                <button type="submit" id="btn-am-confirm" class="py-2.5 rounded-2xl accent-bg text-xs font-extrabold">Confirmer</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TOAST FLOTTANT LIQUID GLASS -->
+    <div id="manager-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] max-w-[92vw] elevated rounded-full px-4 py-2.5 text-xs font-extrabold shadow-2xl"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const ADMIN_EMAIL = 'emma.balcaen22@gmail.com';
+            const FIREBASE_CONFIG = {
+                apiKey: "AIzaSyAiGMNVE_19YYMjBU8q9SeapVnAFrmWW2g",
+                authDomain: "contently-6ee9c.firebaseapp.com",
+                projectId: "contently-6ee9c",
+                storageBucket: "contently-6ee9c.firebasestorage.app",
+                messagingSenderId: "506174829471",
+                appId: "1:506174829471:web:61dda2f065ab99c9b7c3aa"
+            };
+
+            const APP_META = {
+                contently: {
+                    name: 'Contently',
+                    collection: 'stats',
+                    emoji: '🐴',
+                    latestVersion: '3.0',
+                    anonPrefix: 'Cavalier',
+                    kpis: [
+                        { label: '🐴 Chevaux', field: 'horsesCount', subType: 'avg' },
+                        { label: '📅 Séances', field: 'eventsCount', subField: 'completedEventsCount', subWord: 'terminée' },
+                        { label: '🏆 Concours', field: 'competitionsCount', subField: 'albumsCount', subWord: 'média' }
+                    ],
+                    sorts: [
+                        { value: 'lastActiveAt', label: 'Dernière connexion' },
+                        { value: 'horsesCount', label: 'Nb de chevaux' },
+                        { value: 'eventsCount', label: 'Nb de séances' },
+                        { value: 'competitionsCount', label: 'Nb de concours' },
+                        { value: 'exercisesCount', label: 'Nb d\'exercices' },
+                        { value: 'visitsCount', label: 'Nb de visites' }
+                    ],
+                    themes: {
+                        sellier: 'Beige Sellier', ocean: 'Océan', emerald: 'Émeraude', aurora: 'Aurore',
+                        rose: 'Rose Quartz', champagne: 'Champagne', bordeaux: 'Bordeaux', navy: 'Marine',
+                        sage: 'Sauge', terracotta: 'Terracotta', lavande: 'Lavande', noir: 'Obsidienne',
+                        mocha: 'Mocha', 'rose-blush': 'Rose Blush', 'lavender-dream': 'Lavender Dream',
+                        'sage-garden': 'Sage Garden', 'ocean-blue': 'Ocean Blue', midnight: 'Midnight',
+                        pearl: 'Pearl', 'forest-green': 'Forest Green', 'soft-grey': 'Soft Grey'
+                    },
+                    sounds: {
+                        harpe: 'Harpe Contently', clochette: 'Clochette douce', galop: 'Foulées de galop',
+                        concours: 'Cloche concours', goutte: 'Goutte zen', brise: 'Brise d\'écurie',
+                        velours: 'Note velours', cristal: 'Carillon cristal', piano: 'Accord piano',
+                        classique: 'Double note classique', fanfare: 'Rappel clair', pulse: 'Bip moderne',
+                        pop: 'Pop doux', custom: 'Son personnel', silent: 'Silencieux'
+                    },
+                    tabs: {
+                        dashboard: '🏠 Accueil', planning: '📅 Planning', horses: '🐴 Chevaux & Vidéos',
+                        concours: '🏆 Concours', carnet: '🩺 Carnet santé', albums: '📸 Albums',
+                        exercises: '🏟️ Exercices', health: '💶 Finances', notes: '📝 Notes',
+                        partage: '💬 Salon', account: '👤 Mon Compte'
+                    }
+                },
+                glowbag: {
+                    name: 'GlowBag',
+                    collection: 'glowbag_stats',
+                    emoji: '👜',
+                    latestVersion: '2.9',
+                    anonPrefix: 'Membre',
+                    kpis: [
+                        { label: '👜 En stock', field: 'inStockCount', subType: 'avg' },
+                        { label: '⭐ Indispensables', field: 'essentialsCount', subField: 'skincareCount', subWord: 'soin' },
+                        { label: '🛒 À racheter', field: 'toBuyCount', subField: 'looksCount', subWord: 'look' }
+                    ],
+                    sorts: [
+                        { value: 'lastActiveAt', label: 'Dernière connexion' },
+                        { value: 'inStockCount', label: 'Produits en stock' },
+                        { value: 'essentialsCount', label: 'Indispensables' },
+                        { value: 'toBuyCount', label: 'À racheter' },
+                        { value: 'visitsCount', label: 'Nb de visites' }
+                    ],
+                    themes: {
+                        'rose-glamour': 'Rose Glamour', 'baby-pink': 'Baby Pink', framboise: 'Framboise',
+                        'cerise-velvet': 'Cerise Velvet', lavande: 'Lavande', 'lilac-mist': 'Lilas Pailleté',
+                        'prune-royal': 'Prune Royal', 'champagne-gold': 'Or Champagne', 'nude-chic': 'Nude Chic',
+                        'moka-latte': 'Moka Latte', 'peche-coral': 'Pêche Coral', 'sunset-glow': 'Sunset Glow',
+                        emeraude: 'Émeraude', 'matcha-sage': 'Sauge Douce', 'bleu-glacier': 'Bleu Glacier',
+                        'obsidian-mono': 'Noir Diamant'
+                    },
+                    sounds: {
+                        harpe: 'Harpe Douce', paillettes: 'Paillettes Magiques', clochette: 'Clochette Cristalline',
+                        carillon: 'Carillon Chic', goutte: 'Goutte Zen', silent: 'Silencieux'
+                    },
+                    tabs: {
+                        trousse: '👜 Ma Trousse', coach: '💬 Aide IA', sensible: '🌸 Peau douce',
+                        skincare: '🧴 Skincare', catalogue: '🛍️ Catalogue', stock: '📦 Stock',
+                        budget: '💎 Petit Budget', astuces: '💡 Astuces', looks: '📸 Looks', compte: '👤 Mon Compte'
+                    },
+                    bagFormats: {
+                        pochette: '👝 Pochette', vanity: '🧳 Vanity Mallette', demilune: '🌙 Demi-Lune',
+                        cylindre: '🎀 Polochon', minisac: '👜 Mini Sac Chaîne', cabas: '🛍️ Trousse Cabas',
+                        couture: '🎀 Couture'
+                    },
+                    bagMaterials: {
+                        paillettes: '✨ Paillettes', velours: '🎀 Velours', matelasse: '👜 Matelassé',
+                        satin: '🌸 Satiné', transparent: '🫧 Transparent'
+                    }
+                }
+            };
+
+            const isLocalPreviewDemo = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') && location.search.includes('demo=1');
+            const managerApp = firebase.initializeApp(FIREBASE_CONFIG, 'contently-manager');
+            const auth = managerApp.auth();
+            const db = managerApp.firestore();
+
+            let currentAdminUid = '';
+            let statsByApp = { contently: [], glowbag: [] };
+            let unsubs = [];
+            let activeApp = 'contently';
+            let anonymousMode = false;
+            let activeView = 'general';
+            let statusFilter = 'all';
+            let selectedUserId = '';
+            let toastTimer = null;
+            let pendingActionHandler = null;
+
+            function escapeHtml(s) {
+                return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                });
+            }
+
+            function showToast(msg, isError) {
+                const el = document.getElementById('manager-toast');
+                if (!el) return;
+                el.textContent = msg;
+                el.style.color = isError ? '#fb7185' : '';
+                el.classList.remove('hidden', 'toast-enter');
+                void el.offsetWidth;
+                el.classList.add('toast-enter');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 3600);
+            }
+
+            function isOwnAdminDoc(u) {
+                if (!u) return false;
+                if (u.isAdminAccount) return true;
+                if (currentAdminUid && u.id === currentAdminUid) return true;
+                return false;
+            }
+
+            function getUserStatus(u, now) {
+                if (!u) return 'offline';
+                if (u.sessionBlocked) return 'blocked';
+                if (!u.lastActiveAt) return 'offline';
+                const diff = now - u.lastActiveAt;
+                if (u.sessionActive === false && diff < 10 * 60 * 1000) return 'today';
+                if (diff < 10 * 60 * 1000) return 'online';
+                if (diff < 24 * 3600 * 1000) return 'today';
+                return 'offline';
+            }
+
+            function formatRelative(ts) {
+                if (!ts) return 'Jamais';
+                const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+                if (diffSec < 60) return 'À l\'instant';
+                if (diffSec < 3600) return `Il y a ${Math.floor(diffSec / 60)} min`;
+                if (diffSec < 86400) return `Il y a ${Math.floor(diffSec / 3600)} h`;
+                const days = Math.floor(diffSec / 86400);
+                if (days === 1) return 'Hier';
+                if (days < 30) return `Il y a ${days} j`;
+                return new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+            }
+
+            function formatExactDateTime(ts) {
+                if (!ts) return '—';
+                const d = new Date(ts);
+                return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+                    + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            function formatShortDate(ts) {
+                if (!ts) return '—';
+                return new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+            }
+
+            function getDisplayName(u, idx) {
+                const pref = APP_META[activeApp].anonPrefix;
+                return anonymousMode ? `${pref} #${idx + 1}` : (u.firstName || `${pref} #${idx + 1}`);
+            }
+
+            function statusDotHtml(status) {
+                if (status === 'blocked') return '<span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" title="Suspendu"></span>';
+                if (status === 'online') return '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" title="En ligne"></span>';
+                if (status === 'today') return '<span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" title="Actif aujourd\'hui"></span>';
+                return '<span class="w-2.5 h-2.5 rounded-full bg-current/30 shrink-0" title="Hors-ligne"></span>';
+            }
+
+            function statusPillHtml(status) {
+                if (status === 'blocked') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-extrabold">🚫 Suspendu</span>';
+                if (status === 'online') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-extrabold">● Session active</span>';
+                if (status === 'today') return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-extrabold">● Actif 24h</span>';
+                return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-current/10 opacity-75 text-[10px] font-bold">● Hors-ligne</span>';
+            }
+
+            // =================================================================
+            // ÉCRITURE FIRESTORE DES COMMANDES DE SESSION (TEMPS RÉEL)
+            // =================================================================
+            async function patchUserSessionDoc(appKey, userId, patchObj, successMsg) {
+                const col = APP_META[appKey].collection;
+                if (isLocalPreviewDemo) {
+                    statsByApp[appKey] = (statsByApp[appKey] || []).map(function (u) {
+                        return u.id === userId ? Object.assign({}, u, patchObj) : u;
+                    });
+                    renderDashboard();
+                    if (successMsg) showToast(successMsg);
+                    return true;
+                }
+                try {
+                    await db.collection(col).doc(userId).set(patchObj, { merge: true });
+                    if (successMsg) showToast(successMsg);
+                    return true;
+                } catch (err) {
+                    const code = (err && err.code) || 'permission-denied';
+                    const warnEl = document.getElementById('rules-warning');
+                    warnEl.innerHTML = `⚠️ <strong>Permission Firestore requise (${escapeHtml(code)})</strong> : pour piloter les sessions à distance, ouvre <strong>⚙️ Vérifier les règles Firestore</strong> en bas de l'onglet <strong>🛡️ Sessions</strong> et colle les 6 lignes dans Firebase Console.`;
+                    warnEl.classList.remove('hidden');
+                    const det = document.getElementById('firestore-rules-details');
+                    if (det) det.open = true;
+                    showToast('⚠️ Permission Firestore manquante — voir les règles en bas', true);
+                    return false;
+                }
+            }
+
+            async function deleteUserStatDoc(appKey, userId, successMsg) {
+                const col = APP_META[appKey].collection;
+                if (isLocalPreviewDemo) {
+                    statsByApp[appKey] = (statsByApp[appKey] || []).filter(function (u) { return u.id !== userId; });
+                    if (selectedUserId === userId) selectedUserId = '';
+                    renderDashboard();
+                    if (successMsg) showToast(successMsg);
+                    return true;
+                }
+                try {
+                    await db.collection(col).doc(userId).delete();
+                    if (selectedUserId === userId) selectedUserId = '';
+                    if (successMsg) showToast(successMsg);
+                    return true;
+                } catch (err) {
+                    showToast('⚠️ Permission Firestore requise pour supprimer cette entrée', true);
+                    return false;
+                }
+            }
+
+            // Modale universelle propre (remplace alert/confirm/prompt)
+            const actionModal = document.getElementById('action-modal');
+            function openActionModal(cfg) {
+                document.getElementById('am-kicker').textContent = cfg.kicker || 'Contrôle session';
+                document.getElementById('am-title').textContent = cfg.title || 'Confirmer';
+                document.getElementById('am-desc').textContent = cfg.desc || '';
+                const wrap = document.getElementById('am-input-wrap');
+                const inp = document.getElementById('am-input');
+                const lbl = document.getElementById('am-input-label');
+                const btn = document.getElementById('btn-am-confirm');
+                if (cfg.withInput) {
+                    wrap.classList.remove('hidden');
+                    wrap.classList.add('flex');
+                    lbl.textContent = cfg.inputLabel || 'Message';
+                    inp.placeholder = cfg.inputPlaceholder || '';
+                    inp.value = cfg.initialValue || '';
+                    inp.required = Boolean(cfg.inputRequired);
+                } else {
+                    wrap.classList.add('hidden');
+                    wrap.classList.remove('flex');
+                    inp.value = '';
+                    inp.required = false;
+                }
+                btn.textContent = cfg.confirmLabel || 'Confirmer';
+                btn.className = cfg.danger
+                    ? 'py-2.5 rounded-2xl bg-rose-600 text-white text-xs font-extrabold'
+                    : 'py-2.5 rounded-2xl accent-bg text-xs font-extrabold';
+                pendingActionHandler = cfg.onConfirm || null;
+                actionModal.classList.remove('hidden');
+                if (cfg.withInput) setTimeout(function () { inp.focus(); }, 60);
+            }
+            function closeActionModal() {
+                actionModal.classList.add('hidden');
+                pendingActionHandler = null;
+            }
+            document.getElementById('btn-am-close').addEventListener('click', closeActionModal);
+            document.getElementById('btn-am-cancel').addEventListener('click', closeActionModal);
+            actionModal.addEventListener('click', function (e) { if (e.target === actionModal) closeActionModal(); });
+            document.getElementById('action-modal-form').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const val = document.getElementById('am-input').value.trim();
+                const fn = pendingActionHandler;
+                closeActionModal();
+                if (fn) await fn(val);
+            });
+
+            // Actions unitaires sur une session utilisateur
+            function handleSessionAction(action, userId) {
+                const list = statsByApp[activeApp] || [];
+                const idx = list.findIndex(function (x) { return x.id === userId; });
+                if (idx < 0) return;
+                const u = list[idx];
+                const label = getDisplayName(u, idx);
+                const appName = APP_META[activeApp].name;
+
+                if (action === 'logout') {
+                    if (isOwnAdminDoc(u)) { showToast('Ton propre compte créatrice est protégé ✓'); return; }
+                    openActionModal({
+                        kicker: 'Déconnexion à distance',
+                        title: `Déconnecter ${label} ?`,
+                        desc: `La session active de ${label} sur ${appName} sera fermée immédiatement. La personne devra se reconnecter avec son mot de passe.`,
+                        confirmLabel: '🔌 Déconnecter',
+                        danger: true,
+                        onConfirm: function () {
+                            return patchUserSessionDoc(activeApp, u.id, {
+                                forceLogoutAt: Date.now(),
+                                sessionActive: false
+                            }, `🔌 Session de ${label} déconnectée ✓`);
+                        }
+                    });
+                } else if (action === 'toggle-block') {
+                    if (isOwnAdminDoc(u)) { showToast('Ton propre compte créatrice est protégé ✓'); return; }
+                    if (u.sessionBlocked) {
+                        openActionModal({
+                            kicker: 'Réactivation',
+                            title: `Réactiver l'accès de ${label} ?`,
+                            desc: `${label} pourra immédiatement utiliser ${appName} à nouveau.`,
+                            confirmLabel: '✅ Réactiver l\'accès',
+                            onConfirm: function () {
+                                return patchUserSessionDoc(activeApp, u.id, {
+                                    sessionBlocked: false,
+                                    blockReason: ''
+                                }, `✅ Accès de ${label} réactivé ✓`);
+                            }
+                        });
+                    } else {
+                        openActionModal({
+                            kicker: 'Suspension d\'accès',
+                            title: `Suspendre ${label} ?`,
+                            desc: `L'accès à ${appName} sera verrouillé en temps réel jusqu'à ce que tu réactives ce compte.`,
+                            withInput: true,
+                            inputLabel: 'Raison affichée (optionnel)',
+                            inputPlaceholder: 'Ex: Accès temporairement mis en pause...',
+                            initialValue: u.blockReason || '',
+                            confirmLabel: '🚫 Suspendre',
+                            danger: true,
+                            onConfirm: function (reason) {
+                                return patchUserSessionDoc(activeApp, u.id, {
+                                    sessionBlocked: true,
+                                    blockReason: reason || 'Ton accès a été temporairement suspendu par l\'administratrice.',
+                                    sessionActive: false
+                                }, `🚫 Accès de ${label} suspendu ✓`);
+                            }
+                        });
+                    }
+                } else if (action === 'reload') {
+                    openActionModal({
+                        kicker: 'Actualisation distante',
+                        title: `Forcer la mise à jour chez ${label} ?`,
+                        desc: `L'application ${appName} de ${label} videra son cache et se rechargera sur la dernière version (v${APP_META[activeApp].latestVersion}).`,
+                        confirmLabel: '🔄 Forcer la MàJ',
+                        onConfirm: function () {
+                            return patchUserSessionDoc(activeApp, u.id, {
+                                forceReloadAt: Date.now()
+                            }, `🔄 Mise à jour envoyée à ${label} ✓`);
+                        }
+                    });
+                } else if (action === 'message') {
+                    openActionModal({
+                        kicker: 'Message en direct',
+                        title: `Envoyer un message à ${label}`,
+                        desc: `Un encart élégant apparaîtra directement dans ${appName} chez ${label}.`,
+                        withInput: true,
+                        inputRequired: true,
+                        inputLabel: 'Ton message',
+                        inputPlaceholder: 'Ex: Coucou ! Pense à actualiser pour profiter des nouveautés ✨',
+                        confirmLabel: '💌 Envoyer',
+                        onConfirm: function (txt) {
+                            if (!txt) return;
+                            return patchUserSessionDoc(activeApp, u.id, {
+                                adminNotice: { id: 'n_' + Date.now(), text: txt, sentAt: Date.now() }
+                            }, `💌 Message envoyé à ${label} ✓`);
+                        }
+                    });
+                } else if (action === 'note') {
+                    openActionModal({
+                        kicker: 'Mémo créatrice (privé)',
+                        title: `Note privée pour ${label}`,
+                        desc: 'Cette note n\'est visible que par toi dans ton Manager (jamais par l\'utilisatrice).',
+                        withInput: true,
+                        inputLabel: 'Ta note',
+                        inputPlaceholder: 'Ex: Léa (écurie), Compte test iPad...',
+                        initialValue: u.adminNote || '',
+                        confirmLabel: '💾 Enregistrer',
+                        onConfirm: function (note) {
+                            return patchUserSessionDoc(activeApp, u.id, {
+                                adminNote: note
+                            }, `📝 Note mise à jour ✓`);
+                        }
+                    });
+                } else if (action === 'remove') {
+                    if (isOwnAdminDoc(u)) { showToast('Impossible de retirer ton propre compte'); return; }
+                    openActionModal({
+                        kicker: 'Nettoyage liste',
+                        title: `Retirer ${label} du tableau ?`,
+                        desc: 'Supprime uniquement l\'entrée de statistiques/session (utile pour un ancien compte test). Si la personne rouvre l\'app, elle réapparaîtra.',
+                        confirmLabel: '🗑 Retirer',
+                        danger: true,
+                        onConfirm: function () {
+                            return deleteUserStatDoc(activeApp, u.id, `🗑 ${label} retiré de la liste ✓`);
+                        }
+                    });
+                }
+            }
+
+            function updateAppVisualChrome() {
+                const isGb = activeApp === 'glowbag';
+                document.documentElement.setAttribute('data-app', activeApp);
+                document.getElementById('orb-1').style.background = isGb ? 'rgba(216, 74, 124, 0.24)' : 'rgba(140, 109, 83, 0.25)';
+                document.getElementById('orb-2').style.background = isGb ? 'rgba(244, 143, 177, 0.16)' : 'rgba(201, 162, 126, 0.16)';
+
+                document.getElementById('app-kicker').textContent = isGb ? 'GlowBag Manager' : 'Contently Manager';
+                document.getElementById('app-main-title').textContent = isGb ? 'GlowBag — Activité Beauté' : 'Contently — Activité Équestre';
+                document.getElementById('online-bar-title').textContent = isGb ? 'En ligne sur GlowBag' : 'En ligne sur Contently';
+                document.getElementById('global-actions-title').textContent = `⚡ Actions globales — ${APP_META[activeApp].name}`;
+
+                document.getElementById('app-switch-contently').className = !isGb
+                    ? 'px-4 py-2.5 rounded-[18px] text-xs sm:text-sm font-extrabold accent-bg transition-all flex items-center justify-center gap-2'
+                    : 'px-4 py-2.5 rounded-[18px] text-xs sm:text-sm font-extrabold opacity-70 transition-all flex items-center justify-center gap-2';
+                document.getElementById('app-switch-glowbag').className = isGb
+                    ? 'px-4 py-2.5 rounded-[18px] text-xs sm:text-sm font-extrabold accent-bg transition-all flex items-center justify-center gap-2'
+                    : 'px-4 py-2.5 rounded-[18px] text-xs sm:text-sm font-extrabold opacity-70 transition-all flex items-center justify-center gap-2';
+
+                const sortEl = document.getElementById('admin-sort');
+                const meta = APP_META[activeApp];
+                sortEl.innerHTML = meta.sorts.map(function (s) {
+                    return `<option value="${s.value}">${escapeHtml(s.label)}</option>`;
+                }).join('');
+
+                const bagsCard = document.getElementById('chart-bags-card');
+                const chartsGrid = document.getElementById('charts-grid');
+                bagsCard.classList.toggle('hidden', !isGb);
+                chartsGrid.className = isGb ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5' : 'grid grid-cols-1 md:grid-cols-3 gap-3.5';
+            }
+
+            function switchApp(appKey) {
+                activeApp = appKey === 'glowbag' ? 'glowbag' : 'contently';
+                selectedUserId = '';
+                statusFilter = 'all';
+                document.getElementById('admin-search').value = '';
+                document.getElementById('sessions-search').value = '';
+                document.querySelectorAll('.status-filter-btn').forEach(function (b) {
+                    const active = b.getAttribute('data-status-filter') === 'all';
+                    b.className = active
+                        ? 'status-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold accent-bg'
+                        : 'status-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold pill opacity-80';
+                });
+                updateAppVisualChrome();
+                renderDashboard();
+            }
+
+            function switchView(view) {
+                activeView = view;
+                ['general', 'people', 'sessions'].forEach(function (v) {
+                    const isAct = v === view;
+                    document.getElementById('section-' + v).classList.toggle('hidden', !isAct);
+                    document.getElementById('view-tab-' + v).className = isAct
+                        ? 'px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold accent-bg transition-all truncate'
+                        : 'px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold opacity-75 transition-all truncate';
+                });
+                renderDashboard();
+            }
+
+            function openPersonDetail(userId) {
+                selectedUserId = userId;
+                switchView('people');
+                const panel = document.getElementById('person-detail-panel');
+                if (panel && window.innerWidth < 1024) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            function renderBarChart(containerId, countsMap, total, labelMap) {
+                const el = document.getElementById(containerId);
+                if (!el) return;
+                const entries = Object.entries(countsMap).sort(function (a, b) { return b[1] - a[1]; });
+                if (!entries.length) {
+                    el.innerHTML = '<p class="text-xs opacity-50">Aucune donnée pour le moment.</p>';
+                    return;
+                }
+                el.innerHTML = entries.slice(0, 6).map(function (pair) {
+                    const key = pair[0], count = pair[1];
+                    const pct = total ? Math.round((count / total) * 100) : 0;
+                    const label = (labelMap && labelMap[key]) ? labelMap[key] : key;
+                    return `
+                        <div class="flex flex-col gap-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-bold truncate">${escapeHtml(label)}</span>
+                                <span class="font-mono opacity-75 shrink-0">${count} (${pct}%)</span>
+                            </div>
+                            <div class="h-2 rounded-full bg-current/10 overflow-hidden">
+                                <div class="h-full rounded-full accent-bg" style="width:${Math.max(4, pct)}%"></div>
+                            </div>
+                        </div>`;
+                }).join('');
+            }
+
+            function renderSessionActionsBar(u) {
+                const isSelf = isOwnAdminDoc(u);
+                const idAttr = escapeHtml(u.id);
+                if (isSelf) {
+                    return `
+                        <div class="flex items-center flex-wrap gap-1.5">
+                            <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-extrabold">👑 Ton compte créatrice (protégé)</span>
+                            <button type="button" data-sess-act="reload" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">🔄 Forcer MàJ</button>
+                            <button type="button" data-sess-act="note" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">📝 Note</button>
+                        </div>`;
+                }
+                return `
+                    <div class="flex items-center flex-wrap gap-1.5">
+                        <button type="button" data-sess-act="logout" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full bg-rose-500/15 text-rose-400 text-[11px] font-extrabold">🔌 Déconnecter</button>
+                        <button type="button" data-sess-act="toggle-block" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full ${u.sessionBlocked ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/15 text-amber-300'} text-[11px] font-extrabold">${u.sessionBlocked ? '✅ Réactiver' : '🚫 Suspendre'}</button>
+                        <button type="button" data-sess-act="reload" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">🔄 MàJ</button>
+                        <button type="button" data-sess-act="message" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">💌 Message</button>
+                        <button type="button" data-sess-act="note" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">📝 Note</button>
+                        <button type="button" data-sess-act="remove" data-uid="${idAttr}" class="px-2.5 py-1.5 rounded-full pill text-[11px] font-bold opacity-70 hover:opacity-100" title="Retirer de la liste">🗑</button>
+                    </div>`;
+            }
+
+            function renderPersonDetail(u, idx, now) {
+                const box = document.getElementById('person-detail-content');
+                const meta = APP_META[activeApp];
+                const isGb = activeApp === 'glowbag';
+                if (!u) {
+                    box.innerHTML = `
+                        <div class="py-12 text-center flex flex-col items-center gap-2 opacity-65">
+                            <span class="text-3xl">${meta.emoji}</span>
+                            <p class="text-sm font-bold">Aucun compte ${meta.name} sélectionné</p>
+                            <p class="text-xs max-w-xs">Dès qu'une utilisatrice ouvre ${meta.name} en étant connectée, sa fiche apparaît ici en direct.</p>
+                        </div>`;
+                    return;
+                }
+                const status = getUserStatus(u, now);
+                const nameLabel = getDisplayName(u, idx);
+                const initial = (nameLabel.trim()[0] || 'M').toUpperCase();
+                const visits = Math.max(1, Number(u.visitsCount) || 1);
+                const isUpToDate = String(u.appVersion || '') === meta.latestVersion;
+                const themeName = meta.themes[u.theme] || u.theme || 'Par défaut';
+                const modeLabel = u.mode === 'dark' ? 'Mode sombre' : 'Mode clair';
+                const soundLabel = meta.sounds[u.notifSound] || 'Harpe';
+                const lastTabLabel = meta.tabs[u.lastTab] || (isGb ? '👜 Ma Trousse' : '🏠 Accueil');
+
+                let cardsHtml = '';
+                let barsHtml = '';
+                let extraConfigHtml = '';
+
+                if (isGb) {
+                    const st = Number(u.inStockCount) || 0;
+                    const ind = Number(u.essentialsCount) || 0;
+                    const buy = Number(u.toBuyCount) || 0;
+                    const skin = Number(u.skincareCount) || 0;
+                    const lks = Number(u.looksCount) || 0;
+                    const maxM = Math.max(1, st, ind, buy, skin);
+                    const bar = (l, v) => `<div class="flex flex-col gap-1"><div class="flex justify-between text-xs"><span class="font-semibold">${l}</span><span class="font-mono font-bold">${v}</span></div><div class="h-2 rounded-full bg-current/10 overflow-hidden"><div class="h-full rounded-full accent-bg" style="width:${v ? Math.max(6, Math.round(v / maxM * 100)) : 0}%"></div></div></div>`;
+                    cardsHtml = `
+                        <div class="pill rounded-2xl p-3 flex flex-col gap-0.5"><span class="text-[10px] font-bold uppercase opacity-60">👜 Stock</span><span class="text-2xl font-extrabold accent-text">${st}</span></div>
+                        <div class="pill rounded-2xl p-3 flex flex-col gap-0.5"><span class="text-[10px] font-bold uppercase opacity-60">⭐ Indisp.</span><span class="text-2xl font-extrabold">${ind}</span></div>
+                        <div class="pill rounded-2xl p-3 flex flex-col gap-0.5"><span class="text-[10px] font-bold uppercase opacity-60">🧴 Skincare</span><span class="text-2xl font-extrabold">${skin}</span></div>
+                        <div class="pill rounded-2xl p-3 flex flex-col gap-0.5"><span class="text-[10px] font-bold uppercase opacity-60">🛒 Racheter</span><span class="text-2xl font-extrabold">${buy}</span></div>
+                        <div class="pill rounded-2xl p-3 flex flex-col gap-0.5 col-span-2 sm:col-span-1"><span class="text-[10px] font-bold uppercase opacity-60">🔄 Visites</span><span class="text-2xl font-extrabold">${visits}</span></div>`;
+                    barsHtml = bar('👜 Produits en stock', st) + bar('⭐ Indispensables', ind) + bar('🧴 Soins Skincare', skin) + bar('🛒 Liste à racheter', buy);
+                    const bagFmt = (meta.bagFormats && meta.bagFormats[u.bagFormat]) || '👝 Pochette';
+                    const bagMat = (meta.bagMaterials && meta.bagMaterials[u.bagMaterial]) || '✨ Paillettes';
+                    extraConfigHtml = `
+                        <div class="flex items-center justify-between py-1 border-b border-current/10"><span class="opacity-70">👜 Ma Trousse</span><span class="font-bold">${escapeHtml(bagFmt)} • ${escapeHtml(bagMat)}</span></div>
+                        <div class="flex items-center justify-between py-1 border-b border-current/10"><span class="opacity-70">📸 Looks créés</span><span class="font-bold">${lks}</span></div>
+                        <div class="flex items-center justify-between py-1"><span class="opacity-70">🔎 Taille texte</span><span class="font-bold">${u.font === 'large' ? 'Grand texte' : 'Normal'}</span></div>`;
+                } else {
+                    const horses = Number(u.horsesCount) || 0;
+                    const events = Number(u.eventsCount) || 0;
+                    const completed = Number(u.completedEventsCount) || 0;
+                    const comps = Number(u.competitionsCount) || 0;
+                    const albums = Number(u.albumsCount) || 0;
+                    const exercises = Number(u.exercisesCount) || 0;
+                    const cares = Number(u.healthCaresCount) || 0;
+                    const maxM = Math.max(1, horses, events, comps, albums, exercises);
+                    const bar = (l, v) => `<div class="flex flex-col gap-1"><div class="flex justify-between text-xs"><span class="font-semibold">${l}</span><span class="font-mono font-bold">${v}</span></div><div class="h-2 rounded-full bg-current/10 overflow-hidden"><div class="h-full rounded-full accent-bg" style="width:${v ? Math.max(6, Math.round(v / maxM * 100)) : 0}%"></div></div></div>`;
+                    cardsHtml = `
+                        <div class="pill rounded-2xl p-3 flex flex-col gap-0.5"><span class="text-[10px] font-bold uppercase opacity-60">🐴 Chevaux</span><span class="text-2xl font-extrabold accent-text">${horses}</span></div>
+                        <div class="pill rounded-2xl p-3 flex flex-col gap-0.5"><span class="text-[10px] font-bold uppercase opacity-60">📅 Séances</span><span class="text-2xl font-extrabold">${events}</span><span class="text-[10px] opacity-60">${completed} fait${completed > 1 ? 's' : ''}</span></div>
+                        <div class="pill rounded-2xl p-3 flex flex-col gap-0.5"><span class="text-[10px] font-bold uppercase opacity-60">🏆 Concours</span><span class="text-2xl font-extrabold">${comps}</span></div>
+                        <div class="pill rounded-2xl p-3 flex flex-col gap-0.5"><span class="text-[10px] font-bold uppercase opacity-60">📸 Médias</span><span class="text-2xl font-extrabold">${albums}</span></div>
+                        <div class="pill rounded-2xl p-3 flex flex-col gap-0.5 col-span-2 sm:col-span-1"><span class="text-[10px] font-bold uppercase opacity-60">🔄 Visites</span><span class="text-2xl font-extrabold">${visits}</span></div>`;
+                    barsHtml = bar('🐴 Chevaux', horses) + bar('📅 Séances', events) + bar('🏆 Concours', comps) + bar('📸 Photos & Vidéos', albums) + bar('🏟️ Exercices', exercises) + bar('🩺 Soins santé', cares);
+                    extraConfigHtml = `
+                        <div class="flex items-center justify-between py-1"><span class="opacity-70">💬 Salon d'écurie</span><span class="font-bold ${u.hasSalon ? 'text-emerald-400' : 'opacity-65'}">${u.hasSalon ? 'Connecté ✓' : 'Solo'}</span></div>`;
+                }
+
+                box.innerHTML = `
+                    <div class="flex items-start justify-between gap-3 flex-wrap pb-3 border-b border-current/10">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl accent-bg flex items-center justify-center text-lg font-extrabold shrink-0">${escapeHtml(initial)}</div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 class="text-xl font-extrabold truncate">${escapeHtml(nameLabel)}</h3>
+                                    ${statusPillHtml(status)}
+                                </div>
+                                ${u.adminNote ? `<p class="text-xs font-bold accent-text mt-0.5">📝 ${escapeHtml(u.adminNote)}</p>` : ''}
+                                <p class="text-xs opacity-70 mt-0.5">Dernière activité : <strong>${escapeHtml(formatRelative(u.lastActiveAt))}</strong> (${escapeHtml(formatExactDateTime(u.lastActiveAt))})</p>
+                                <p class="text-[11px] opacity-55">Membre depuis le ${escapeHtml(formatShortDate(u.createdAt))}${u.sessionStartedAt ? ' • Session ouverte ' + escapeHtml(formatRelative(u.sessionStartedAt)) : ''}</p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-extrabold ${isUpToDate ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}">
+                            v${escapeHtml(u.appVersion || '?')} ${isUpToDate ? '• À jour ✓' : '• Ancienne version'}
+                        </span>
+                    </div>
+
+                    <!-- Contrôle direct de la session -->
+                    <div class="pill rounded-2xl p-3.5 flex flex-col gap-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-70">🛡️ Contrôle de la session</span>
+                            ${u.forceLogoutAt ? `<span class="text-[10px] opacity-60">Dernière déco forcée : ${escapeHtml(formatRelative(u.forceLogoutAt))}</span>` : ''}
+                        </div>
+                        ${u.sessionBlocked ? `<p class="text-xs font-bold text-rose-400">🚫 Suspendu : « ${escapeHtml(u.blockReason || 'Accès verrouillé')} »</p>` : ''}
+                        ${renderSessionActionsBar(u)}
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${cardsHtml}</div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="pill rounded-2xl p-3.5 flex flex-col gap-2.5">
+                            <h4 class="text-[11px] font-extrabold uppercase tracking-wider opacity-70">📊 Activité sur ${meta.name}</h4>
+                            ${barsHtml}
+                            <div class="pt-1.5 mt-0.5 border-t border-current/10 flex items-center justify-between text-xs">
+                                <span class="opacity-70">Dernier onglet</span>
+                                <span class="font-bold">${escapeHtml(lastTabLabel)}</span>
+                            </div>
+                        </div>
+
+                        <div class="pill rounded-2xl p-3.5 flex flex-col gap-2 text-xs">
+                            <h4 class="text-[11px] font-extrabold uppercase tracking-wider opacity-70 mb-0.5">⚙️ Appareil &amp; Réglages</h4>
+                            <div class="flex items-center justify-between py-1 border-b border-current/10"><span class="opacity-70">📱 Appareil</span><span class="font-bold">${escapeHtml(u.device || 'Web')}</span></div>
+                            <div class="flex items-center justify-between py-1 border-b border-current/10"><span class="opacity-70">📲 Installation</span><span class="font-bold ${u.standalone ? 'text-emerald-400' : ''}">${u.standalone ? 'Écran d\'accueil ✓' : 'Navigateur'}</span></div>
+                            <div class="flex items-center justify-between py-1 border-b border-current/10"><span class="opacity-70">🎨 Thème</span><span class="font-bold">${escapeHtml(themeName)} • ${escapeHtml(modeLabel)}</span></div>
+                            <div class="flex items-center justify-between py-1 border-b border-current/10"><span class="opacity-70">🔔 Notifs</span><span class="font-bold ${u.notifEnabled ? 'text-emerald-400' : 'opacity-65'}">${u.notifEnabled ? 'Activées ✓' : 'Désactivées'}</span></div>
+                            <div class="flex items-center justify-between py-1 border-b border-current/10"><span class="opacity-70">🎵 Son notif</span><span class="font-bold">${escapeHtml(soundLabel)}</span></div>
+                            ${extraConfigHtml}
+                        </div>
+                    </div>
+
+                    <p class="text-[11px] opacity-55 text-center">🔒 Confidentialité garantie : aucun email, numéro, photo, nom de cheval/produit ou message privé n'est visible.</p>`;
+            }
+
+            function renderSessionsView(allStats, now) {
+                const meta = APP_META[activeApp];
+                const q = (document.getElementById('sessions-search').value || '').trim().toLowerCase();
+                const onlineCount = allStats.filter(function (u) { return getUserStatus(u, now) === 'online'; }).length;
+                const blockedCount = allStats.filter(function (u) { return Boolean(u.sessionBlocked); }).length;
+                const outdatedUsers = allStats.filter(function (u) { return String(u.appVersion || '') !== meta.latestVersion; });
+
+                document.getElementById('sessions-summary-pill').textContent = `${onlineCount} active${onlineCount > 1 ? 's' : ''} • ${blockedCount} suspendue${blockedCount > 1 ? 's' : ''}`;
+                document.getElementById('outdated-btn-count').textContent = String(outdatedUsers.length);
+
+                const sorted = allStats.slice().sort(function (a, b) {
+                    const rank = function (u) {
+                        const s = getUserStatus(u, now);
+                        if (s === 'blocked') return 0;
+                        if (s === 'online') return 1;
+                        if (s === 'today') return 2;
+                        return 3;
+                    };
+                    return (rank(a) - rank(b)) || ((Number(b.lastActiveAt) || 0) - (Number(a.lastActiveAt) || 0));
+                });
+
+                const filtered = sorted.filter(function (u, idx) {
+                    if (!q) return true;
+                    return getDisplayName(u, idx).toLowerCase().includes(q)
+                        || (u.adminNote || '').toLowerCase().includes(q)
+                        || (u.device || '').toLowerCase().includes(q)
+                        || ('v' + (u.appVersion || '')).toLowerCase().includes(q);
+                });
+
+                const wrap = document.getElementById('sessions-control-list');
+                if (!filtered.length) {
+                    wrap.innerHTML = `<p class="text-center text-xs opacity-60 py-8">Aucune session enregistrée sur ${meta.name} pour le moment.</p>`;
+                    return;
+                }
+
+                wrap.innerHTML = filtered.map(function (u, idx) {
+                    const st = getUserStatus(u, now);
+                    const nameLabel = getDisplayName(u, idx);
+                    const lastTabLabel = meta.tabs[u.lastTab] || (activeApp === 'glowbag' ? '👜 Ma Trousse' : '🏠 Accueil');
+                    const isUpToDate = String(u.appVersion || '') === meta.latestVersion;
+                    return `
+                        <div class="pill rounded-[22px] p-3.5 sm:p-4 flex flex-col gap-3 ${u.sessionBlocked ? 'border-rose-500/40' : ''}">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    ${statusDotHtml(st)}
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <button type="button" data-open-person="${escapeHtml(u.id)}" class="text-sm font-extrabold hover:underline truncate">${escapeHtml(nameLabel)}</button>
+                                            ${statusPillHtml(st)}
+                                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isUpToDate ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}">v${escapeHtml(u.appVersion || '?')}</span>
+                                        </div>
+                                        <p class="text-[11px] opacity-70 mt-0.5">
+                                            📱 ${escapeHtml(u.device || 'Web')}${u.standalone ? ' (App)' : ''} • ${escapeHtml(lastTabLabel)} • Vu ${escapeHtml(formatRelative(u.lastActiveAt))}
+                                            ${u.adminNote ? ` • <strong class="accent-text">📝 ${escapeHtml(u.adminNote)}</strong>` : ''}
+                                        </p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-mono opacity-55 shrink-0">${escapeHtml(formatExactDateTime(u.lastActiveAt))}</span>
+                            </div>
+                            ${u.sessionBlocked && u.blockReason ? `<p class="text-[11px] font-bold text-rose-400">Raison : « ${escapeHtml(u.blockReason)} »</p>` : ''}
+                            ${renderSessionActionsBar(u)}
+                        </div>`;
+                }).join('');
+            }
+
+            function renderDashboard() {
+                const now = Date.now();
+                const meta = APP_META[activeApp];
+                const isGb = activeApp === 'glowbag';
+                const allStats = statsByApp[activeApp] || [];
+
+                document.getElementById('badge-app-contently').textContent = String((statsByApp.contently || []).length);
+                document.getElementById('badge-app-glowbag').textContent = String((statsByApp.glowbag || []).length);
+
+                const totalUsers = allStats.length;
+                const onlineUsers = allStats.filter(function (u) { return getUserStatus(u, now) === 'online'; });
+                const active24h = allStats.filter(function (u) { return u.lastActiveAt && (now - u.lastActiveAt) < 24 * 3600 * 1000; }).length;
+                const active7d = allStats.filter(function (u) { return u.lastActiveAt && (now - u.lastActiveAt) < 7 * 24 * 3600 * 1000; }).length;
+                const standaloneCount = allStats.filter(function (u) { return u.standalone; }).length;
+                const notifCount = allStats.filter(function (u) { return u.notifEnabled; }).length;
+                const outdatedCount = allStats.filter(function (u) { return String(u.appVersion || '') !== meta.latestVersion; }).length;
+
+                document.getElementById('people-tab-badge').textContent = String(totalUsers);
+                document.getElementById('sessions-tab-badge').textContent = String(onlineUsers.length);
+                document.getElementById('kpi-users').textContent = String(totalUsers);
+                document.getElementById('kpi-online').textContent = `${onlineUsers.length} en ligne`;
+                document.getElementById('kpi-active-24h').textContent = String(active24h);
+                document.getElementById('kpi-active-7d').textContent = `${active7d} cette semaine`;
+                document.getElementById('kpi-standalone').textContent = totalUsers ? `${Math.round((standaloneCount / totalUsers) * 100)}%` : '0%';
+                document.getElementById('kpi-notifs').textContent = `🔔 ${notifCount} notif${notifCount > 1 ? 's' : ''} active${notifCount > 1 ? 's' : ''}`;
+                document.getElementById('last-refresh-label').textContent = 'MàJ ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+                const outPill = document.getElementById('outdated-pill');
+                if (outPill) {
+                    outPill.classList.toggle('hidden', outdatedCount === 0);
+                    outPill.textContent = `${outdatedCount} pas à jour`;
+                }
+
+                meta.kpis.forEach(function (k, i) {
+                    const idx = i + 1;
+                    const sum = allStats.reduce(function (s, u) { return s + (Number(u[k.field]) || 0); }, 0);
+                    document.getElementById(`kpi-m${idx}-label`).textContent = k.label;
+                    document.getElementById(`kpi-m${idx}-val`).textContent = String(sum);
+                    let subTxt = '';
+                    if (k.subType === 'avg') subTxt = totalUsers ? `${(sum / totalUsers).toFixed(1).replace('.', ',')} / compte` : '0 / compte';
+                    else if (k.subField) {
+                        const subSum = allStats.reduce(function (s, u) { return s + (Number(u[k.subField]) || 0); }, 0);
+                        subTxt = `${subSum} ${k.subWord}${subSum > 1 ? 's' : ''}`;
+                    } else subTxt = k.subStatic || '';
+                    document.getElementById(`kpi-m${idx}-sub`).textContent = subTxt;
+                });
+
+                const onlinePillsEl = document.getElementById('online-now-pills');
+                if (!onlineUsers.length) {
+                    onlinePillsEl.innerHTML = `<span class="text-xs opacity-60">Personne en ligne sur ${meta.name} à l'instant</span>`;
+                } else {
+                    onlinePillsEl.innerHTML = onlineUsers.map(function (u) {
+                        const idx = allStats.indexOf(u);
+                        return `<button type="button" data-open-person="${escapeHtml(u.id)}" class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-extrabold hover:bg-emerald-500/25">● ${escapeHtml(getDisplayName(u, idx))} (${escapeHtml(u.device || 'Web')})</button>`;
+                    }).join('');
+                }
+
+                const versionMap = {}, deviceMap = {}, themeMap = {}, bagMap = {};
+                allStats.forEach(function (u) {
+                    const v = 'v' + (u.appVersion || '?');
+                    versionMap[v] = (versionMap[v] || 0) + 1;
+                    const dev = u.device || 'Autre';
+                    deviceMap[dev] = (deviceMap[dev] || 0) + 1;
+                    const th = u.theme || (isGb ? 'rose-glamour' : 'sellier');
+                    themeMap[th] = (themeMap[th] || 0) + 1;
+                    if (isGb) {
+                        const bf = u.bagFormat || 'pochette';
+                        bagMap[bf] = (bagMap[bf] || 0) + 1;
+                    }
+                });
+                renderBarChart('chart-versions', versionMap, totalUsers, null);
+                renderBarChart('chart-devices', deviceMap, totalUsers, null);
+                renderBarChart('chart-themes', themeMap, totalUsers, meta.themes);
+                if (isGb) renderBarChart('chart-bags', bagMap, totalUsers, meta.bagFormats);
+
+                const recentSorted = allStats.slice().sort(function (a, b) { return (Number(b.lastActiveAt) || 0) - (Number(a.lastActiveAt) || 0); });
+                const genListEl = document.getElementById('general-recent-list');
+                if (!recentSorted.length) {
+                    genListEl.innerHTML = `<p class="md:col-span-2 text-center text-xs opacity-60 py-6">Aucun utilisateur enregistré sur ${meta.name} pour l'instant.</p>`;
+                } else {
+                    genListEl.innerHTML = recentSorted.slice(0, 8).map(function (u, idx) {
+                        const st = getUserStatus(u, now);
+                        const nameLabel = getDisplayName(u, idx);
+                        const pillsHtml = isGb
+                            ? `<span class="px-2.5 py-0.5 rounded-full card font-bold">👜 ${Number(u.inStockCount) || 0}</span><span class="px-2.5 py-0.5 rounded-full card font-bold">⭐ ${Number(u.essentialsCount) || 0}</span><span class="px-2.5 py-0.5 rounded-full card font-bold">🛒 ${Number(u.toBuyCount) || 0}</span>`
+                            : `<span class="px-2.5 py-0.5 rounded-full card font-bold">🐴 ${Number(u.horsesCount) || 0}</span><span class="px-2.5 py-0.5 rounded-full card font-bold">📅 ${Number(u.eventsCount) || 0}</span><span class="px-2.5 py-0.5 rounded-full card font-bold">🏆 ${Number(u.competitionsCount) || 0}</span><span class="px-2.5 py-0.5 rounded-full card font-bold">📸 ${Number(u.albumsCount) || 0}</span>`;
+                        return `
+                            <button type="button" data-open-person="${escapeHtml(u.id)}" class="text-left pill rounded-[22px] p-3.5 flex flex-col gap-2 hover:accent-ring transition-all">
+                                <div class="flex items-center justify-between gap-2 w-full">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        ${statusDotHtml(st)}
+                                        <span class="text-sm font-extrabold truncate">${escapeHtml(nameLabel)}</span>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-current/10 shrink-0">v${escapeHtml(u.appVersion || '?')}</span>
+                                        ${u.sessionBlocked ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400">🚫</span>' : ''}
+                                    </div>
+                                    <span class="text-[11px] font-semibold opacity-70 shrink-0">${escapeHtml(formatRelative(u.lastActiveAt))} →</span>
+                                </div>
+                                <div class="flex items-center flex-wrap gap-1.5 text-[11px]">
+                                    ${pillsHtml}
+                                    <span class="px-2.5 py-0.5 rounded-full bg-current/5 opacity-80">📱 ${escapeHtml(u.device || 'Web')}</span>
+                                </div>
+                            </button>`;
+                    }).join('');
+                }
+
+                // Vue Par personne
+                const q = (document.getElementById('admin-search').value || '').trim().toLowerCase();
+                const sortBy = document.getElementById('admin-sort').value || 'lastActiveAt';
+                const sortedPeople = allStats.slice().sort(function (a, b) { return (Number(b[sortBy]) || 0) - (Number(a[sortBy]) || 0); });
+                const filteredPeople = sortedPeople.filter(function (u, idx) {
+                    const st = getUserStatus(u, now);
+                    if (statusFilter !== 'all' && st !== statusFilter) return false;
+                    if (!q) return true;
+                    return getDisplayName(u, idx).toLowerCase().includes(q)
+                        || (u.adminNote || '').toLowerCase().includes(q)
+                        || (u.device || '').toLowerCase().includes(q)
+                        || ('v' + (u.appVersion || '')).toLowerCase().includes(q);
+                });
+
+                document.getElementById('people-filtered-count').textContent = String(filteredPeople.length);
+                const selListEl = document.getElementById('people-selector-list');
+                if (!filteredPeople.length) {
+                    selListEl.innerHTML = '<p class="text-center text-xs opacity-60 py-6">Aucun compte ne correspond à ce filtre.</p>';
+                    renderPersonDetail(null, 0, now);
+                } else {
+                    let chosenIdx = filteredPeople.findIndex(function (u) { return u.id === selectedUserId; });
+                    if (chosenIdx < 0) { chosenIdx = 0; selectedUserId = filteredPeople[0].id; }
+                    selListEl.innerHTML = filteredPeople.map(function (u, idx) {
+                        const st = getUserStatus(u, now);
+                        const isSel = u.id === selectedUserId;
+                        const nameLabel = getDisplayName(u, idx);
+                        const subLine = isGb
+                            ? `👜 ${Number(u.inStockCount) || 0} • ⭐ ${Number(u.essentialsCount) || 0} • ${escapeHtml(u.device || 'Web')}`
+                            : `🐴 ${Number(u.horsesCount) || 0} • 🏆 ${Number(u.competitionsCount) || 0} • ${escapeHtml(u.device || 'Web')}`;
+                        return `
+                            <button type="button" data-select-person="${escapeHtml(u.id)}" class="w-full text-left rounded-[20px] p-3 transition-all flex items-center justify-between gap-2 ${isSel ? 'pill accent-ring' : 'bg-current/5 hover:bg-current/10'}">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    ${statusDotHtml(st)}
+                                    <div class="min-w-0">
+                                        <div class="text-sm font-extrabold truncate">${escapeHtml(nameLabel)}${u.adminNote ? ' <span class="text-[10px] accent-text font-bold">• ' + escapeHtml(u.adminNote) + '</span>' : ''}</div>
+                                        <div class="text-[11px] opacity-65 truncate">${subLine}</div>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-bold opacity-70 shrink-0">${u.sessionBlocked ? '🚫' : escapeHtml(formatRelative(u.lastActiveAt))}</span>
+                            </button>`;
+                    }).join('');
+                    renderPersonDetail(filteredPeople[chosenIdx], chosenIdx, now);
+                }
+
+                // Vue Sessions
+                renderSessionsView(allStats, now);
+
+                // Bindings délégués
+                document.querySelectorAll('[data-open-person]').forEach(function (btn) {
+                    btn.addEventListener('click', function () { openPersonDetail(this.getAttribute('data-open-person')); });
+                });
+                document.querySelectorAll('[data-select-person]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        selectedUserId = this.getAttribute('data-select-person');
+                        renderDashboard();
+                        if (window.innerWidth < 1024) document.getElementById('person-detail-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                });
+                document.querySelectorAll('[data-sess-act]').forEach(function (btn) {
+                    btn.addEventListener('click', function (ev) {
+                        ev.stopPropagation();
+                        handleSessionAction(this.getAttribute('data-sess-act'), this.getAttribute('data-uid'));
+                    });
+                });
+            }
+
+            // Actions globales (Annonce / MàJ retardataires / Déconnexion globale / Export CSV)
+            document.getElementById('btn-global-broadcast').addEventListener('click', function () {
+                const list = statsByApp[activeApp] || [];
+                const appName = APP_META[activeApp].name;
+                if (!list.length) { showToast(`Aucun compte sur ${appName}`); return; }
+                openActionModal({
+                    kicker: `Annonce globale • ${appName}`,
+                    title: `Envoyer un message à ${list.length} compte${list.length > 1 ? 's' : ''}`,
+                    desc: `Chaque utilisatrice de ${appName} verra ce message en direct à l'ouverture de l'app.`,
+                    withInput: true,
+                    inputRequired: true,
+                    inputLabel: 'Message de l\'annonce',
+                    inputPlaceholder: 'Ex: Nouvelle mise à jour disponible avec plein de nouveautés ✨',
+                    confirmLabel: '📢 Envoyer à tout le monde',
+                    onConfirm: async function (txt) {
+                        if (!txt) return;
+                        const notice = { id: 'b_' + Date.now(), text: txt, sentAt: Date.now() };
+                        let ok = 0;
+                        for (let i = 0; i < list.length; i++) {
+                            const res = await patchUserSessionDoc(activeApp, list[i].id, { adminNotice: notice }, '');
+                            if (res) ok++;
+                        }
+                        if (ok > 0) showToast(`📢 Annonce envoyée à ${ok} compte${ok > 1 ? 's' : ''} ✓`);
+                    }
+                });
+            });
+
+            document.getElementById('btn-global-update-outdated').addEventListener('click', function () {
+                const meta = APP_META[activeApp];
+                const outdated = (statsByApp[activeApp] || []).filter(function (u) { return String(u.appVersion || '') !== meta.latestVersion; });
+                if (!outdated.length) { showToast(`Tous les comptes sont déjà sur v${meta.latestVersion} ✓`); return; }
+                openActionModal({
+                    kicker: 'Mise à jour groupée',
+                    title: `Actualiser ${outdated.length} compte${outdated.length > 1 ? 's' : ''} ?`,
+                    desc: `Les appareils encore sur une ancienne version de ${meta.name} videront leur cache et chargeront la v${meta.latestVersion}.`,
+                    confirmLabel: '🔄 Forcer la MàJ',
+                    onConfirm: async function () {
+                        const ts = Date.now();
+                        let ok = 0;
+                        for (let i = 0; i < outdated.length; i++) {
+                            const res = await patchUserSessionDoc(activeApp, outdated[i].id, { forceReloadAt: ts }, '');
+                            if (res) ok++;
+                        }
+                        if (ok > 0) showToast(`🔄 Mise à jour envoyée à ${ok} compte${ok > 1 ? 's' : ''} ✓`);
+                    }
+                });
+            });
+
+            document.getElementById('btn-global-logout-all').addEventListener('click', function () {
+                const targets = (statsByApp[activeApp] || []).filter(function (u) { return !isOwnAdminDoc(u); });
+                if (!targets.length) { showToast('Aucune autre session à déconnecter'); return; }
+                openActionModal({
+                    kicker: 'Sécurité globale',
+                    title: `Déconnecter ${targets.length} session${targets.length > 1 ? 's' : ''} ?`,
+                    desc: `Toutes les sessions ${APP_META[activeApp].name} (sauf ton compte créatrice) seront immédiatement déconnectées et devront se reconnecter.`,
+                    confirmLabel: '🔌 Déconnecter tout le monde',
+                    danger: true,
+                    onConfirm: async function () {
+                        const ts = Date.now();
+                        let ok = 0;
+                        for (let i = 0; i < targets.length; i++) {
+                            const res = await patchUserSessionDoc(activeApp, targets[i].id, { forceLogoutAt: ts, sessionActive: false }, '');
+                            if (res) ok++;
+                        }
+                        if (ok > 0) showToast(`🔌 ${ok} session${ok > 1 ? 's' : ''} déconnectée${ok > 1 ? 's' : ''} ✓`);
+                    }
+                });
+            });
+
+            document.getElementById('btn-export-csv').addEventListener('click', function () {
+                const list = statsByApp[activeApp] || [];
+                const meta = APP_META[activeApp];
+                const headers = activeApp === 'glowbag'
+                    ? ['Prenom', 'Statut', 'Version', 'Appareil', 'Stock', 'Indispensables', 'Skincare', 'Visites', 'DerniereActivite', 'Note']
+                    : ['Prenom', 'Statut', 'Version', 'Appareil', 'Chevaux', 'Seances', 'Concours', 'Medias', 'Visites', 'DerniereActivite', 'Note'];
+                const now = Date.now();
+                const rows = [headers.join(';')];
+                list.forEach(function (u, idx) {
+                    const clean = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+                    const cols = activeApp === 'glowbag'
+                        ? [getDisplayName(u, idx), getUserStatus(u, now), 'v' + (u.appVersion || '?'), u.device || 'Web', u.inStockCount || 0, u.essentialsCount || 0, u.skincareCount || 0, u.visitsCount || 1, formatExactDateTime(u.lastActiveAt), u.adminNote || '']
+                        : [getDisplayName(u, idx), getUserStatus(u, now), 'v' + (u.appVersion || '?'), u.device || 'Web', u.horsesCount || 0, u.eventsCount || 0, u.competitionsCount || 0, u.albumsCount || 0, u.visitsCount || 1, formatExactDateTime(u.lastActiveAt), u.adminNote || ''];
+                    rows.push(cols.map(clean).join(';'));
+                });
+                const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${meta.name.toLowerCase()}-rapport-${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                showToast(`📥 Rapport ${meta.name} exporté ✓`);
+            });
+
+            document.getElementById('btn-copy-rules').addEventListener('click', function () {
+                const txt = document.getElementById('firestore-rules-snippet').textContent;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(txt).then(function () { showToast('📋 Règles copiées ! Colle-les dans Firebase Console ✓'); });
+                } else {
+                    showToast('Sélectionne et copie le texte ci-dessus');
+                }
+            });
+
+            function startStatsListeners() {
+                unsubs.forEach(function (fn) { try { fn(); } catch (_) {} });
+                unsubs = [];
+                const warnEl = document.getElementById('rules-warning');
+                warnEl.classList.add('hidden');
+
+                const attach = function (collectionName, appKey) {
+                    const u = db.collection(collectionName).onSnapshot(function (snap) {
+                        const arr = [];
+                        snap.forEach(function (doc) { arr.push(Object.assign({ id: doc.id }, doc.data() || {})); });
+                        statsByApp[appKey] = arr;
+                        renderDashboard();
+                    }, function (err) {
+                        if (activeApp === appKey) {
+                            warnEl.textContent = `⚠️ Règles Firestore en attente pour "${collectionName}" (${err && err.code ? err.code : 'permission'}).`;
+                            warnEl.classList.remove('hidden');
+                        }
+                    });
+                    unsubs.push(u);
+                };
+                attach('stats', 'contently');
+                attach('glowbag_stats', 'glowbag');
+            }
+
+            setInterval(function () {
+                if ((statsByApp[activeApp] || []).length) renderDashboard();
+            }, 30000);
+
+            document.getElementById('app-switch-contently').addEventListener('click', function () { switchApp('contently'); });
+            document.getElementById('app-switch-glowbag').addEventListener('click', function () { switchApp('glowbag'); });
+            document.getElementById('view-tab-general').addEventListener('click', function () { switchView('general'); });
+            document.getElementById('view-tab-people').addEventListener('click', function () { switchView('people'); });
+            document.getElementById('view-tab-sessions').addEventListener('click', function () { switchView('sessions'); });
+            document.getElementById('btn-open-all-people').addEventListener('click', function () { switchView('people'); });
+            document.getElementById('btn-jump-sessions').addEventListener('click', function () { switchView('sessions'); });
+
+            document.querySelectorAll('.status-filter-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    statusFilter = this.getAttribute('data-status-filter') || 'all';
+                    document.querySelectorAll('.status-filter-btn').forEach(function (b) {
+                        const active = b.getAttribute('data-status-filter') === statusFilter;
+                        b.className = active
+                            ? 'status-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-extrabold accent-bg'
+                            : 'status-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold pill opacity-80';
+                    });
+                    renderDashboard();
+                });
+            });
+
+            // Authentification créatrice
+            let authMode = 'login';
+            const tabLoginBtn = document.getElementById('tab-admin-login');
+            const tabSignupBtn = document.getElementById('tab-admin-signup');
+            const confirmWrap = document.getElementById('admin-confirm-wrap');
+            const confirmInput = document.getElementById('admin-password-confirm');
+            const signinBtn = document.getElementById('btn-admin-signin');
+            const resetBtn = document.getElementById('btn-admin-reset');
+            const errEl = document.getElementById('admin-login-error');
+            const infoEl = document.getElementById('admin-login-info');
+
+            function setAuthMode(mode) {
+                authMode = mode;
+                const isSignup = mode === 'signup';
+                tabLoginBtn.className = isSignup ? 'py-2 rounded-xl text-xs font-extrabold opacity-70' : 'py-2 rounded-xl text-xs font-extrabold accent-bg';
+                tabSignupBtn.className = isSignup ? 'py-2 rounded-xl text-xs font-extrabold accent-bg' : 'py-2 rounded-xl text-xs font-extrabold opacity-70';
+                confirmWrap.classList.toggle('hidden', !isSignup);
+                confirmInput.required = isSignup;
+                resetBtn.classList.toggle('hidden', isSignup);
+                signinBtn.textContent = isSignup ? 'Créer mon accès Manager' : 'Ouvrir mon Manager';
+                errEl.classList.add('hidden');
+                infoEl.classList.add('hidden');
+            }
+            tabLoginBtn.addEventListener('click', function () { setAuthMode('login'); });
+            tabSignupBtn.addEventListener('click', function () { setAuthMode('signup'); });
+
+            resetBtn.addEventListener('click', async function () {
+                errEl.classList.add('hidden'); infoEl.classList.add('hidden');
+                try {
+                    await auth.sendPasswordResetEmail(ADMIN_EMAIL);
+                    infoEl.textContent = '✓ Email de réinitialisation envoyé à ' + ADMIN_EMAIL;
+                    infoEl.classList.remove('hidden');
+                } catch (err) {
+                    errEl.textContent = 'Aucun compte trouvé — clique sur « Créer mon accès ».';
+                    errEl.classList.remove('hidden');
+                }
+            });
+
+            document.getElementById('admin-login-form').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const email = document.getElementById('admin-email').value.trim().toLowerCase();
+                const pwd = document.getElementById('admin-password').value;
+                const pwd2 = confirmInput.value;
+                errEl.classList.add('hidden'); infoEl.classList.add('hidden');
+                if (email !== ADMIN_EMAIL) { errEl.textContent = 'Accès réservé au compte créatrice.'; errEl.classList.remove('hidden'); return; }
+                if (pwd.length < 6) { errEl.textContent = 'Mot de passe : 6 caractères minimum.'; errEl.classList.remove('hidden'); return; }
+                if (authMode === 'signup' && pwd !== pwd2) { errEl.textContent = 'Les mots de passe ne correspondent pas.'; errEl.classList.remove('hidden'); return; }
+                signinBtn.disabled = true;
+                signinBtn.textContent = authMode === 'signup' ? 'Création...' : 'Connexion...';
+                try {
+                    if (authMode === 'signup') await auth.createUserWithEmailAndPassword(email, pwd);
+                    else await auth.signInWithEmailAndPassword(email, pwd);
+                } catch (err) {
+                    const code = (err && err.code) || '';
+                    if (code === 'auth/email-already-in-use') {
+                        setAuthMode('login');
+                        errEl.textContent = 'Compte déjà créé ! Connecte-toi ou clique sur Mot de passe oublié.';
+                    } else {
+                        errEl.textContent = 'Mot de passe incorrect ou compte pas encore créé.';
+                    }
+                    errEl.classList.remove('hidden');
+                } finally {
+                    signinBtn.disabled = false;
+                    signinBtn.textContent = authMode === 'signup' ? 'Créer mon accès Manager' : 'Ouvrir mon Manager';
+                }
+            });
+
+            document.getElementById('btn-admin-signout').addEventListener('click', function () {
+                unsubs.forEach(function (fn) { try { fn(); } catch (_) {} });
+                unsubs = [];
+                auth.signOut();
+            });
+            document.getElementById('btn-toggle-anon').addEventListener('click', function () {
+                anonymousMode = !anonymousMode;
+                this.textContent = anonymousMode ? '🎭 Anonyme' : '👤 Prénoms';
+                renderDashboard();
+            });
+            document.getElementById('btn-toggle-theme').addEventListener('click', function () {
+                const isDark = document.documentElement.classList.toggle('dark');
+                this.textContent = isDark ? '☀️' : '🌙';
+                const tc = document.querySelector('meta[name="theme-color"]');
+                if (tc) tc.setAttribute('content', isDark ? '#15110E' : '#EFECE6');
+            });
+            document.getElementById('admin-search').addEventListener('input', renderDashboard);
+            document.getElementById('admin-sort').addEventListener('change', renderDashboard);
+            document.getElementById('sessions-search').addEventListener('input', renderDashboard);
+
+            updateAppVisualChrome();
+
+            if (isLocalPreviewDemo) {
+                const now = Date.now();
+                currentAdminUid = 'uid_emma';
+                statsByApp = {
+                    contently: [
+                        { id: 'uid_emma', firstName: 'Emma', isAdminAccount: true, createdAt: now - 45 * 86400000, lastActiveAt: now - 30000, sessionStartedAt: now - 1200000, sessionActive: true, horsesCount: 5, eventsCount: 28, completedEventsCount: 22, competitionsCount: 9, albumsCount: 26, exercisesCount: 14, healthCaresCount: 11, visitsCount: 64, appVersion: '3.0', theme: 'rose-blush', mode: 'light', device: 'iPhone', standalone: true, hasSalon: true, notifEnabled: true, notifSound: 'harpe', lastTab: 'concours', adminNote: 'Compte créatrice' },
+                        { id: 'uid_aubery', firstName: 'Aubery', createdAt: now - 20 * 86400000, lastActiveAt: now - 180000, sessionStartedAt: now - 900000, sessionActive: true, horsesCount: 2, eventsCount: 15, completedEventsCount: 12, competitionsCount: 4, albumsCount: 12, exercisesCount: 6, healthCaresCount: 5, visitsCount: 29, appVersion: '3.0', theme: 'sage-garden', mode: 'light', device: 'iPhone', standalone: true, hasSalon: true, notifEnabled: true, notifSound: 'clochette', lastTab: 'partage', adminNote: 'Amie écurie' },
+                        { id: 'uid_lea', firstName: 'Léa', createdAt: now - 12 * 86400000, lastActiveAt: now - 5 * 3600000, sessionStartedAt: now - 6 * 3600000, sessionActive: true, horsesCount: 1, eventsCount: 8, completedEventsCount: 6, competitionsCount: 2, albumsCount: 5, exercisesCount: 3, healthCaresCount: 2, visitsCount: 11, appVersion: '2.9', theme: 'champagne', mode: 'dark', device: 'iPad', standalone: false, hasSalon: false, notifEnabled: false, notifSound: 'harpe', lastTab: 'planning' }
+                    ],
+                    glowbag: [
+                        { id: 'uid_maman', firstName: 'Maman', createdAt: now - 18 * 86400000, lastActiveAt: now - 120000, sessionStartedAt: now - 600000, sessionActive: true, inStockCount: 34, essentialsCount: 12, toBuyCount: 5, skincareCount: 9, looksCount: 4, visitsCount: 21, appVersion: '2.9', theme: 'rose-glamour', mode: 'light', device: 'iPhone', standalone: true, notifEnabled: true, bagFormat: 'vanity', bagMaterial: 'paillettes', lastTab: 'trousse' }
+                    ]
+                };
+                document.getElementById('admin-login-screen').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                document.getElementById('live-status-pill').textContent = '● Aperçu local';
+                renderDashboard();
+            } else {
+                auth.onAuthStateChanged(function (user) {
+                    const isAdmin = Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+                    currentAdminUid = isAdmin && user ? user.uid : '';
+                    document.getElementById('admin-login-screen').classList.toggle('hidden', isAdmin);
+                    document.getElementById('admin-dashboard').classList.toggle('hidden', !isAdmin);
+                    if (isAdmin) startStatsListeners();
+                    else if (user) auth.signOut();
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

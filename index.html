@@ -7839,6 +7839,10 @@
                 document.getElementById('btn-lock').addEventListener('click', async function () {
                     stopSalonConnection();
                     if (fbUserUnsub) { fbUserUnsub(); fbUserUnsub = null; }
+                    if (typeof stopSessionControlListener === 'function') stopSessionControlListener();
+                    if (fbDb && fbUser) {
+                        try { await fbDb.collection('stats').doc(fbUser.uid).set({ sessionActive: false, lastActiveAt: Date.now() }, { merge: true }); } catch (e) {}
+                    }
                     if (fbAuth && fbUser) {
                         try { await fbAuth.signOut(); } catch (e) {}
                     }
@@ -16130,6 +16134,135 @@
                 // =============================================================
                 let lastStatsPushTs = 0;
                 let sessionVisitCounted = false;
+                const currentSessionStartedAt = Date.now();
+                let fbSessionControlUnsub = null;
+                const ADMIN_CREATOR_EMAIL = 'emma.balcaen22@gmail.com';
+
+                function stopSessionControlListener() {
+                    if (fbSessionControlUnsub) {
+                        try { fbSessionControlUnsub(); } catch (e) {}
+                        fbSessionControlUnsub = null;
+                    }
+                    const ov = document.getElementById('contently-session-blocked-overlay');
+                    if (ov) ov.remove();
+                }
+
+                function showContentlyAdminNotice(notice) {
+                    if (!notice || !notice.text) return;
+                    const old = document.getElementById('contently-admin-notice-modal');
+                    if (old) old.remove();
+                    const el = document.createElement('div');
+                    el.id = 'contently-admin-notice-modal';
+                    el.className = 'fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/55 backdrop-blur-md';
+                    el.innerHTML = `
+                        <div class="w-full max-w-sm liquid-elevated rounded-[28px] p-5 flex flex-col gap-3.5 text-center shadow-2xl">
+                            <div class="w-12 h-12 mx-auto rounded-2xl theme-soft flex items-center justify-center text-2xl">💌</div>
+                            <div>
+                                <p class="text-[10px] font-extrabold uppercase tracking-[0.2em] opacity-60">Message Contently</p>
+                                <h3 class="text-base font-extrabold mt-1">Annonce de la créatrice</h3>
+                            </div>
+                            <p class="text-xs leading-relaxed opacity-90 whitespace-pre-line">${escapeHtml(notice.text)}</p>
+                            <button type="button" id="btn-close-admin-notice" class="w-full py-2.5 rounded-2xl theme-bg theme-shadow text-xs font-extrabold">OK, compris ✓</button>
+                        </div>`;
+                    document.body.appendChild(el);
+                    document.getElementById('btn-close-admin-notice').addEventListener('click', function () { el.remove(); });
+                }
+
+                function setContentlySessionBlockedOverlay(isBlocked, reason) {
+                    const existing = document.getElementById('contently-session-blocked-overlay');
+                    if (!isBlocked) {
+                        if (existing) existing.remove();
+                        return;
+                    }
+                    const msg = String(reason || '').trim() || 'Ton accès a été temporairement suspendu par l\'administratrice.';
+                    if (existing) {
+                        const rEl = existing.querySelector('[data-block-reason]');
+                        if (rEl) rEl.textContent = msg;
+                        return;
+                    }
+                    const ov = document.createElement('div');
+                    ov.id = 'contently-session-blocked-overlay';
+                    ov.className = 'fixed inset-0 z-[130] flex items-center justify-center p-5 bg-black/75 backdrop-blur-xl';
+                    ov.innerHTML = `
+                        <div class="w-full max-w-sm liquid-elevated rounded-[30px] p-6 flex flex-col gap-4 text-center shadow-2xl">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-3xl">🚫</div>
+                            <div>
+                                <p class="text-[10px] font-extrabold uppercase tracking-[0.22em] opacity-60">Session suspendue</p>
+                                <h3 class="text-lg font-extrabold mt-1">Accès temporairement verrouillé</h3>
+                                <p data-block-reason class="text-xs opacity-80 mt-2 leading-relaxed">${escapeHtml(msg)}</p>
+                            </div>
+                            <button type="button" id="btn-blocked-signout" class="w-full py-3 rounded-2xl bg-rose-600 text-white text-xs font-extrabold">Se déconnecter</button>
+                        </div>`;
+                    document.body.appendChild(ov);
+                    document.getElementById('btn-blocked-signout').addEventListener('click', function () {
+                        const lockBtn = document.getElementById('btn-lock');
+                        if (lockBtn) lockBtn.click();
+                    });
+                }
+
+                function startSessionControlListener(uid) {
+                    if (!fbDb || !uid) return;
+                    if (fbSessionControlUnsub) {
+                        try { fbSessionControlUnsub(); } catch (e) {}
+                        fbSessionControlUnsub = null;
+                    }
+                    const isCreator = Boolean(fbUser && fbUser.email && fbUser.email.toLowerCase() === ADMIN_CREATOR_EMAIL);
+                    fbSessionControlUnsub = fbDb.collection('stats').doc(uid).onSnapshot(async function (docSnap) {
+                        if (!docSnap.exists) return;
+                        const d = docSnap.data() || {};
+
+                        // 1. Message / annonce en direct de la créatrice
+                        if (d.adminNotice && d.adminNotice.id && d.adminNotice.text) {
+                            const seenKey = 'contently_seen_notice_' + uid;
+                            if (safeGet(seenKey, '') !== String(d.adminNotice.id)) {
+                                safeSet(seenKey, String(d.adminNotice.id));
+                                showContentlyAdminNotice(d.adminNotice);
+                            }
+                        }
+
+                        // 2. Mise à jour / actualisation forcée
+                        const reloadTs = Number(d.forceReloadAt) || 0;
+                        if (reloadTs > 0) {
+                            const reloadKey = 'contently_handled_reload_' + uid;
+                            const lastReload = parseInt(safeGet(reloadKey, '0'), 10) || 0;
+                            if (reloadTs > lastReload && reloadTs > currentSessionStartedAt - 60000) {
+                                safeSet(reloadKey, String(reloadTs));
+                                try {
+                                    if ('caches' in window) {
+                                        const ks = await caches.keys();
+                                        await Promise.all(ks.map(function (k) { return caches.delete(k); }));
+                                    }
+                                } catch (e) {}
+                                window.location.reload();
+                                return;
+                            }
+                        }
+
+                        if (isCreator) return;
+
+                        // 3. Déconnexion forcée à distance
+                        const logoutTs = Number(d.forceLogoutAt) || 0;
+                        if (logoutTs > 0) {
+                            const logoutKey = 'contently_handled_logout_' + uid;
+                            const lastLogout = parseInt(safeGet(logoutKey, '0'), 10) || 0;
+                            if (logoutTs > lastLogout && logoutTs >= currentSessionStartedAt - 15000) {
+                                safeSet(logoutKey, String(logoutTs));
+                                stopSessionControlListener();
+                                try { await fbDb.collection('stats').doc(uid).set({ sessionActive: false }, { merge: true }); } catch (e) {}
+                                const lockBtn = document.getElementById('btn-lock');
+                                if (lockBtn) lockBtn.click();
+                                if (typeof showAuthError === 'function') {
+                                    showAuthError('Ta session a été déconnectée par l\'administratrice. Reconnecte-toi pour continuer.');
+                                }
+                                return;
+                            }
+                        }
+
+                        // 4. Suspension / réactivation en direct
+                        setContentlySessionBlockedOverlay(Boolean(d.sessionBlocked), d.blockReason || '');
+                    }, function () {});
+                }
+
                 function detectDeviceLabel() {
                     const ua = navigator.userAgent || '';
                     if (/iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPad';
@@ -16144,6 +16277,7 @@
                     if (!force && now - lastStatsPushTs < 15000) return;
                     lastStatsPushTs = now;
                     try {
+                        if (!fbSessionControlUnsub && fbUser.uid) startSessionControlListener(fbUser.uid);
                         const firstWord = String(state.riderName || 'Cavalier').trim().split(/\s+/)[0].slice(0, 24) || 'Cavalier';
                         const isStandalone = Boolean(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
                         const notifOn = Boolean('Notification' in window && Notification.permission === 'granted');
@@ -16160,10 +16294,16 @@
                             firstName: firstWord,
                             createdAt: firstSeen,
                             lastActiveAt: now,
+                            sessionStartedAt: currentSessionStartedAt,
+                            sessionActive: true,
+                            isAdminAccount: Boolean(fbUser.email && fbUser.email.toLowerCase() === ADMIN_CREATOR_EMAIL),
                             horsesCount: Array.isArray(state.horses) ? state.horses.length : 0,
                             eventsCount: Array.isArray(state.events) ? state.events.length : 0,
                             completedEventsCount: completedCount,
                             exercisesCount: Array.isArray(state.exercises) ? state.exercises.length : 0,
+                            competitionsCount: Array.isArray(state.competitions) ? state.competitions.length : 0,
+                            albumsCount: Array.isArray(state.albumItems) ? state.albumItems.length : 0,
+                            healthCaresCount: Array.isArray(state.healthCares) ? state.healthCares.length : 0,
                             checklistCount: Array.isArray(state.checklist) ? state.checklist.length : 0,
                             hasSalon: Boolean(state.groupCode),
                             notifEnabled: notifOn,
