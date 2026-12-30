@@ -1877,49 +1877,85 @@
             </div>
 
             <!-- Sous-vue 2 : Timeline de vie du cheval -->
-            <div id="albums-panel-timeline" class="hidden flex-col gap-5">
+            <div id="albums-panel-timeline" class="hidden flex-col gap-4">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <div>
                         <h3 class="text-sm sm:text-base font-extrabold">⏳ L'histoire de ton cheval, année par année</h3>
-                        <p class="text-xs opacity-65 mt-0.5">Réunit automatiquement ses étapes clés, résultats de concours et photos datées.</p>
+                        <p class="text-xs opacity-65 mt-0.5">Filtre par catégorie : concours, entraînements, cours, balades, soins, étapes & souvenirs.</p>
                     </div>
                     <button type="button" id="btn-open-new-milestone" class="px-4 py-2 rounded-full theme-bg theme-shadow text-xs font-extrabold">+ Ajouter une étape</button>
                 </div>
+                <div id="timeline-category-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-0.5 px-0.5"></div>
                 <div id="albums-timeline-list" class="flex flex-col gap-5"></div>
             </div>
 
-            <!-- Sous-vue 3 : Comparateur Avant / Après -->
+            <!-- Sous-vue 3 : Comparateur Avant / Après indépendant & enregistrable -->
             <div id="albums-panel-compare" class="hidden flex-col gap-5">
-                <div class="liquid-card rounded-[28px] p-5 flex flex-col gap-4">
+                <div class="liquid-card rounded-[28px] p-4 sm:p-5 flex flex-col gap-4">
                     <div class="flex items-start sm:items-center justify-between gap-3 flex-wrap">
                         <div>
-                            <h3 class="text-sm sm:text-base font-extrabold">⚖️ Comparateur Avant / Après</h3>
-                            <p class="text-xs opacity-65 mt-0.5">Sélectionne deux photos et fais glisser le curseur (ou affiche côte à côte).</p>
+                            <h3 class="text-sm sm:text-base font-extrabold">⚖️ Créer un Avant / Après</h3>
+                            <p class="text-xs opacity-65 mt-0.5">Importe 2 photos indépendantes de tes albums, ajuste le curseur et enregistre ton comparatif en HD.</p>
                         </div>
                         <div class="inline-flex items-center gap-1 p-1 rounded-full liquid-pill shrink-0">
                             <button type="button" data-compare-mode="slider" class="compare-mode-btn px-3 py-1.5 rounded-full text-[11px] font-extrabold theme-bg theme-shadow">↔ Curseur</button>
                             <button type="button" data-compare-mode="side" class="compare-mode-btn px-3 py-1.5 rounded-full text-[11px] font-bold opacity-75">◫ Côte à côte</button>
                         </div>
                     </div>
+
+                    <input type="hidden" id="compare-edit-id" value="">
+
+                    <!-- Titre + Cheval -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="compare-title-input" placeholder="Titre (ex : Évolution dos, 2024 vs 2026...)" class="w-full px-3.5 py-2.5 rounded-2xl liquid-pill text-xs font-bold focus:outline-none">
+                        <select id="compare-horse-select" class="w-full px-3.5 py-2.5 rounded-2xl liquid-pill text-xs font-bold focus:outline-none"></select>
+                    </div>
+
+                    <!-- 2 zones d'import indépendantes (AVANT & APRÈS) -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="flex flex-col gap-1.5">
-                            <div class="flex items-center justify-between gap-2 ml-1">
-                                <label for="compare-select-before" class="text-[10px] font-bold uppercase opacity-65">Photo AVANT</label>
-                                <label for="compare-file-before" class="cursor-pointer px-2.5 py-0.5 rounded-full theme-soft theme-text text-[10px] font-extrabold">📸 Choisir photo</label>
-                                <input type="file" id="compare-file-before" accept="image/*" class="hidden">
+                        <div class="rounded-[22px] liquid-pill p-3 flex flex-col gap-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-70">1. Photo AVANT</span>
+                                <input type="date" id="compare-date-before" class="px-2.5 py-1 rounded-full liquid-card text-[11px] font-bold focus:outline-none">
                             </div>
-                            <select id="compare-select-before" class="w-full px-3.5 py-2.5 rounded-2xl liquid-pill text-xs font-bold focus:outline-none"></select>
+                            <label for="compare-file-before" class="pressable cursor-pointer relative w-full h-28 rounded-2xl overflow-hidden liquid-card border border-dashed border-current/20 flex items-center justify-center gap-2 text-center">
+                                <div id="compare-preview-before" class="w-full h-full flex flex-col items-center justify-center gap-1 p-2">
+                                    <span class="text-2xl">📸</span>
+                                    <span class="text-xs font-extrabold theme-text">Importer photo AVANT</span>
+                                    <span class="text-[10px] opacity-60">Depuis ton téléphone (hors albums)</span>
+                                </div>
+                            </label>
+                            <input type="file" id="compare-file-before" accept="image/*" class="hidden">
+                            <select id="compare-select-before" class="w-full px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 text-[11px] font-semibold opacity-80 focus:outline-none"></select>
                         </div>
-                        <div class="flex flex-col gap-1.5">
-                            <div class="flex items-center justify-between gap-2 ml-1">
-                                <label for="compare-select-after" class="text-[10px] font-bold uppercase opacity-65">Photo APRÈS</label>
-                                <label for="compare-file-after" class="cursor-pointer px-2.5 py-0.5 rounded-full theme-soft theme-text text-[10px] font-extrabold">📸 Choisir photo</label>
-                                <input type="file" id="compare-file-after" accept="image/*" class="hidden">
+
+                        <div class="rounded-[22px] liquid-pill p-3 flex flex-col gap-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider opacity-70">2. Photo APRÈS</span>
+                                <input type="date" id="compare-date-after" class="px-2.5 py-1 rounded-full liquid-card text-[11px] font-bold focus:outline-none">
                             </div>
-                            <select id="compare-select-after" class="w-full px-3.5 py-2.5 rounded-2xl liquid-pill text-xs font-bold focus:outline-none"></select>
+                            <label for="compare-file-after" class="pressable cursor-pointer relative w-full h-28 rounded-2xl overflow-hidden liquid-card border border-dashed border-current/20 flex items-center justify-center gap-2 text-center">
+                                <div id="compare-preview-after" class="w-full h-full flex flex-col items-center justify-center gap-1 p-2">
+                                    <span class="text-2xl">✨</span>
+                                    <span class="text-xs font-extrabold theme-text">Importer photo APRÈS</span>
+                                    <span class="text-[10px] opacity-60">Depuis ton téléphone (hors albums)</span>
+                                </div>
+                            </label>
+                            <input type="file" id="compare-file-after" accept="image/*" class="hidden">
+                            <select id="compare-select-after" class="w-full px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 text-[11px] font-semibold opacity-80 focus:outline-none"></select>
                         </div>
                     </div>
+
                     <div id="compare-stage" class="flex flex-col gap-3"></div>
+                </div>
+
+                <!-- Collection personnelle des Avant / Après enregistrés -->
+                <div id="compare-saved-section" class="flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2 px-1">
+                        <h4 class="text-sm font-extrabold">✨ Mes Avant / Après enregistrés</h4>
+                        <span id="compare-saved-count" class="px-2.5 py-0.5 rounded-full liquid-pill text-[11px] font-bold opacity-75">0</span>
+                    </div>
+                    <div id="compare-saved-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
                 </div>
             </div>
         </section>
@@ -6139,6 +6175,8 @@
                     activeAlbumFolderId: '',
                     albumItems: [],
                     horseMilestones: [],
+                    beforeAfterItems: [],
+                    timelineCategoryFilter: 'all',
                     sharedEvents: [],
                     feedMessages: [],
                     rations: '',
@@ -6297,6 +6335,7 @@
                     state.albumFolders = safeGetJSON(accKey(accountId, 'album_folders'), []);
                     state.albumItems = safeGetJSON(accKey(accountId, 'album_items'), []);
                     state.horseMilestones = safeGetJSON(accKey(accountId, 'horse_milestones'), []);
+                    state.beforeAfterItems = safeGetJSON(accKey(accountId, 'before_after_items'), []);
                     state.rations = safeGet(accKey(accountId, 'rations'), '');
                     state.horseRations = safeGetJSON(accKey(accountId, 'horse_rations'), {});
                     state.contacts = safeGet(accKey(accountId, 'contacts'), '');
@@ -6316,7 +6355,8 @@
                                 { key: accKey(accountId, 'album_items'), prop: 'albumItems', mediaField: 'thumbDataUrl' },
                                 { key: accKey(accountId, 'health_weights'), prop: 'healthWeights', mediaField: 'thumbDataUrl' },
                                 { key: accKey(accountId, 'exercise_logs'), prop: 'exerciseLogs', mediaField: 'thumbDataUrl' },
-                                { key: accKey(accountId, 'horse_milestones'), prop: 'horseMilestones', mediaField: 'thumbDataUrl' }
+                                { key: accKey(accountId, 'horse_milestones'), prop: 'horseMilestones', mediaField: 'thumbDataUrl' },
+                                { key: accKey(accountId, 'before_after_items'), prop: 'beforeAfterItems', mediaField: 'beforeThumb' }
                             ];
                             for (let i = 0; i < accTargets.length; i++) {
                                 const t = accTargets[i];
@@ -6331,10 +6371,14 @@
                                 } else {
                                     const byId = new Map(parsed.map(function (x) { return [x && x.id, x]; }));
                                     cur.forEach(function (item) {
-                                        if (item && !item[t.mediaField] && byId.has(item.id)) {
+                                        if (item && byId.has(item.id)) {
                                             const full = byId.get(item.id);
-                                            if (full && full[t.mediaField]) {
+                                            if (full && t.mediaField && !item[t.mediaField] && full[t.mediaField]) {
                                                 item[t.mediaField] = full[t.mediaField];
+                                                changed = true;
+                                            }
+                                            if (t.prop === 'beforeAfterItems' && full && !item.afterThumb && full.afterThumb) {
+                                                item.afterThumb = full.afterThumb;
                                                 changed = true;
                                             }
                                         }
@@ -6448,6 +6492,7 @@
                     safeSet(accKey(state.activeAccountId, 'album_folders'), JSON.stringify(state.albumFolders || []));
                     safeSet(accKey(state.activeAccountId, 'album_items'), JSON.stringify(state.albumItems));
                     safeSet(accKey(state.activeAccountId, 'horse_milestones'), JSON.stringify(state.horseMilestones));
+                    safeSet(accKey(state.activeAccountId, 'before_after_items'), JSON.stringify(state.beforeAfterItems || []));
                     safeSet(accKey(state.activeAccountId, 'wa_contacts'), JSON.stringify(state.waContacts));
                     safeSet(accKey(state.activeAccountId, 'rations'), state.rations);
                     safeSet(accKey(state.activeAccountId, 'horse_rations'), JSON.stringify(state.horseRations || {}));
@@ -6567,10 +6612,16 @@
                             albumOverrides: state.albumOverrides || {},
                             albumFolders: state.albumFolders || [],
                             albumItems: state.albumItems.map(function (it) {
-                                return Object.assign({}, it, { thumbDataUrl: it.thumbDataUrl && it.thumbDataUrl.length < 35000 ? it.thumbDataUrl : '' });
+                                return Object.assign({}, it, { thumbDataUrl: it.thumbDataUrl && it.thumbDataUrl.length < 48000 ? it.thumbDataUrl : '' });
                             }),
                             horseMilestones: state.horseMilestones.map(function (ms) {
-                                return Object.assign({}, ms, { thumbDataUrl: ms.thumbDataUrl && ms.thumbDataUrl.length < 35000 ? ms.thumbDataUrl : '' });
+                                return Object.assign({}, ms, { thumbDataUrl: ms.thumbDataUrl && ms.thumbDataUrl.length < 42000 ? ms.thumbDataUrl : '' });
+                            }),
+                            beforeAfterItems: (state.beforeAfterItems || []).map(function (ba) {
+                                return Object.assign({}, ba, {
+                                    beforeThumb: ba.beforeThumb && ba.beforeThumb.length < 40000 ? ba.beforeThumb : '',
+                                    afterThumb: ba.afterThumb && ba.afterThumb.length < 40000 ? ba.afterThumb : ''
+                                });
                             }),
                             rations: state.rations,
                             horseRations: state.horseRations || {},
@@ -6643,6 +6694,7 @@
                         if (Array.isArray(data.albumFolders)) state.albumFolders = data.albumFolders;
                         if (Array.isArray(data.albumItems)) state.albumItems = data.albumItems;
                         if (Array.isArray(data.horseMilestones)) state.horseMilestones = data.horseMilestones;
+                        if (Array.isArray(data.beforeAfterItems)) state.beforeAfterItems = data.beforeAfterItems;
                         if (data.notifPrefs && typeof data.notifPrefs === 'object') {
                             state.notifPrefs = mergeNotifPrefs(data.notifPrefs);
                             safeSet(GLOBAL_KEYS.NOTIF_PREFS, JSON.stringify(state.notifPrefs));
@@ -22917,7 +22969,7 @@
                                 const w0 = vid.videoWidth || 0;
                                 const h0 = vid.videoHeight || 0;
                                 if (!w0 || !h0) { clearTimeout(timer); finish(''); return; }
-                                const lim = maxDim || 300;
+                                const lim = maxDim || 600;
                                 const ratio = Math.min(1, lim / Math.max(w0, h0));
                                 const cw = Math.max(1, Math.round(w0 * ratio));
                                 const ch = Math.max(1, Math.round(h0 * ratio));
@@ -22925,8 +22977,10 @@
                                 canvas.width = cw;
                                 canvas.height = ch;
                                 const ctx = canvas.getContext('2d');
+                                ctx.imageSmoothingEnabled = true;
+                                ctx.imageSmoothingQuality = 'high';
                                 ctx.drawImage(vid, 0, 0, cw, ch);
-                                const dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+                                const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
                                 clearTimeout(timer);
                                 finish(dataUrl && dataUrl.length > 200 ? dataUrl : '');
                             } catch (err) {
@@ -22974,26 +23028,73 @@
 
                 function renderMediaThumbSlotHtml(it, altText, extraClass) {
                     const cls = extraClass || 'w-full h-full object-cover';
-                    if (it && it.thumbDataUrl) {
-                        return `<img src="${it.thumbDataUrl}" alt="${escapeHtml(altText || '')}" class="${cls}">`;
-                    }
                     if (it && it.mediaId) {
                         const cached = albumLiveBlobUrlCache.get(it.mediaId);
                         if (cached && cached.url) {
                             if (cached.isVideo || it.mediaType === 'video') {
+                                if (it.thumbDataUrl && it.thumbDataUrl.length >= 16000) {
+                                    return `<img src="${it.thumbDataUrl}" alt="${escapeHtml(altText || '')}" class="${cls}">`;
+                                }
                                 return `<video src="${cached.url}#t=0.08" muted playsinline webkit-playsinline preload="metadata" class="${cls} pointer-events-none"></video>`;
                             }
                             return `<img src="${cached.url}" alt="${escapeHtml(altText || '')}" class="${cls}">`;
                         }
-                        return `<div class="album-hydrate-slot w-full h-full flex flex-col items-center justify-center gap-1 opacity-75" data-hydrate-media-id="${escapeHtml(it.mediaId)}" data-hydrate-item-id="${escapeHtml(it.id)}" data-hydrate-type="${escapeHtml(it.mediaType || 'photo')}" data-hydrate-cls="${escapeHtml(cls)}"><span class="text-3xl">${it.mediaType === 'video' ? '🎬' : '📸'}</span><span class="text-[10px] font-bold">Chargement…</span></div>`;
+                        if (it.thumbDataUrl) {
+                            // Affiche la miniature instantanément puis la remplace silencieusement en HD depuis IndexedDB
+                            const isPhoto = it.mediaType !== 'video';
+                            const hdAttr = isPhoto ? ` data-hydrate-media-id="${escapeHtml(it.mediaId)}" data-hydrate-item-id="${escapeHtml(it.id || '')}"` : '';
+                            return `<img src="${it.thumbDataUrl}" alt="${escapeHtml(altText || '')}" class="${cls}${isPhoto ? ' album-hd-upgrade' : ''}"${hdAttr}>`;
+                        }
+                        return `<div class="album-hydrate-slot w-full h-full flex flex-col items-center justify-center gap-1 opacity-75" data-hydrate-media-id="${escapeHtml(it.mediaId)}" data-hydrate-item-id="${escapeHtml(it.id || '')}" data-hydrate-type="${escapeHtml(it.mediaType || 'photo')}" data-hydrate-cls="${escapeHtml(cls)}"><span class="text-3xl">${it.mediaType === 'video' ? '🎬' : '📸'}</span><span class="text-[10px] font-bold">Chargement…</span></div>`;
+                    }
+                    if (it && it.thumbDataUrl) {
+                        return `<img src="${it.thumbDataUrl}" alt="${escapeHtml(altText || '')}" class="${cls}">`;
                     }
                     return `<div class="w-full h-full flex flex-col items-center justify-center gap-1 opacity-75"><span class="text-3xl">${it && it.mediaType === 'video' ? '🎬' : '📸'}</span><span class="text-[10px] font-bold">Appuyer pour lire</span></div>`;
                 }
 
                 async function hydrateVisibleAlbumThumbs() {
                     const slots = Array.from(document.querySelectorAll('.album-hydrate-slot'));
-                    if (!slots.length) return;
+                    const hdImgs = Array.from(document.querySelectorAll('img.album-hd-upgrade'));
+                    if (!slots.length && !hdImgs.length) return;
                     let savedAny = false;
+
+                    // 1. Mise à niveau silencieuse en HD des miniatures photos déjà affichées
+                    for (let j = 0; j < hdImgs.length; j++) {
+                        const imgEl = hdImgs[j];
+                        if (!imgEl || !imgEl.isConnected) continue;
+                        const mediaId = imgEl.getAttribute('data-hydrate-media-id');
+                        const itemId = imgEl.getAttribute('data-hydrate-item-id');
+                        if (!mediaId) continue;
+                        imgEl.classList.remove('album-hd-upgrade');
+                        try {
+                            let entry = albumLiveBlobUrlCache.get(mediaId);
+                            let blob = null;
+                            if (!entry) {
+                                blob = await ContentlyMediaStore.get('media', mediaId);
+                                if (!blob) continue;
+                                const isVid = String(blob.type || '').startsWith('video/');
+                                entry = { url: URL.createObjectURL(blob), isVideo: isVid };
+                                albumLiveBlobUrlCache.set(mediaId, entry);
+                            }
+                            if (!entry.isVideo && entry.url && imgEl.isConnected) {
+                                imgEl.src = entry.url;
+                            }
+                            // Régénère une miniature HD de secours si l'ancienne était basse résolution
+                            const it = itemId ? (state.albumItems || []).find(function (x) { return x.id === itemId; }) : null;
+                            if (it && !entry.isVideo && blob && (!it.thumbDataUrl || it.thumbDataUrl.length < 24000) && !videoThumbBackfillTried.has('hd_' + it.id)) {
+                                videoThumbBackfillTried.add('hd_' + it.id);
+                                compressImageFile(blob, 680, 0.85).then(function (hdThumb) {
+                                    if (hdThumb && hdThumb.length < 150000) {
+                                        it.thumbDataUrl = hdThumb;
+                                        savePersonalLocal();
+                                    }
+                                }).catch(function () {});
+                            }
+                        } catch (e) {}
+                    }
+
+                    // 2. Hydratation des emplacements sans miniature locale
                     for (let i = 0; i < slots.length; i++) {
                         const slot = slots[i];
                         if (!slot || !slot.isConnected) continue;
@@ -23032,18 +23133,20 @@
                                     vidEl.preload = 'metadata';
                                     vidEl.className = cls + ' pointer-events-none';
                                     slot.replaceWith(vidEl);
-                                    // Capture silencieuse d'une vraie miniature JPEG légère si elle manque encore
                                     if (it && !it.thumbDataUrl && !videoThumbBackfillTried.has(it.id)) {
                                         videoThumbBackfillTried.add(it.id);
                                         vidEl.addEventListener('loadeddata', function () {
                                             try {
                                                 if (!vidEl.videoWidth || !vidEl.videoHeight) return;
-                                                const ratio = Math.min(1, 300 / Math.max(vidEl.videoWidth, vidEl.videoHeight));
+                                                const ratio = Math.min(1, 600 / Math.max(vidEl.videoWidth, vidEl.videoHeight));
                                                 const c = document.createElement('canvas');
                                                 c.width = Math.max(1, Math.round(vidEl.videoWidth * ratio));
                                                 c.height = Math.max(1, Math.round(vidEl.videoHeight * ratio));
-                                                c.getContext('2d').drawImage(vidEl, 0, 0, c.width, c.height);
-                                                const dUrl = c.toDataURL('image/jpeg', 0.60);
+                                                const cctx = c.getContext('2d');
+                                                cctx.imageSmoothingEnabled = true;
+                                                cctx.imageSmoothingQuality = 'high';
+                                                cctx.drawImage(vidEl, 0, 0, c.width, c.height);
+                                                const dUrl = c.toDataURL('image/jpeg', 0.84);
                                                 if (dUrl && dUrl.length > 200) {
                                                     it.thumbDataUrl = dUrl;
                                                     savePersonalLocal();
@@ -23059,8 +23162,8 @@
                                     slot.replaceWith(imgEl);
                                     if (it && !it.thumbDataUrl && blob && !videoThumbBackfillTried.has(it.id)) {
                                         videoThumbBackfillTried.add(it.id);
-                                        compressImageFile(blob, 300, 0.64).then(function (thumb) {
-                                            if (thumb) { it.thumbDataUrl = thumb; savePersonalLocal(); }
+                                        compressImageFile(blob, 680, 0.85).then(function (thumb) {
+                                            if (thumb && thumb.length < 150000) { it.thumbDataUrl = thumb; savePersonalLocal(); }
                                         }).catch(function () {});
                                     }
                                 }
@@ -23085,9 +23188,9 @@
                             const isVid = String(blob.type || '').startsWith('video/') || it.mediaType === 'video';
                             if (isVid && it.mediaType !== 'video') { it.mediaType = 'video'; updated = true; }
                             const thumb = isVid
-                                ? await extractVideoThumbDataUrl(blob, 300)
-                                : await compressImageFile(blob, 300, 0.64);
-                            if (thumb) {
+                                ? await extractVideoThumbDataUrl(blob, 600)
+                                : await compressImageFile(blob, 680, 0.85);
+                            if (thumb && thumb.length < 150000) {
                                 it.thumbDataUrl = thumb;
                                 updated = true;
                             }
@@ -23112,15 +23215,22 @@
                             const isVid = String(file.type || '').startsWith('video/') || /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(file.name || '');
                             const mId = 'alb_' + Date.now() + '_' + i + '_' + Math.floor(Math.random() * 9999);
                             try { await ContentlyMediaStore.save('media', mId, file); } catch (saveErr) {}
+                            if (!isVid) {
+                                try {
+                                    albumLiveBlobUrlCache.set(mId, { url: URL.createObjectURL(file), isVideo: false });
+                                } catch (e) {}
+                            }
                             let thumb = '';
                             try {
                                 if (!isVid) {
-                                    thumb = await compressImageFile(file, 320, 0.66);
+                                    thumb = await compressImageFile(file, 680, 0.85);
                                 } else {
-                                    thumb = await extractVideoThumbDataUrl(file, 300);
+                                    thumb = await extractVideoThumbDataUrl(file, 600);
                                 }
                             } catch (thumbErr) { thumb = ''; }
-                            if (thumb && thumb.length > 45000) thumb = '';
+                            if (thumb && thumb.length > 150000) {
+                                try { thumb = await compressImageFile(file, 520, 0.78); } catch (_) { thumb = ''; }
+                            }
                             state.albumItems.unshift({
                                 id: mId,
                                 horseId: o.horseId || '',
@@ -23865,28 +23975,103 @@
                     document.getElementById(id).addEventListener('change', renderAlbums);
                 });
                 document.getElementById('album-search-input').addEventListener('input', renderAlbums);
-                ['compare-select-before', 'compare-select-after'].forEach(function (id) {
-                    document.getElementById(id).addEventListener('change', renderBeforeAfterStage);
-                });
 
                     let activeCompareMode = 'slider';
                     let lastCompareSplitPct = 50;
                     const compareFullSrcCache = new Map();
+                    const compareDraft = {
+                        editId: '',
+                        beforeMediaId: '',
+                        afterMediaId: '',
+                        beforeThumb: '',
+                        afterThumb: '',
+                        beforeSrc: '',
+                        afterSrc: '',
+                        beforeDate: '',
+                        afterDate: ''
+                    };
 
-                    async function resolveCompareImageSrc(item) {
-                        if (!item) return '';
-                        if (compareFullSrcCache.has(item.id)) return compareFullSrcCache.get(item.id);
-                        if (item.mediaId) {
+                    async function resolveMediaIdSrc(mediaId, fallbackThumb) {
+                        if (mediaId) {
+                            if (compareFullSrcCache.has(mediaId)) return compareFullSrcCache.get(mediaId);
+                            const liveEntry = albumLiveBlobUrlCache.get(mediaId);
+                            if (liveEntry && liveEntry.url && !liveEntry.isVideo) {
+                                compareFullSrcCache.set(mediaId, liveEntry.url);
+                                return liveEntry.url;
+                            }
                             try {
-                                const blob = await ContentlyMediaStore.get('media', item.mediaId);
-                                if (blob && String(blob.type || '').startsWith('image/')) {
+                                const blob = await ContentlyMediaStore.get('media', mediaId);
+                                // Accepte tout Blob non-vidéo (sur iOS Safari, blob.type peut être vide ou application/octet-stream)
+                                if (blob && !String(blob.type || '').startsWith('video/')) {
                                     const url = URL.createObjectURL(blob);
-                                    compareFullSrcCache.set(item.id, url);
+                                    compareFullSrcCache.set(mediaId, url);
+                                    albumLiveBlobUrlCache.set(mediaId, { url: url, isVideo: false });
                                     return url;
                                 }
                             } catch (e) {}
                         }
-                        return item.thumbDataUrl || '';
+                        return fallbackThumb || '';
+                    }
+
+                    async function resolveCompareImageSrc(item) {
+                        if (!item) return '';
+                        if (item.directSrc) return item.directSrc;
+                        return resolveMediaIdSrc(item.mediaId || item.id, item.thumbDataUrl || '');
+                    }
+
+                    function computeDateGapLabel(dBeforeStr, dAfterStr) {
+                        if (!dBeforeStr || !dAfterStr) return 'Comparatif Avant / Après';
+                        const d1 = parseISO(dBeforeStr);
+                        const d2 = parseISO(dAfterStr);
+                        if (!d1 || !d2 || isNaN(d1.getTime()) || isNaN(d2.getTime())) return 'Comparatif Avant / Après';
+                        const diffDays = Math.abs(Math.round((d2 - d1) / 86400000));
+                        return diffDays >= 30 ? `${Math.round(diffDays / 30)} mois d'écart (${diffDays} j)` : `${diffDays} jour${diffDays > 1 ? 's' : ''} d'écart`;
+                    }
+
+                    function refreshCompareDraftPreviews() {
+                        const prevB = document.getElementById('compare-preview-before');
+                        const prevA = document.getElementById('compare-preview-after');
+                        const dateBEl = document.getElementById('compare-date-before');
+                        const dateAEl = document.getElementById('compare-date-after');
+                        if (dateBEl && compareDraft.beforeDate && dateBEl.value !== compareDraft.beforeDate) dateBEl.value = compareDraft.beforeDate;
+                        if (dateAEl && compareDraft.afterDate && dateAEl.value !== compareDraft.afterDate) dateAEl.value = compareDraft.afterDate;
+                        if (prevB) {
+                            const sB = compareDraft.beforeSrc || compareDraft.beforeThumb;
+                            prevB.innerHTML = sB
+                                ? `<img src="${sB}" alt="Avant" class="w-full h-full object-cover"><span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[9.5px] font-extrabold">✎ Changer</span>`
+                                : `<span class="text-2xl">📸</span><span class="text-xs font-extrabold theme-text">Importer photo AVANT</span><span class="text-[10px] opacity-60">Depuis ton téléphone (hors albums)</span>`;
+                        }
+                        if (prevA) {
+                            const sA = compareDraft.afterSrc || compareDraft.afterThumb;
+                            prevA.innerHTML = sA
+                                ? `<img src="${sA}" alt="Après" class="w-full h-full object-cover"><span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[9.5px] font-extrabold">✎ Changer</span>`
+                                : `<span class="text-2xl">✨</span><span class="text-xs font-extrabold theme-text">Importer photo APRÈS</span><span class="text-[10px] opacity-60">Depuis ton téléphone (hors albums)</span>`;
+                        }
+                    }
+
+                    function resetCompareDraft() {
+                        compareDraft.editId = '';
+                        compareDraft.beforeMediaId = '';
+                        compareDraft.afterMediaId = '';
+                        compareDraft.beforeThumb = '';
+                        compareDraft.afterThumb = '';
+                        compareDraft.beforeSrc = '';
+                        compareDraft.afterSrc = '';
+                        compareDraft.beforeDate = '';
+                        compareDraft.afterDate = '';
+                        const edEl = document.getElementById('compare-edit-id');
+                        if (edEl) edEl.value = '';
+                        const tEl = document.getElementById('compare-title-input');
+                        if (tEl) tEl.value = '';
+                        const dB = document.getElementById('compare-date-before');
+                        const dA = document.getElementById('compare-date-after');
+                        if (dB) dB.value = '';
+                        if (dA) dA.value = '';
+                        const sB = document.getElementById('compare-select-before');
+                        const sA = document.getElementById('compare-select-after');
+                        if (sB) sB.value = '';
+                        if (sA) sA.value = '';
+                        refreshCompareDraftPreviews();
                     }
 
                     const btnOpenFullCompare = document.getElementById('btn-open-full-compare');
@@ -23894,35 +24079,127 @@
                         btnOpenFullCompare.addEventListener('click', function () { switchAlbumsSubView('compare'); });
                     }
 
+                    // Import 100% INDÉPENDANT des albums : stocke la photo HD dans IndexedDB sans polluer state.albumItems
                     async function handleDirectCompareUpload(fileInputEl, slot) {
                         const file = fileInputEl && fileInputEl.files && fileInputEl.files[0];
                         if (!file) return;
-                        const targetHorse = state.albumsHorseId !== 'all' ? state.albumsHorseId : (state.horses[0] ? state.horses[0].id : '');
-                        const fileDate = file.lastModified ? toISO(new Date(file.lastModified)) : toISO(new Date());
-                        const added = await importAlbumMediaFiles([file], {
-                            horseId: targetHorse,
-                            albumKey: 'evolution',
-                            folderId: '',
-                            title: slot === 'before' ? 'Avant' : 'Après',
-                            description: 'Photo Comparateur Avant / Après',
-                            date: fileDate
-                        });
-                        fileInputEl.value = '';
-                        if (added > 0 && state.albumItems[0]) {
-                            const createdId = state.albumItems[0].id;
-                            renderAlbums();
-                            const sel = document.getElementById(slot === 'before' ? 'compare-select-before' : 'compare-select-after');
-                            if (sel) {
-                                sel.value = createdId;
-                                renderBeforeAfterStage();
-                            }
-                            showUndo(`Photo ${slot === 'before' ? 'AVANT' : 'APRÈS'} ajoutée ✓`, null);
+                        const mediaId = `ba_${slot === 'before' ? 'b' : 'a'}_${Date.now()}_${Math.floor(Math.random() * 9999)}`;
+                        try { await ContentlyMediaStore.save('media', mediaId, file); } catch (err) {}
+                        let fullUrl = '';
+                        try {
+                            fullUrl = URL.createObjectURL(file);
+                            compareFullSrcCache.set(mediaId, fullUrl);
+                            albumLiveBlobUrlCache.set(mediaId, { url: fullUrl, isVideo: false });
+                        } catch (e) {}
+                        let thumb = '';
+                        try { thumb = await compressImageFile(file, 680, 0.85); } catch (e) { thumb = ''; }
+                        if (thumb && thumb.length > 150000) {
+                            try { thumb = await compressImageFile(file, 520, 0.78); } catch (_) {}
                         }
+                        const fileDate = file.lastModified ? toISO(new Date(file.lastModified)) : toISO(new Date());
+                        if (slot === 'before') {
+                            compareDraft.beforeMediaId = mediaId;
+                            compareDraft.beforeThumb = thumb;
+                            compareDraft.beforeSrc = fullUrl || thumb;
+                            if (!compareDraft.beforeDate) compareDraft.beforeDate = fileDate;
+                            const dB = document.getElementById('compare-date-before');
+                            if (dB && !dB.value) dB.value = compareDraft.beforeDate;
+                            const sB = document.getElementById('compare-select-before');
+                            if (sB) sB.value = '';
+                        } else {
+                            compareDraft.afterMediaId = mediaId;
+                            compareDraft.afterThumb = thumb;
+                            compareDraft.afterSrc = fullUrl || thumb;
+                            if (!compareDraft.afterDate) compareDraft.afterDate = fileDate;
+                            const dA = document.getElementById('compare-date-after');
+                            if (dA && !dA.value) dA.value = compareDraft.afterDate;
+                            const sA = document.getElementById('compare-select-after');
+                            if (sA) sA.value = '';
+                        }
+                        fileInputEl.value = '';
+                        refreshCompareDraftPreviews();
+                        renderBeforeAfterStage();
+                        showUndo(`Photo ${slot === 'before' ? 'AVANT' : 'APRÈS'} prête en HD ✓`, null);
                     }
+
+                    async function handleAlbumSelectIntoCompareDraft(slot, albumItemId) {
+                        if (!albumItemId) return;
+                        const item = (state.albumItems || []).find(function (x) { return x.id === albumItemId; });
+                        if (!item) return;
+                        const hdSrc = await resolveCompareImageSrc(item);
+                        if (slot === 'before') {
+                            compareDraft.beforeMediaId = item.mediaId || item.id;
+                            compareDraft.beforeThumb = item.thumbDataUrl || '';
+                            compareDraft.beforeSrc = hdSrc || item.thumbDataUrl || '';
+                            compareDraft.beforeDate = item.date || '';
+                            const dB = document.getElementById('compare-date-before');
+                            if (dB) dB.value = compareDraft.beforeDate;
+                        } else {
+                            compareDraft.afterMediaId = item.mediaId || item.id;
+                            compareDraft.afterThumb = item.thumbDataUrl || '';
+                            compareDraft.afterSrc = hdSrc || item.thumbDataUrl || '';
+                            compareDraft.afterDate = item.date || '';
+                            const dA = document.getElementById('compare-date-after');
+                            if (dA) dA.value = compareDraft.afterDate;
+                        }
+                        refreshCompareDraftPreviews();
+                        renderBeforeAfterStage();
+                    }
+
                     const cmpFileB = document.getElementById('compare-file-before');
                     const cmpFileA = document.getElementById('compare-file-after');
                     if (cmpFileB) cmpFileB.addEventListener('change', function () { handleDirectCompareUpload(cmpFileB, 'before'); });
                     if (cmpFileA) cmpFileA.addEventListener('change', function () { handleDirectCompareUpload(cmpFileA, 'after'); });
+                    const cmpSelB = document.getElementById('compare-select-before');
+                    const cmpSelA = document.getElementById('compare-select-after');
+                    if (cmpSelB) cmpSelB.addEventListener('change', function () { handleAlbumSelectIntoCompareDraft('before', cmpSelB.value); });
+                    if (cmpSelA) cmpSelA.addEventListener('change', function () { handleAlbumSelectIntoCompareDraft('after', cmpSelA.value); });
+                    const cmpDateB = document.getElementById('compare-date-before');
+                    const cmpDateA = document.getElementById('compare-date-after');
+                    if (cmpDateB) cmpDateB.addEventListener('change', function () { compareDraft.beforeDate = cmpDateB.value; renderBeforeAfterStage(); });
+                    if (cmpDateA) cmpDateA.addEventListener('change', function () { compareDraft.afterDate = cmpDateA.value; renderBeforeAfterStage(); });
+
+                    function saveCurrentCompareItem() {
+                        const hasB = Boolean(compareDraft.beforeSrc || compareDraft.beforeThumb || compareDraft.beforeMediaId);
+                        const hasA = Boolean(compareDraft.afterSrc || compareDraft.afterThumb || compareDraft.afterMediaId);
+                        if (!hasB || !hasA) {
+                            showUndo('Importe d\'abord une photo AVANT et une photo APRÈS', null);
+                            return;
+                        }
+                        if (!Array.isArray(state.beforeAfterItems)) state.beforeAfterItems = [];
+                        const titleVal = (document.getElementById('compare-title-input') ? document.getElementById('compare-title-input').value.trim() : '') || 'Évolution Avant / Après';
+                        const horseVal = document.getElementById('compare-horse-select') ? document.getElementById('compare-horse-select').value : '';
+                        const dB = (document.getElementById('compare-date-before') ? document.getElementById('compare-date-before').value : '') || compareDraft.beforeDate || '';
+                        const dA = (document.getElementById('compare-date-after') ? document.getElementById('compare-date-after').value : '') || compareDraft.afterDate || toISO(new Date());
+                        const editId = compareDraft.editId || (document.getElementById('compare-edit-id') ? document.getElementById('compare-edit-id').value : '');
+
+                        const record = {
+                            id: editId || ('ba_' + Date.now() + '_' + Math.floor(Math.random() * 999)),
+                            title: titleVal,
+                            horseId: horseVal,
+                            beforeDate: dB,
+                            afterDate: dA,
+                            beforeMediaId: compareDraft.beforeMediaId || '',
+                            afterMediaId: compareDraft.afterMediaId || '',
+                            beforeThumb: compareDraft.beforeThumb || '',
+                            afterThumb: compareDraft.afterThumb || '',
+                            splitPct: Math.round(lastCompareSplitPct || 50),
+                            createdAt: Date.now()
+                        };
+
+                        const idx = state.beforeAfterItems.findIndex(function (x) { return x.id === record.id; });
+                        if (idx >= 0) {
+                            record.createdAt = state.beforeAfterItems[idx].createdAt || Date.now();
+                            state.beforeAfterItems[idx] = record;
+                        } else {
+                            state.beforeAfterItems.unshift(record);
+                        }
+                        savePersonalLocal();
+                        resetCompareDraft();
+                        renderBeforeAfterStage();
+                        renderSavedBeforeAfterList();
+                        showUndo(idx >= 0 ? 'Avant / Après mis à jour ✓' : '✨ Avant / Après enregistré ✓', null);
+                    }
 
                     document.querySelectorAll('.compare-mode-btn').forEach(function (btn) {
                         btn.addEventListener('click', function () {
@@ -23986,10 +24263,12 @@
                                 });
                             };
                             const [imgB, imgA] = await Promise.all([loadImg(srcB), loadImg(srcA)]);
-                            const W = 1200, H = 900;
+                            const W = 1600, H = 1200;
                             const canvas = document.createElement('canvas');
                             canvas.width = W; canvas.height = H;
                             const ctx = canvas.getContext('2d');
+                            ctx.imageSmoothingEnabled = true;
+                            ctx.imageSmoothingQuality = 'high';
                             const drawCover = function (im) {
                                 const scale = Math.max(W / im.width, H / im.height);
                                 const dw = im.width * scale, dh = im.height * scale;
@@ -24002,18 +24281,18 @@
                             drawCover(imgB);
                             ctx.restore();
                             ctx.fillStyle = '#FFFFFF';
-                            ctx.fillRect(splitX - 3, 0, 6, H);
-                            ctx.font = 'bold 28px -apple-system, sans-serif';
+                            ctx.fillRect(splitX - 4, 0, 8, H);
+                            ctx.font = 'bold 34px -apple-system, sans-serif';
                             const drawBadge = function (txt, x, alignRight) {
-                                const tw = ctx.measureText(txt).width + 34;
+                                const tw = ctx.measureText(txt).width + 44;
                                 const bx = alignRight ? x - tw : x;
                                 ctx.fillStyle = 'rgba(0,0,0,0.62)';
-                                ctx.beginPath(); ctx.roundRect(bx, 28, tw, 46, 23); ctx.fill();
+                                ctx.beginPath(); ctx.roundRect(bx, 34, tw, 58, 29); ctx.fill();
                                 ctx.fillStyle = '#FFFFFF';
-                                ctx.fillText(txt, bx + 17, 60);
+                                ctx.fillText(txt, bx + 22, 74);
                             };
-                            drawBadge('AVANT • ' + (before.date || ''), 28, false);
-                            drawBadge('APRÈS • ' + (after.date || ''), W - 28, true);
+                            drawBadge(before.date ? ('AVANT • ' + before.date) : 'AVANT', 34, false);
+                            drawBadge(after.date ? ('APRÈS • ' + after.date) : 'APRÈS', W - 34, true);
                             canvas.toBlob(async function (blob) {
                                 if (!blob) return;
                                 const fname = `Contently-Avant-Apres-${toISO(new Date())}.jpg`;
@@ -24027,8 +24306,8 @@
                                 const a = document.createElement('a');
                                 a.href = u; a.download = fname; a.click();
                                 setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
-                                showUndo('📥 Image Avant / Après enregistrée ✓', null);
-                            }, 'image/jpeg', 0.90);
+                                showUndo('📥 Image HD Avant / Après enregistrée ✓', null);
+                            }, 'image/jpeg', 0.94);
                         } catch (e) {
                             showUndo('Impossible de générer l\'image Avant / Après', null);
                         }
@@ -24036,38 +24315,50 @@
 
                     async function renderBeforeAfterStage() {
                         const stage = document.getElementById('compare-stage');
-                        const bId = document.getElementById('compare-select-before').value;
-                        const aId = document.getElementById('compare-select-after').value;
-                        const before = state.albumItems.find(function (x) { return x.id === bId; });
-                        const after = state.albumItems.find(function (x) { return x.id === aId; });
-                        if (!before || !after) {
-                            stage.innerHTML = `<div class="rounded-[24px] liquid-pill p-6 text-center flex flex-col items-center gap-2.5">
-                                <span class="text-3xl">⚖️</span>
-                                <p class="text-xs font-extrabold">Choisis 2 photos pour voir l'évolution avec le curseur ↔</p>
-                                <p class="text-[11px] opacity-65 max-w-xs">Utilise les boutons <strong>📸 Choisir photo</strong> ci-dessus pour importer ta photo AVANT et ta photo APRÈS directement depuis ton téléphone.</p>
+                        if (!stage) return;
+                        const hasB = Boolean(compareDraft.beforeSrc || compareDraft.beforeThumb || compareDraft.beforeMediaId);
+                        const hasA = Boolean(compareDraft.afterSrc || compareDraft.afterThumb || compareDraft.afterMediaId);
+                        if (!hasB || !hasA) {
+                            stage.innerHTML = `<div class="rounded-[24px] liquid-pill p-5 text-center flex flex-col items-center gap-2">
+                                <span class="text-2xl">⚖️</span>
+                                <p class="text-xs font-extrabold">Importe tes 2 photos ci-dessus pour comparer en HD</p>
+                                <p class="text-[11px] opacity-65 max-w-xs">Tes photos Avant / Après restent <strong>100 % indépendantes</strong> de tes albums — tu pourras enregistrer le comparatif juste en dessous.</p>
                             </div>`;
                             return;
                         }
-                        const [srcB, srcA] = await Promise.all([resolveCompareImageSrc(before), resolveCompareImageSrc(after)]);
-                        const d1 = parseISO(before.date || toISO(new Date()));
-                        const d2 = parseISO(after.date || toISO(new Date()));
-                        const diffDays = Math.abs(Math.round((d2 - d1) / 86400000));
-                        const gapLabel = diffDays >= 30 ? `${Math.round(diffDays / 30)} mois d'écart (${diffDays} j)` : `${diffDays} jour${diffDays > 1 ? 's' : ''} d'écart`;
+                        const srcB = compareDraft.beforeSrc || await resolveMediaIdSrc(compareDraft.beforeMediaId, compareDraft.beforeThumb);
+                        const srcA = compareDraft.afterSrc || await resolveMediaIdSrc(compareDraft.afterMediaId, compareDraft.afterThumb);
+                        const bDate = (document.getElementById('compare-date-before') && document.getElementById('compare-date-before').value) || compareDraft.beforeDate || '';
+                        const aDate = (document.getElementById('compare-date-after') && document.getElementById('compare-date-after').value) || compareDraft.afterDate || '';
+                        const gapLabel = computeDateGapLabel(bDate, aDate);
+                        const isEditing = Boolean(compareDraft.editId);
+                        const beforeObj = { directSrc: srcB, mediaId: compareDraft.beforeMediaId, thumbDataUrl: compareDraft.beforeThumb, date: bDate, title: 'Avant' };
+                        const afterObj = { directSrc: srcA, mediaId: compareDraft.afterMediaId, thumbDataUrl: compareDraft.afterThumb, date: aDate, title: 'Après' };
+
+                        const actionsRowHtml = `
+                            <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+                                ${isEditing ? `<button type="button" id="btn-cancel-compare-edit" class="px-3.5 py-2 rounded-full liquid-pill text-xs font-bold">Annuler modif</button>` : `<span></span>`}
+                                <div class="flex items-center gap-2 flex-wrap ml-auto">
+                                    <button type="button" id="btn-export-compare-img" class="px-3.5 py-2.5 rounded-full liquid-pill text-xs font-extrabold">📥 Exporter image HD</button>
+                                    <button type="button" id="btn-save-compare-item" class="px-4 py-2.5 rounded-full theme-bg theme-shadow text-xs font-extrabold">${isEditing ? '💾 Mettre à jour' : '💾 Enregistrer cet Avant / Après'}</button>
+                                </div>
+                            </div>
+                        `;
 
                         if (activeCompareMode === 'slider') {
                             stage.innerHTML = `
                                 <div class="flex items-center justify-between gap-2 text-xs font-extrabold flex-wrap">
-                                    <span>◀ Avant (${escapeHtml(before.date || '')})</span>
+                                    <span>◀ Avant${bDate ? ' (' + escapeHtml(bDate) + ')' : ''}</span>
                                     <span class="px-3 py-1 rounded-full theme-soft">${escapeHtml(gapLabel)}</span>
-                                    <span>Après (${escapeHtml(after.date || '')}) ▶</span>
+                                    <span>Après${aDate ? ' (' + escapeHtml(aDate) + ')' : ''} ▶</span>
                                 </div>
                                 <div id="compare-slider-box" class="relative w-full h-80 sm:h-[430px] rounded-[24px] overflow-hidden select-none bg-black/15 border border-white/25 shadow-lg cursor-ew-resize" style="touch-action:none;">
                                     <img src="${srcA}" alt="Après" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
                                     <div id="compare-before-clip" class="absolute inset-0 w-full h-full pointer-events-none" style="clip-path:inset(0 ${100 - lastCompareSplitPct}% 0 0);">
                                         <img src="${srcB}" alt="Avant" class="w-full h-full object-cover">
                                     </div>
-                                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-extrabold pointer-events-none">AVANT • ${escapeHtml((before.date || '').slice(0, 7) || before.date || '')}</span>
-                                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-extrabold pointer-events-none">APRÈS • ${escapeHtml((after.date || '').slice(0, 7) || after.date || '')}</span>
+                                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-extrabold pointer-events-none">AVANT${bDate ? ' • ' + escapeHtml(bDate) : ''}</span>
+                                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-extrabold pointer-events-none">APRÈS${aDate ? ' • ' + escapeHtml(aDate) : ''}</span>
                                     <div id="compare-divider" class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_12px_rgba(0,0,0,0.45)] pointer-events-none" style="left:${lastCompareSplitPct}%;">
                                         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 text-[#221A14] shadow-xl flex items-center justify-center text-base font-extrabold border border-black/10">↔</div>
                                     </div>
@@ -24077,9 +24368,7 @@
                                     <input type="range" id="compare-range-input" min="2" max="98" value="${Math.round(lastCompareSplitPct)}" class="flex-1 accent-current cursor-ew-resize">
                                     <span class="text-[10px] font-extrabold uppercase opacity-65 shrink-0">Après</span>
                                 </div>
-                                <div class="flex justify-end">
-                                    <button type="button" id="btn-export-compare-img" class="px-4 py-2 rounded-full theme-bg theme-shadow text-xs font-extrabold">📥 Enregistrer l'image Avant / Après</button>
-                                </div>
+                                ${actionsRowHtml}
                             `;
                             bindInteractiveCompareSlider(
                                 document.getElementById('compare-slider-box'),
@@ -24088,62 +24377,192 @@
                                 document.getElementById('compare-range-input'),
                                 function (p) { lastCompareSplitPct = p; }
                             );
-                            const expBtn = document.getElementById('btn-export-compare-img');
-                            if (expBtn) expBtn.addEventListener('click', function () { exportBeforeAfterImage(before, after, lastCompareSplitPct); });
-                            return;
+                        } else {
+                            stage.innerHTML = `
+                                <div class="flex items-center justify-between gap-2 text-xs font-extrabold flex-wrap">
+                                    <span>◀ Avant${bDate ? ' (' + escapeHtml(bDate) + ')' : ''}</span>
+                                    <span class="px-3 py-1 rounded-full theme-soft">${escapeHtml(gapLabel)}</span>
+                                    <span>Après${aDate ? ' (' + escapeHtml(aDate) + ')' : ''} ▶</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div class="liquid-pill rounded-2xl overflow-hidden flex flex-col">
+                                        <img src="${srcB}" alt="Avant" class="w-full h-64 sm:h-72 object-cover">
+                                        <div class="p-3 text-xs"><p class="font-extrabold">AVANT</p><p class="opacity-65">${escapeHtml(bDate || 'Date libre')}</p></div>
+                                    </div>
+                                    <div class="liquid-pill rounded-2xl overflow-hidden flex flex-col">
+                                        <img src="${srcA}" alt="Après" class="w-full h-64 sm:h-72 object-cover">
+                                        <div class="p-3 text-xs"><p class="font-extrabold">APRÈS</p><p class="opacity-65">${escapeHtml(aDate || 'Date libre')}</p></div>
+                                    </div>
+                                </div>
+                                ${actionsRowHtml}
+                            `;
                         }
 
-                        stage.innerHTML = `
-                            <div class="flex items-center justify-between gap-2 text-xs font-extrabold">
-                                <span>◀ Avant (${escapeHtml(before.date || '')})</span>
-                                <span class="px-3 py-1 rounded-full theme-soft">${escapeHtml(gapLabel)}</span>
-                                <span>Après (${escapeHtml(after.date || '')}) ▶</span>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div class="liquid-pill rounded-2xl overflow-hidden flex flex-col">
-                                    <img src="${srcB}" alt="Avant" class="w-full h-64 sm:h-72 object-cover">
-                                    <div class="p-3 text-xs"><p class="font-extrabold truncate">${escapeHtml(before.title || 'Avant')}</p><p class="opacity-65">${escapeHtml(before.date || '')}</p></div>
+                        const saveBtn = document.getElementById('btn-save-compare-item');
+                        if (saveBtn) saveBtn.addEventListener('click', saveCurrentCompareItem);
+                        const expBtn = document.getElementById('btn-export-compare-img');
+                        if (expBtn) expBtn.addEventListener('click', function () { exportBeforeAfterImage(beforeObj, afterObj, lastCompareSplitPct); });
+                        const cancelEditBtn = document.getElementById('btn-cancel-compare-edit');
+                        if (cancelEditBtn) cancelEditBtn.addEventListener('click', function () { resetCompareDraft(); renderBeforeAfterStage(); });
+                    }
+
+                    async function renderSavedBeforeAfterList() {
+                        const listEl = document.getElementById('compare-saved-list');
+                        const cntEl = document.getElementById('compare-saved-count');
+                        if (!listEl) return;
+                        const saved = (state.beforeAfterItems || []).filter(function (ba) {
+                            return state.albumsHorseId === 'all' || !ba.horseId || ba.horseId === state.albumsHorseId;
+                        }).sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+                        if (cntEl) cntEl.textContent = String(saved.length);
+                        listEl.innerHTML = '';
+                        if (!saved.length) {
+                            listEl.innerHTML = `<div class="lg:col-span-2 liquid-card rounded-[24px] p-6 text-center text-xs opacity-70">Aucun Avant / Après enregistré pour l'instant. Importe 2 photos au-dessus et clique sur <strong>💾 Enregistrer</strong> pour garder tes évolutions ici !</div>`;
+                            return;
+                        }
+                        for (let i = 0; i < saved.length; i++) {
+                            const ba = saved[i];
+                            const [srcB, srcA] = await Promise.all([
+                                resolveMediaIdSrc(ba.beforeMediaId, ba.beforeThumb),
+                                resolveMediaIdSrc(ba.afterMediaId, ba.afterThumb)
+                            ]);
+                            let curSplit = Number(ba.splitPct) || 50;
+                            const gapTxt = computeDateGapLabel(ba.beforeDate, ba.afterDate);
+                            const card = document.createElement('div');
+                            card.className = 'liquid-card rounded-[26px] p-4 flex flex-col gap-3';
+                            card.innerHTML = `
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-extrabold truncate">${escapeHtml(ba.title || 'Avant / Après')}</p>
+                                        <div class="flex items-center gap-1.5 flex-wrap mt-0.5 text-[10.5px] opacity-70 font-bold">
+                                            ${ba.horseId ? `<span>🐴 ${escapeHtml(getHorseNameById(ba.horseId))}</span>` : ''}
+                                            <span>• ${escapeHtml(gapTxt)}</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button type="button" class="ba-exp-btn px-2.5 py-1.5 rounded-full liquid-pill text-[10.5px] font-extrabold" title="Exporter l'image HD">📥</button>
+                                        <button type="button" class="ba-edit-btn px-2.5 py-1.5 rounded-full liquid-pill text-[10.5px] font-extrabold" title="Modifier">✎</button>
+                                        <button type="button" class="ba-del-btn px-2.5 py-1.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10.5px] font-extrabold" title="Supprimer">🗑</button>
+                                    </div>
                                 </div>
-                                <div class="liquid-pill rounded-2xl overflow-hidden flex flex-col">
-                                    <img src="${srcA}" alt="Après" class="w-full h-64 sm:h-72 object-cover">
-                                    <div class="p-3 text-xs"><p class="font-extrabold truncate">${escapeHtml(after.title || 'Après')}</p><p class="opacity-65">${escapeHtml(after.date || '')}</p></div>
+                                <div class="ba-slider-box relative w-full h-64 sm:h-72 rounded-[20px] overflow-hidden select-none bg-black/15 border border-white/20 cursor-ew-resize" style="touch-action:none;">
+                                    <img src="${srcA}" alt="Après" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+                                    <div class="ba-clip absolute inset-0 w-full h-full pointer-events-none" style="clip-path:inset(0 ${100 - curSplit}% 0 0);">
+                                        <img src="${srcB}" alt="Avant" class="w-full h-full object-cover">
+                                    </div>
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[9.5px] font-extrabold pointer-events-none">AVANT${ba.beforeDate ? ' • ' + escapeHtml(ba.beforeDate) : ''}</span>
+                                    <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[9.5px] font-extrabold pointer-events-none">APRÈS${ba.afterDate ? ' • ' + escapeHtml(ba.afterDate) : ''}</span>
+                                    <div class="ba-div absolute top-0 bottom-0 w-0.5 bg-white shadow pointer-events-none" style="left:${curSplit}%;">
+                                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 text-[#221A14] shadow-lg flex items-center justify-center text-sm font-extrabold">↔</div>
+                                    </div>
                                 </div>
-                            </div>
-                        `;
+                            `;
+                            bindInteractiveCompareSlider(
+                                card.querySelector('.ba-slider-box'),
+                                card.querySelector('.ba-clip'),
+                                card.querySelector('.ba-div'),
+                                null,
+                                function (p) { curSplit = p; }
+                            );
+                            card.querySelector('.ba-exp-btn').addEventListener('click', function () {
+                                exportBeforeAfterImage(
+                                    { directSrc: srcB, mediaId: ba.beforeMediaId, thumbDataUrl: ba.beforeThumb, date: ba.beforeDate || '' },
+                                    { directSrc: srcA, mediaId: ba.afterMediaId, thumbDataUrl: ba.afterThumb, date: ba.afterDate || '' },
+                                    curSplit
+                                );
+                            });
+                            card.querySelector('.ba-edit-btn').addEventListener('click', function () {
+                                compareDraft.editId = ba.id;
+                                compareDraft.beforeMediaId = ba.beforeMediaId || '';
+                                compareDraft.afterMediaId = ba.afterMediaId || '';
+                                compareDraft.beforeThumb = ba.beforeThumb || '';
+                                compareDraft.afterThumb = ba.afterThumb || '';
+                                compareDraft.beforeSrc = srcB || '';
+                                compareDraft.afterSrc = srcA || '';
+                                compareDraft.beforeDate = ba.beforeDate || '';
+                                compareDraft.afterDate = ba.afterDate || '';
+                                lastCompareSplitPct = Number(ba.splitPct) || 50;
+                                const edEl = document.getElementById('compare-edit-id');
+                                if (edEl) edEl.value = ba.id;
+                                const tEl = document.getElementById('compare-title-input');
+                                if (tEl) tEl.value = ba.title || '';
+                                const hEl = document.getElementById('compare-horse-select');
+                                if (hEl) hEl.value = ba.horseId || '';
+                                const dB = document.getElementById('compare-date-before');
+                                const dA = document.getElementById('compare-date-after');
+                                if (dB) dB.value = ba.beforeDate || '';
+                                if (dA) dA.value = ba.afterDate || '';
+                                refreshCompareDraftPreviews();
+                                renderBeforeAfterStage();
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            });
+                            card.querySelector('.ba-del-btn').addEventListener('click', function () {
+                                const backup = (state.beforeAfterItems || []).slice();
+                                state.beforeAfterItems = backup.filter(function (x) { return x.id !== ba.id; });
+                                savePersonalLocal();
+                                renderSavedBeforeAfterList();
+                                showUndo('Avant / Après supprimé', function () {
+                                    state.beforeAfterItems = backup;
+                                    savePersonalLocal();
+                                    renderSavedBeforeAfterList();
+                                });
+                            });
+                            listEl.appendChild(card);
+                        }
                     }
 
                     async function renderInlineComparePreview(photoList) {
                         const card = document.getElementById('albums-inline-compare-card');
                         const wrap = document.getElementById('albums-inline-compare-preview');
                         if (!card || !wrap) return;
-                        const photos = (photoList || []).filter(function (it) {
-                            return it && it.mediaType === 'photo' && (it.thumbDataUrl || it.mediaId);
-                        }).sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
-                        if (photos.length < 2) {
+
+                        // Priorité au dernier Avant / Après enregistré indépendamment !
+                        const savedForHorse = (state.beforeAfterItems || []).filter(function (ba) {
+                            return state.albumsHorseId === 'all' || !ba.horseId || ba.horseId === state.albumsHorseId;
+                        });
+                        let srcB = '', srcA = '', labelB = 'AVANT', labelA = 'APRÈS';
+                        if (savedForHorse.length) {
+                            const latest = savedForHorse[0];
+                            [srcB, srcA] = await Promise.all([
+                                resolveMediaIdSrc(latest.beforeMediaId, latest.beforeThumb),
+                                resolveMediaIdSrc(latest.afterMediaId, latest.afterThumb)
+                            ]);
+                            labelB = latest.beforeDate ? ('AVANT • ' + latest.beforeDate.slice(0, 4)) : 'AVANT';
+                            labelA = latest.afterDate ? ('APRÈS • ' + latest.afterDate.slice(0, 4)) : 'APRÈS';
+                        } else {
+                            const photos = (photoList || []).filter(function (it) {
+                                return it && it.mediaType === 'photo' && (it.thumbDataUrl || it.mediaId);
+                            }).sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
+                            if (photos.length >= 2) {
+                                const before = photos[0];
+                                const after = photos[photos.length - 1];
+                                [srcB, srcA] = await Promise.all([resolveCompareImageSrc(before), resolveCompareImageSrc(after)]);
+                                labelB = 'AVANT • ' + ((before.date || '').slice(0, 4) || 'Avant');
+                                labelA = 'APRÈS • ' + ((after.date || '').slice(0, 4) || 'Après');
+                            }
+                        }
+
+                        if (!srcB || !srcA) {
                             wrap.innerHTML = `<button type="button" class="inline-cmp-go w-full rounded-[18px] liquid-pill p-4 flex items-center justify-between gap-3 text-left">
                                 <div class="flex items-center gap-3 min-w-0">
                                     <span class="w-10 h-10 rounded-xl theme-soft flex items-center justify-center text-lg shrink-0">↔</span>
                                     <div class="min-w-0">
-                                        <p class="text-xs font-extrabold">Compare 2 photos au doigt</p>
-                                        <p class="text-[11px] opacity-65 truncate">Ajoute une photo Avant et Après pour glisser le curseur</p>
+                                        <p class="text-xs font-extrabold">Crée ton premier Avant / Après HD</p>
+                                        <p class="text-[11px] opacity-65 truncate">Indépendant de tes albums et enregistrable en 1 clic</p>
                                     </div>
                                 </div>
-                                <span class="text-xs font-extrabold theme-text shrink-0">Essayer ›</span>
+                                <span class="text-xs font-extrabold theme-text shrink-0">Créer ›</span>
                             </button>`;
                             wrap.querySelector('.inline-cmp-go').addEventListener('click', function () { switchAlbumsSubView('compare'); });
                             return;
                         }
-                        const before = photos[0];
-                        const after = photos[photos.length - 1];
-                        const [srcB, srcA] = await Promise.all([resolveCompareImageSrc(before), resolveCompareImageSrc(after)]);
                         wrap.innerHTML = `
                             <div id="inline-cmp-box" class="relative w-full h-48 sm:h-60 rounded-[20px] overflow-hidden select-none bg-black/15 border border-white/20 cursor-ew-resize" style="touch-action:none;">
                                 <img src="${srcA}" alt="Après" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
                                 <div id="inline-cmp-clip" class="absolute inset-0 w-full h-full pointer-events-none" style="clip-path:inset(0 50% 0 0);">
                                     <img src="${srcB}" alt="Avant" class="w-full h-full object-cover">
                                 </div>
-                                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[9.5px] font-extrabold pointer-events-none">AVANT • ${escapeHtml((before.date || '').slice(0, 4) || 'Avant')}</span>
-                                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[9.5px] font-extrabold pointer-events-none">APRÈS • ${escapeHtml((after.date || '').slice(0, 4) || 'Après')}</span>
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[9.5px] font-extrabold pointer-events-none">${escapeHtml(labelB)}</span>
+                                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[9.5px] font-extrabold pointer-events-none">${escapeHtml(labelA)}</span>
                                 <div id="inline-cmp-div" class="absolute top-0 bottom-0 w-0.5 bg-white shadow pointer-events-none" style="left:50%;">
                                     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 text-[#221A14] shadow-lg flex items-center justify-center text-sm font-extrabold">↔</div>
                                 </div>
@@ -24291,8 +24710,8 @@
                             }).forEach(function (alb) {
                                 const albItems = horseFiltered.filter(function (it) { return it.albumKey === alb.key; });
                                 const albFoldersCnt = (state.albumFolders || []).filter(function (f) { return f.albumKey === alb.key; }).length;
-                                const autoCover = albItems.find(function (it) { return it.thumbDataUrl; }) || albItems.find(function (it) { return it.mediaId; }) || null;
-                                const coverSrc = alb.coverThumb || (autoCover && autoCover.thumbDataUrl ? autoCover.thumbDataUrl : '');
+                                const autoCover = albItems.find(function (it) { return it.mediaType === 'photo' && (it.mediaId || it.thumbDataUrl); }) || albItems.find(function (it) { return it.thumbDataUrl || it.mediaId; }) || null;
+                                const coverSrc = alb.coverThumb || '';
                                 const hasVisualAlbCover = Boolean(coverSrc || autoCover);
                                 const subParts = [];
                                 if (albFoldersCnt) subParts.push(`${albFoldersCnt} dossier${albFoldersCnt > 1 ? 's' : ''}`);
@@ -24704,41 +25123,148 @@
                     } else if (sub === 'timeline') {
                         const entries = [];
                         const consumedAlbumIds = new Set();
+                        const compDateHorseKeys = new Set();
+                        const careDateHorseKeys = new Set();
 
+                        // 1. Étapes clés manuelles
                         (state.horseMilestones || []).forEach(function (m) {
                             if (state.albumsHorseId !== 'all' && m.horseId !== state.albumsHorseId) return;
-                            entries.push({ date: m.date || '', badge: m.category || '✨ Étape', title: m.title, desc: m.description, thumb: m.thumbDataUrl, horseId: m.horseId, id: m.id, kind: 'milestone', mediaList: [] });
+                            entries.push({ date: m.date || '', tlCat: 'etape', badge: m.category || '⭐ Étape', title: m.title, desc: m.description, thumb: m.thumbDataUrl, horseId: m.horseId, id: m.id, kind: 'milestone', mediaList: [] });
                         });
 
-                        // Résultats Concours enrichis avec leurs vidéos/photos liées (ZERO doublon !)
+                        // 2. Concours & résultats (enrichis avec leurs médias liés, ZERO doublon)
                         (state.competitions || []).forEach(function (c) {
-                            (c.classes || []).forEach(function (cl) {
+                            const compClasses = Array.isArray(c.classes) ? c.classes : [];
+                            let addedAnyClass = false;
+                            compClasses.forEach(function (cl) {
                                 if (!cl.result || !cl.result.status) return;
                                 if (state.albumsHorseId !== 'all' && cl.horseId !== state.albumsHorseId) return;
+                                addedAnyClass = true;
+                                const dKey = (cl.date || c.startDate || '') + '::' + (cl.horseId || '');
+                                compDateHorseKeys.add(dKey);
                                 const attached = (typeof getLinkedMediaForClass === 'function' ? getLinkedMediaForClass(c, cl) : []).filter(function (m) {
                                     return state.albumsHorseId === 'all' || !m.horseId || m.horseId === state.albumsHorseId;
                                 });
                                 attached.forEach(function (m) { consumedAlbumIds.add(m.id); });
-                                const firstThumb = (cl.result && cl.result.photoThumb) || (attached.find(function (m) { return m.thumbDataUrl; }) || {}).thumbDataUrl || '';
+                                const firstMedia = attached.find(function (m) { return m.mediaType === 'photo' && (m.mediaId || m.thumbDataUrl); }) || attached.find(function (m) { return m.thumbDataUrl || m.mediaId; }) || null;
+                                const firstThumb = (cl.result && cl.result.photoThumb) || (firstMedia && firstMedia.thumbDataUrl) || '';
                                 const stLabel = cl.result.status === 'sf' ? '✨ Sans-faute' : (cl.result.status === '4pts' ? '4 pts' : (cl.result.status === 'elim' ? 'Élim.' : `${cl.result.penalties || 0} pts`));
                                 entries.push({
                                     date: cl.date || c.startDate || '',
+                                    tlCat: 'concours',
                                     badge: `🏆 ${stLabel}${cl.result.rank ? ' • ' + cl.result.rank + 'e' : ''}`,
                                     title: `${c.name} — ${cl.name || 'Épreuve'}${cl.height ? ` (${cl.height} cm)` : ''}`,
                                     desc: cl.result.comment || '',
                                     thumb: firstThumb,
+                                    mediaObj: firstMedia,
                                     horseId: cl.horseId,
                                     compId: c.id,
                                     mediaList: attached,
                                     kind: 'comp'
                                 });
                             });
+                            if (!addedAnyClass && c.startDate) {
+                                const hIds = Array.isArray(c.horseIds) ? c.horseIds : [];
+                                if (state.albumsHorseId === 'all' || !hIds.length || hIds.includes(state.albumsHorseId)) {
+                                    const hid = state.albumsHorseId !== 'all' ? state.albumsHorseId : (hIds[0] || '');
+                                    compDateHorseKeys.add(c.startDate + '::' + hid);
+                                    entries.push({
+                                        date: c.startDate,
+                                        tlCat: 'concours',
+                                        badge: `🏆 Concours${c.discipline ? ' • ' + c.discipline : ''}`,
+                                        title: c.name || 'Concours',
+                                        desc: [c.venue, c.city].filter(Boolean).join(' • '),
+                                        thumb: '',
+                                        horseId: hid,
+                                        compId: c.id,
+                                        mediaList: [],
+                                        kind: 'comp'
+                                    });
+                                }
+                            }
                         });
 
-                        // Souvenirs non déjà rattachés à un résultat concours
+                        // 3. Soins du carnet de santé
+                        (state.healthCares || []).forEach(function (care) {
+                            if (!care || !care.date) return;
+                            if (state.albumsHorseId !== 'all' && care.horseId !== state.albumsHorseId) return;
+                            careDateHorseKeys.add(care.date + '::' + (care.horseId || ''));
+                            const cm = (typeof CARE_CATEGORIES !== 'undefined' && CARE_CATEGORIES[care.category]) || { icon: '❤️', label: 'Soin' };
+                            entries.push({
+                                date: care.date,
+                                tlCat: 'soins',
+                                badge: `${cm.icon} ${cm.label}`,
+                                title: care.title || cm.label,
+                                desc: [care.professional, care.description].filter(Boolean).join(' — '),
+                                thumb: '',
+                                horseId: care.horseId || '',
+                                kind: 'care',
+                                mediaList: []
+                            });
+                        });
+
+                        // 4. Séances du planning (Entraînements, Cours, Balades, Soins, Concours non déjà présents)
+                        (state.events || []).forEach(function (ev) {
+                            if (!ev || !ev.date) return;
+                            if (state.albumsHorseId !== 'all' && ev.horseId && ev.horseId !== state.albumsHorseId) return;
+                            const t = ev.type || 'plat';
+                            const meta = TYPE_META[t] || { label: 'Séance' };
+                            let tlCat = '';
+                            let badge = '';
+                            if (t === 'cours') {
+                                tlCat = 'cours';
+                                badge = '🎓 Cours';
+                            } else if (t === 'plat' || t === 'obstacle' || t === 'pied' || t === 'debourrage' || t === 'autre_activite') {
+                                tlCat = 'entrainement';
+                                badge = '🏇 ' + meta.label;
+                            } else if (t === 'balade' || t === 'sortie') {
+                                tlCat = 'balade';
+                                badge = '🌲 ' + meta.label;
+                            } else if (t === 'concours') {
+                                if (compDateHorseKeys.has(ev.date + '::' + (ev.horseId || ''))) return;
+                                tlCat = 'concours';
+                                badge = '🏆 Concours';
+                            } else if (t === 'veto' || t === 'marechal' || t === 'osteo' || t === 'dentiste') {
+                                if (careDateHorseKeys.has(ev.date + '::' + (ev.horseId || ''))) return;
+                                tlCat = 'soins';
+                                badge = '❤️ ' + meta.label;
+                            } else {
+                                return;
+                            }
+                            entries.push({
+                                date: ev.date,
+                                tlCat: tlCat,
+                                badge: badge + (ev.mood ? ' • ' + ev.mood : ''),
+                                title: ev.title || meta.label,
+                                desc: [ev.notes, ev.duration ? ev.duration + ' min' : ''].filter(Boolean).join(' • '),
+                                thumb: ev.photo || '',
+                                horseId: ev.horseId || '',
+                                eventId: ev.id,
+                                kind: 'event',
+                                mediaList: []
+                            });
+                        });
+
+                        // 5. Comparatifs Avant / Après enregistrés
+                        (state.beforeAfterItems || []).forEach(function (ba) {
+                            if (state.albumsHorseId !== 'all' && ba.horseId && ba.horseId !== state.albumsHorseId) return;
+                            entries.push({
+                                date: ba.afterDate || ba.beforeDate || toISO(new Date(ba.createdAt || Date.now())),
+                                tlCat: 'souvenir',
+                                badge: '⚖️ Avant / Après',
+                                title: ba.title || 'Comparatif Avant / Après',
+                                desc: computeDateGapLabel(ba.beforeDate, ba.afterDate),
+                                thumb: ba.afterThumb || ba.beforeThumb || '',
+                                mediaObj: ba.afterMediaId ? { id: ba.id, mediaId: ba.afterMediaId, mediaType: 'photo', thumbDataUrl: ba.afterThumb || '' } : null,
+                                horseId: ba.horseId || '',
+                                kind: 'compare',
+                                mediaList: []
+                            });
+                        });
+
+                        // 6. Souvenirs d'albums non déjà rattachés à un résultat concours
                         horseFiltered.forEach(function (it) {
                             if (consumedAlbumIds.has(it.id)) return;
-                            // Anti-doublon de secours par date + titre normalisé sur Mes concours
                             if (it.albumKey === 'concours') {
                                 const itDate = it.date || '';
                                 const itNorm = String(it.title || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -24750,21 +25276,76 @@
                                 if (dupCompEntry) {
                                     dupCompEntry.mediaList.push(it);
                                     if (!dupCompEntry.thumb && it.thumbDataUrl) dupCompEntry.thumb = it.thumbDataUrl;
+                                    if (!dupCompEntry.mediaObj) dupCompEntry.mediaObj = it;
                                     consumedAlbumIds.add(it.id);
                                     return;
                                 }
                             }
-                            entries.push({ date: it.date || '', badge: it.mediaType === 'video' ? '🎬 Vidéo' : '📸 Souvenir', title: it.title || 'Souvenir', desc: it.description || '', thumb: it.thumbDataUrl, horseId: it.horseId, mediaItemId: it.id, mediaList: [it], kind: 'media' });
+                            let mediaCat = 'souvenir';
+                            if (it.albumKey === 'concours') mediaCat = 'concours';
+                            else if (it.albumKey === 'entrainements') mediaCat = 'entrainement';
+                            else if (it.albumKey === 'balades') mediaCat = 'balade';
+                            entries.push({
+                                date: it.date || '',
+                                tlCat: mediaCat,
+                                badge: it.mediaType === 'video' ? '🎬 Vidéo' : '📸 Souvenir',
+                                title: it.title || 'Souvenir',
+                                desc: it.description || '',
+                                thumb: it.thumbDataUrl,
+                                mediaObj: it,
+                                horseId: it.horseId,
+                                mediaItemId: it.id,
+                                mediaList: [it],
+                                kind: 'media'
+                            });
                         });
                         entries.sort(function (a, b) { return (b.date || '').localeCompare(a.date || ''); });
 
+                        // Barre de filtres par catégorie de la Timeline
+                        const TL_CATS = [
+                            { key: 'all', label: '✨ Tout' },
+                            { key: 'concours', label: '🏆 Concours' },
+                            { key: 'entrainement', label: '🏇 Entraînements' },
+                            { key: 'cours', label: '🎓 Cours' },
+                            { key: 'balade', label: '🌲 Balades' },
+                            { key: 'soins', label: '❤️ Soins' },
+                            { key: 'etape', label: '⭐ Étapes' },
+                            { key: 'souvenir', label: '📸 Souvenirs' }
+                        ];
+                        const activeTlCat = state.timelineCategoryFilter || 'all';
+                        const tlFilterWrap = document.getElementById('timeline-category-filters');
+                        if (tlFilterWrap) {
+                            tlFilterWrap.innerHTML = '';
+                            TL_CATS.forEach(function (cat) {
+                                const cnt = cat.key === 'all'
+                                    ? entries.length
+                                    : entries.filter(function (en) { return en.tlCat === cat.key; }).length;
+                                const isAct = activeTlCat === cat.key;
+                                const pill = document.createElement('button');
+                                pill.type = 'button';
+                                pill.setAttribute('data-tl-cat', cat.key);
+                                pill.className = `pressable shrink-0 px-3 py-1.5 rounded-full text-[11px] font-extrabold flex items-center gap-1.5 ${isAct ? 'theme-bg theme-shadow' : 'liquid-pill opacity-85'}`;
+                                pill.innerHTML = `<span>${cat.label}</span><span class="text-[10px] opacity-75">(${cnt})</span>`;
+                                pill.addEventListener('click', function () {
+                                    state.timelineCategoryFilter = cat.key;
+                                    renderAlbums();
+                                });
+                                tlFilterWrap.appendChild(pill);
+                            });
+                        }
+
+                        const visibleEntries = activeTlCat === 'all'
+                            ? entries
+                            : entries.filter(function (en) { return en.tlCat === activeTlCat; });
+
                         const tlWrap = document.getElementById('albums-timeline-list');
                         tlWrap.innerHTML = '';
-                        if (!entries.length) {
-                            tlWrap.innerHTML = `<div class="liquid-card rounded-[26px] p-8 text-center text-xs opacity-70">Aucune étape dans la Timeline pour l'instant. Ajoute la date d'arrivée, le premier concours ou une photo !</div>`;
+                        if (!visibleEntries.length) {
+                            const activeLabel = (TL_CATS.find(function (c) { return c.key === activeTlCat; }) || TL_CATS[0]).label;
+                            tlWrap.innerHTML = `<div class="liquid-card rounded-[26px] p-8 text-center text-xs opacity-70">${activeTlCat === 'all' ? 'Aucune étape dans la Timeline pour l\'instant. Ajoute une séance, un concours, une étape ou une photo !' : `Aucun élément dans « ${escapeHtml(activeLabel)} » pour le moment.`}</div>`;
                         } else {
                             const byYear = {};
-                            entries.forEach(function (en) {
+                            visibleEntries.forEach(function (en) {
                                 const y = String(en.date || '').slice(0, 4) || 'Souvenirs';
                                 if (!byYear[y]) byYear[y] = [];
                                 byYear[y].push(en);
@@ -24778,10 +25359,19 @@
                                     const vidCnt = mList.filter(function (m) { return m.mediaType === 'video'; }).length;
                                     const phCnt = mList.length - vidCnt;
                                     const mediaPillTxt = [vidCnt ? `▶ ${vidCnt} vidéo${vidCnt > 1 ? 's' : ''}` : '', phCnt ? `📸 ${phCnt} photo${phCnt > 1 ? 's' : ''}` : ''].filter(Boolean).join(' • ');
+                                    const fallbackEmoji = en.tlCat === 'concours' ? '🏆' : (en.tlCat === 'cours' ? '🎓' : (en.tlCat === 'entrainement' ? '🏇' : (en.tlCat === 'balade' ? '🌲' : (en.tlCat === 'soins' ? '❤️' : (en.kind === 'compare' ? '⚖️' : (vidCnt ? '🎬' : '✨'))))));
+                                    let thumbVisualHtml = '';
+                                    if (en.mediaObj) {
+                                        thumbVisualHtml = `<div class="w-16 h-16 rounded-2xl overflow-hidden shrink-0 shadow-sm bg-black/10">${renderMediaThumbSlotHtml(en.mediaObj, en.title, 'w-full h-full object-cover')}</div>`;
+                                    } else if (en.thumb) {
+                                        thumbVisualHtml = `<img src="${en.thumb}" alt="" class="w-16 h-16 rounded-2xl object-cover shrink-0 shadow-sm">`;
+                                    } else {
+                                        thumbVisualHtml = `<div class="w-12 h-12 rounded-2xl theme-soft flex items-center justify-center text-lg shrink-0">${fallbackEmoji}</div>`;
+                                    }
                                     const row = document.createElement('div');
                                     row.className = 'liquid-card rounded-[24px] p-4 flex items-center gap-3.5';
                                     row.innerHTML = `
-                                        ${en.thumb ? `<img src="${en.thumb}" alt="" class="w-16 h-16 rounded-2xl object-cover shrink-0 shadow-sm">` : `<div class="w-12 h-12 rounded-2xl theme-soft flex items-center justify-center text-lg shrink-0">${en.kind === 'comp' ? '🏆' : (vidCnt ? '🎬' : '✨')}</div>`}
+                                        ${thumbVisualHtml}
                                         <div class="min-w-0 flex-1">
                                             <div class="flex items-center gap-2 flex-wrap">
                                                 <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full theme-soft">${escapeHtml(en.badge)}</span>
@@ -24814,28 +25404,41 @@
                                     if (en.mediaItemId) {
                                         row.classList.add('cursor-pointer', 'pressable');
                                         row.addEventListener('click', function () { openMediaLightbox(en.mediaItemId, [en.mediaItemId]); });
+                                    } else if (en.kind === 'compare') {
+                                        row.classList.add('cursor-pointer', 'pressable');
+                                        row.addEventListener('click', function () { switchAlbumsSubView('compare'); });
                                     }
                                     sec.appendChild(row);
                                 });
                                 tlWrap.appendChild(sec);
                             });
+                            hydrateVisibleAlbumThumbs();
                         }
                     } else if (sub === 'compare') {
+                        const hCmpSel = document.getElementById('compare-horse-select');
+                        if (hCmpSel) {
+                            const prevH = hCmpSel.value;
+                            hCmpSel.innerHTML = `<option value="">🐴 Cheval (optionnel)</option>` + (state.horses || []).map(function (h) {
+                                return `<option value="${escapeHtml(h.id)}">🐴 ${escapeHtml(h.name)}</option>`;
+                            }).join('');
+                            if (prevH && (state.horses || []).some(function (h) { return h.id === prevH; })) {
+                                hCmpSel.value = prevH;
+                            } else if (state.albumsHorseId !== 'all') {
+                                hCmpSel.value = state.albumsHorseId;
+                            }
+                        }
                         const photos = horseFiltered.filter(function (it) { return it.mediaType === 'photo' && (it.thumbDataUrl || it.mediaId); })
                             .sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
                         const sBefore = document.getElementById('compare-select-before');
                         const sAfter = document.getElementById('compare-select-after');
-                        const prevB = sBefore.value, prevA = sAfter.value;
-                        const opts = photos.map(function (p) {
+                        const opts = `<option value="">— ou choisir depuis un album (optionnel) —</option>` + photos.map(function (p) {
                             return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.date || '')} — ${escapeHtml(p.title || 'Photo')}</option>`;
                         }).join('');
-                        sBefore.innerHTML = opts || `<option value="">Aucune photo</option>`;
-                        sAfter.innerHTML = opts || `<option value="">Aucune photo</option>`;
-                        if (photos.length >= 2) {
-                            sBefore.value = photos.some(function (p) { return p.id === prevB; }) ? prevB : photos[0].id;
-                            sAfter.value = photos.some(function (p) { return p.id === prevA; }) ? prevA : photos[photos.length - 1].id;
-                        }
+                        if (sBefore) { const pb = sBefore.value; sBefore.innerHTML = opts; sBefore.value = pb || ''; }
+                        if (sAfter) { const pa = sAfter.value; sAfter.innerHTML = opts; sAfter.value = pa || ''; }
+                        refreshCompareDraftPreviews();
                         renderBeforeAfterStage();
+                        renderSavedBeforeAfterList();
                     }
                 }
 
@@ -24874,6 +25477,7 @@
                         albumFolders: state.albumFolders || [],
                         albumItems: state.albumItems,
                         horseMilestones: state.horseMilestones,
+                        beforeAfterItems: state.beforeAfterItems || [],
                         rations: state.rations,
                         horseRations: state.horseRations || {},
                         contacts: state.contacts,
@@ -24931,6 +25535,7 @@
                             if (Array.isArray(d.albumFolders)) state.albumFolders = mergeById(state.albumFolders || [], d.albumFolders);
                             if (Array.isArray(d.albumItems)) state.albumItems = mergeById(state.albumItems, d.albumItems);
                             if (Array.isArray(d.horseMilestones)) state.horseMilestones = mergeById(state.horseMilestones, d.horseMilestones);
+                            if (Array.isArray(d.beforeAfterItems)) state.beforeAfterItems = mergeById(state.beforeAfterItems || [], d.beforeAfterItems);
                             if (d.categoryColors) state.categoryColors = Object.assign({}, state.categoryColors, d.categoryColors);
                             if (d.customAppearance) { state.customAppearance = Object.assign({}, state.customAppearance, d.customAppearance); applyCustomAppearanceOverrides(); }
                             if (d.theme) applyColorTheme(d.theme, true);
