@@ -599,9 +599,7 @@ match /glowbag_stats/{userId} {
 
             function isOwnAdminDoc(u) {
                 if (!u) return false;
-                if (u.isAdminAccount) return true;
-                if (currentAdminUid && u.id === currentAdminUid) return true;
-                return false;
+                return Boolean(u.isCreatorMain);
             }
 
             function getUserStatus(u, now) {
@@ -857,6 +855,18 @@ match /glowbag_stats/{userId} {
                             }, `📝 Note mise à jour ✓`);
                         }
                     });
+                } else if (action === 'toggle-main') {
+                    const nextVal = !u.isCreatorMain;
+                    patchUserSessionDoc(activeApp, u.id, {
+                        isCreatorMain: nextVal,
+                        isTestAccount: nextVal ? false : Boolean(u.isTestAccount)
+                    }, nextVal ? `👑 ${label} défini comme ton compte principal (protégé) ✓` : `Protection retirée pour ${label} ✓`);
+                } else if (action === 'toggle-test') {
+                    const nextTest = !u.isTestAccount;
+                    patchUserSessionDoc(activeApp, u.id, {
+                        isTestAccount: nextTest,
+                        isCreatorMain: nextTest ? false : Boolean(u.isCreatorMain)
+                    }, nextTest ? `🧪 ${label} marqué comme compte test ✓` : `Badge test retiré pour ${label} ✓`);
                 } else if (action === 'remove') {
                     if (isOwnAdminDoc(u)) { showToast('Impossible de retirer ton propre compte'); return; }
                     openActionModal({
@@ -963,14 +973,15 @@ match /glowbag_stats/{userId} {
             }
 
             function renderSessionActionsBar(u) {
-                const isSelf = isOwnAdminDoc(u);
+                const isMain = isOwnAdminDoc(u);
                 const idAttr = escapeHtml(u.id);
-                if (isSelf) {
+                if (isMain) {
                     return `
                         <div class="flex items-center flex-wrap gap-1.5">
-                            <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-extrabold">👑 Ton compte créatrice (protégé)</span>
+                            <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-extrabold">👑 Mon compte principal (protégé)</span>
                             <button type="button" data-sess-act="reload" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">🔄 Forcer MàJ</button>
                             <button type="button" data-sess-act="note" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">📝 Note</button>
+                            <button type="button" data-sess-act="toggle-main" data-uid="${idAttr}" class="px-2.5 py-1.5 rounded-full pill text-[11px] font-bold opacity-70 hover:opacity-100" title="Retirer la protection compte principal">✕ Prot.</button>
                         </div>`;
                 }
                 return `
@@ -980,6 +991,8 @@ match /glowbag_stats/{userId} {
                         <button type="button" data-sess-act="reload" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">🔄 MàJ</button>
                         <button type="button" data-sess-act="message" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">💌 Message</button>
                         <button type="button" data-sess-act="note" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">📝 Note</button>
+                        <button type="button" data-sess-act="toggle-main" data-uid="${idAttr}" class="px-2.5 py-1.5 rounded-full pill text-[11px] font-bold" title="Définir comme mon compte principal protégé">👑 Moi</button>
+                        <button type="button" data-sess-act="toggle-test" data-uid="${idAttr}" class="px-2.5 py-1.5 rounded-full ${u.isTestAccount ? 'bg-violet-500/20 text-violet-300' : 'pill'} text-[11px] font-bold" title="Marquer comme compte test">🧪 Test</button>
                         <button type="button" data-sess-act="remove" data-uid="${idAttr}" class="px-2.5 py-1.5 rounded-full pill text-[11px] font-bold opacity-70 hover:opacity-100" title="Retirer de la liste">🗑</button>
                     </div>`;
             }
@@ -1157,6 +1170,7 @@ match /glowbag_stats/{userId} {
                                         <div class="flex items-center gap-2 flex-wrap">
                                             <button type="button" data-open-person="${escapeHtml(u.id)}" class="text-sm font-extrabold hover:underline truncate">${escapeHtml(nameLabel)}</button>
                                             ${statusPillHtml(st)}
+                                            ${u.isTestAccount ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300">🧪 Test</span>' : ''}
                                             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isUpToDate ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}">v${escapeHtml(u.appVersion || '?')}</span>
                                         </div>
                                         <p class="text-[11px] opacity-70 mt-0.5">

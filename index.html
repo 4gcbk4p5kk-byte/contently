@@ -13,6 +13,13 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" id="meta-theme-color" content="#16120F">
     <title>Contently</title>
+    <script>
+        try {
+            if (localStorage.getItem('contentia_v2_logged_in') === 'true' && localStorage.getItem('contentia_v2_active_account')) {
+                document.documentElement.classList.add('instant-logged-in');
+            }
+        } catch (e) {}
+    </script>
     <link rel="manifest" href="./contently.webmanifest">
     <link rel="icon" type="image/png" href="./icone.png?v=8">
     <link rel="apple-touch-icon" href="./icone.png?v=8">
@@ -37,6 +44,7 @@
         };
     </script>
     <style>
+        html.instant-logged-in #lock-screen { display: none !important; }
         :root {
             --bg-canvas: #EFECE6;
             --text-primary: #2A1F18;
@@ -1066,11 +1074,15 @@
                 <div id="auth-cloud-status" class="text-[10px] font-bold px-3 py-1.5 rounded-full liquid-pill text-center opacity-80">📱 Mode local sur cet appareil</div>
 
                 <div id="login-name-wrap">
-                    <label for="login-name-input" class="text-[11px] font-bold uppercase tracking-wider opacity-70">Prénom / Nom</label>
+                    <label for="login-name-input" class="text-[11px] font-bold uppercase tracking-wider opacity-70">Prénom / Nom *</label>
                     <input type="text" id="login-name-input" autocomplete="name" placeholder="Ex : Camille" class="mt-1.5 w-full px-4 py-3 rounded-2xl liquid-pill font-bold focus:outline-none">
                 </div>
+                <div id="login-email-wrap">
+                    <label for="login-email-input" class="text-[11px] font-bold uppercase tracking-wider opacity-70">Adresse email *</label>
+                    <input type="email" inputmode="email" autocomplete="email" id="login-email-input" placeholder="Ex : camille@gmail.com" class="mt-1.5 w-full px-4 py-3 rounded-2xl liquid-pill font-bold focus:outline-none">
+                </div>
                 <div>
-                    <label for="login-phone-input" class="text-[11px] font-bold uppercase tracking-wider opacity-70">Email ou téléphone</label>
+                    <label for="login-phone-input" id="login-phone-label" class="text-[11px] font-bold uppercase tracking-wider opacity-70">Numéro de téléphone *</label>
                     <div class="mt-1.5 flex gap-2">
                         <select id="login-country-select" aria-label="Indicatif pays" class="w-24 shrink-0 px-2.5 py-2.5 rounded-2xl liquid-pill font-bold text-xs focus:outline-none">
                             <option value="32">🇧🇪 +32</option>
@@ -1079,7 +1091,7 @@
                             <option value="352">🇱🇺 +352</option>
                             <option value="">🌍 +</option>
                         </select>
-                        <input type="text" inputmode="email" autocomplete="username" id="login-phone-input" placeholder="email@... ou 0470123456" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl liquid-pill font-bold focus:outline-none">
+                        <input type="text" inputmode="tel" autocomplete="tel" id="login-phone-input" placeholder="0470123456" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl liquid-pill font-bold focus:outline-none">
                     </div>
                 </div>
                 <div>
@@ -1849,6 +1861,18 @@
 
                     <!-- Grille médias sans déformation -->
                     <div id="albums-media-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+                    <!-- Carte Aperçu Comparateur Avant / Après (comme dans la présentation) -->
+                    <div id="albums-inline-compare-card" class="liquid-card rounded-[24px] p-4 flex flex-col gap-3 mt-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <h4 class="text-xs sm:text-sm font-extrabold">⚖️ Comparateur Avant / Après</h4>
+                                <p class="text-[11px] opacity-65 truncate">Fais glisser le curseur ↔ pour voir l'évolution</p>
+                            </div>
+                            <button type="button" id="btn-open-full-compare" class="h-8 px-3 rounded-full theme-soft theme-text text-[11px] font-extrabold shrink-0">Ouvrir ›</button>
+                        </div>
+                        <div id="albums-inline-compare-preview"></div>
+                    </div>
                 </div>
             </div>
 
@@ -1878,13 +1902,21 @@
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label for="compare-select-before" class="text-[10px] font-bold uppercase opacity-65 ml-1">Photo AVANT</label>
-                            <select id="compare-select-before" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl liquid-pill text-xs font-bold focus:outline-none"></select>
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between gap-2 ml-1">
+                                <label for="compare-select-before" class="text-[10px] font-bold uppercase opacity-65">Photo AVANT</label>
+                                <label for="compare-file-before" class="cursor-pointer px-2.5 py-0.5 rounded-full theme-soft theme-text text-[10px] font-extrabold">📸 Choisir photo</label>
+                                <input type="file" id="compare-file-before" accept="image/*" class="hidden">
+                            </div>
+                            <select id="compare-select-before" class="w-full px-3.5 py-2.5 rounded-2xl liquid-pill text-xs font-bold focus:outline-none"></select>
                         </div>
-                        <div>
-                            <label for="compare-select-after" class="text-[10px] font-bold uppercase opacity-65 ml-1">Photo APRÈS</label>
-                            <select id="compare-select-after" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl liquid-pill text-xs font-bold focus:outline-none"></select>
+                        <div class="flex flex-col gap-1.5">
+                            <div class="flex items-center justify-between gap-2 ml-1">
+                                <label for="compare-select-after" class="text-[10px] font-bold uppercase opacity-65">Photo APRÈS</label>
+                                <label for="compare-file-after" class="cursor-pointer px-2.5 py-0.5 rounded-full theme-soft theme-text text-[10px] font-extrabold">📸 Choisir photo</label>
+                                <input type="file" id="compare-file-after" accept="image/*" class="hidden">
+                            </div>
+                            <select id="compare-select-after" class="w-full px-3.5 py-2.5 rounded-2xl liquid-pill text-xs font-bold focus:outline-none"></select>
                         </div>
                     </div>
                     <div id="compare-stage" class="flex flex-col gap-3"></div>
@@ -3060,9 +3092,14 @@
                             </select>
                         </div>
                         <div class="col-span-2 min-w-0">
-                            <label for="acc-phone" class="text-[10px] font-bold uppercase tracking-wider opacity-65 ml-1">Téléphone / Email</label>
-                            <input type="text" id="acc-phone" placeholder="0470... ou email" class="mt-1 w-full px-3.5 py-2 rounded-2xl liquid-pill font-mono text-sm focus:outline-none">
+                            <label for="acc-phone" class="text-[10px] font-bold uppercase tracking-wider opacity-65 ml-1">Numéro de téléphone</label>
+                            <input type="tel" id="acc-phone" placeholder="0470123456" class="mt-1 w-full px-3.5 py-2 rounded-2xl liquid-pill font-mono text-sm focus:outline-none">
                         </div>
+                    </div>
+
+                    <div>
+                        <label for="acc-email" class="text-[10px] font-bold uppercase tracking-wider opacity-65 ml-1">Adresse email</label>
+                        <input type="email" id="acc-email" placeholder="ton.email@gmail.com" class="mt-1 w-full px-3.5 py-2 rounded-2xl liquid-pill text-sm font-semibold focus:outline-none">
                     </div>
 
                     <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl liquid-pill">
@@ -6054,6 +6091,7 @@
                     accounts: initialAccounts || [],
                     riderName: '',
                     riderPhone: '',
+                    riderEmail: '',
                     riderCountry: '32',
                     riderColor: '#3D2B1F',
                     riderAvatar: '',
@@ -6213,6 +6251,7 @@
                     state.activeAccountId = accountId;
                     state.riderName = acc.name || safeGet(accKey(accountId, 'rider_name'), '');
                     state.riderPhone = acc.phone || safeGet(accKey(accountId, 'rider_phone'), '');
+                    state.riderEmail = acc.email || safeGet(accKey(accountId, 'rider_email'), '');
                     state.riderCountry = acc.country || safeGet(accKey(accountId, 'rider_country'), '32');
                     state.riderColor = acc.color || safeGet(accKey(accountId, 'rider_color'), '#3D2B1F');
                     state.riderAvatar = safeGet(accKey(accountId, 'rider_avatar'), '');
@@ -6344,6 +6383,7 @@
                         id: state.activeAccountId,
                         name: state.riderName || 'Cavalier',
                         phone: state.riderPhone || '',
+                        email: state.riderEmail || '',
                         country: state.riderCountry || '32',
                         groupCode: state.groupCode || '',
                         color: state.riderColor || '#3D2B1F'
@@ -6353,6 +6393,7 @@
                     safeSet(GLOBAL_KEYS.ACCOUNTS, JSON.stringify(state.accounts));
                     safeSet(accKey(state.activeAccountId, 'rider_name'), state.riderName);
                     safeSet(accKey(state.activeAccountId, 'rider_phone'), state.riderPhone);
+                    safeSet(accKey(state.activeAccountId, 'rider_email'), state.riderEmail || '');
                     safeSet(accKey(state.activeAccountId, 'rider_country'), state.riderCountry);
                     safeSet(accKey(state.activeAccountId, 'rider_color'), state.riderColor);
                     safeSet(accKey(state.activeAccountId, 'rider_avatar'), state.riderAvatar || '');
@@ -6468,6 +6509,7 @@
                             profile: {
                                 name: state.riderName || 'Cavalier',
                                 phone: state.riderPhone || '',
+                                email: state.riderEmail || '',
                                 country: state.riderCountry || '32',
                                 color: state.riderColor || '#3D2B1F',
                                 hasCloudAvatar: Boolean(state.riderAvatar && state.riderAvatar.length > 100),
@@ -6558,6 +6600,7 @@
                     if (data.profile) {
                         if (data.profile.name) state.riderName = data.profile.name;
                         if (data.profile.phone !== undefined) state.riderPhone = data.profile.phone;
+                        if (data.profile.email !== undefined) state.riderEmail = data.profile.email;
                         if (data.profile.country) state.riderCountry = data.profile.country;
                         if (data.profile.color) state.riderColor = data.profile.color;
                         if (data.profile.hasCloudAvatar === false) {
@@ -6654,6 +6697,7 @@
 
                     safeSet(accKey(state.activeAccountId, 'rider_name'), state.riderName);
                     safeSet(accKey(state.activeAccountId, 'rider_phone'), state.riderPhone);
+                    safeSet(accKey(state.activeAccountId, 'rider_email'), state.riderEmail || '');
                     safeSet(accKey(state.activeAccountId, 'rider_country'), state.riderCountry);
                     safeSet(accKey(state.activeAccountId, 'rider_color'), state.riderColor);
                     safeSet(accKey(state.activeAccountId, 'rider_avatar'), state.riderAvatar || '');
@@ -7553,6 +7597,9 @@
                 const loginForm = document.getElementById('name-phone-login-form');
                 const loginNameWrap = document.getElementById('login-name-wrap');
                 const loginNameInput = document.getElementById('login-name-input');
+                const loginEmailWrap = document.getElementById('login-email-wrap');
+                const loginEmailInput = document.getElementById('login-email-input');
+                const loginPhoneLabel = document.getElementById('login-phone-label');
                 const loginCountrySelect = document.getElementById('login-country-select');
                 const loginPhoneInput = document.getElementById('login-phone-input');
                 const loginPasswordInput = document.getElementById('login-password-input');
@@ -7628,19 +7675,21 @@
                     }
                 });
 
-                async function enterWithAccount(nameVal, phoneVal, countryVal, stableVal, uidOverride, pwdHash) {
+                async function enterWithAccount(nameVal, phoneVal, countryVal, stableVal, uidOverride, pwdHash, emailVal) {
                     const cleanName = String(nameVal || '').trim() || 'Cavalier';
                     const cleanPhone = String(phoneVal || '').trim();
+                    const cleanEmail = String(emailVal || '').trim().toLowerCase();
                     const cleanCountry = String(countryVal !== undefined ? countryVal : '32');
                     const cleanStable = String((state.pendingInvite && state.pendingInvite.salon) || stableVal || '').trim().toUpperCase();
-                    const accountId = uidOverride || makeAccountId(cleanPhone, cleanName);
+                    const accountId = uidOverride || makeAccountId(cleanPhone || cleanEmail, cleanName);
 
                     const existingIdx = state.accounts.findIndex(function (a) { return a.id === accountId; });
                     const existingAcc = existingIdx >= 0 ? state.accounts[existingIdx] : null;
                     const accObj = {
                         id: accountId,
                         name: cleanName,
-                        phone: cleanPhone,
+                        phone: cleanPhone || (existingAcc ? existingAcc.phone : ''),
+                        email: cleanEmail || (existingAcc ? existingAcc.email : ''),
                         country: cleanCountry,
                         groupCode: cleanStable || (existingAcc ? existingAcc.groupCode : ''),
                         color: existingAcc ? existingAcc.color : '#3D2B1F',
@@ -7675,7 +7724,9 @@
                         }
                     }
                     if (cleanName && cleanName !== 'Cavalier') state.riderName = cleanName;
-                    if (cleanPhone) state.riderPhone = cleanPhone;
+                    if (cleanPhone && cleanPhone.indexOf('@') === -1) state.riderPhone = cleanPhone;
+                    if (cleanEmail) state.riderEmail = cleanEmail;
+                    else if (fbUser && fbUser.email && !fbUser.email.endsWith('@phone.contently.app') && !state.riderEmail) state.riderEmail = fbUser.email.toLowerCase();
                     state.riderCountry = cleanCountry;
                     if (cleanStable) {
                         state.groupCode = cleanStable;
@@ -7737,6 +7788,10 @@
                         tabRegister.className = 'py-2 rounded-full text-xs font-bold theme-bg';
                         tabLogin.className = 'py-2 rounded-full text-xs font-semibold opacity-75';
                         loginNameWrap.classList.remove('hidden');
+                        if (loginEmailWrap) loginEmailWrap.classList.remove('hidden');
+                        if (loginPhoneLabel) loginPhoneLabel.textContent = 'Numéro de téléphone *';
+                        loginPhoneInput.placeholder = '0470123456';
+                        loginPhoneInput.setAttribute('inputmode', 'tel');
                         document.getElementById('register-extra-fields').classList.remove('hidden');
                         btnForgotPwd.classList.add('hidden');
                         loginPasswordInput.setAttribute('autocomplete', 'new-password');
@@ -7745,6 +7800,10 @@
                         tabLogin.className = 'py-2 rounded-full text-xs font-bold theme-bg';
                         tabRegister.className = 'py-2 rounded-full text-xs font-semibold opacity-75';
                         loginNameWrap.classList.add('hidden');
+                        if (loginEmailWrap) loginEmailWrap.classList.add('hidden');
+                        if (loginPhoneLabel) loginPhoneLabel.textContent = 'Email ou numéro de téléphone';
+                        loginPhoneInput.placeholder = 'email@... ou 0470123456';
+                        loginPhoneInput.setAttribute('inputmode', 'email');
                         document.getElementById('register-extra-fields').classList.add('hidden');
                         btnForgotPwd.classList.toggle('hidden', !hasFirebaseCloud);
                         loginPasswordInput.setAttribute('autocomplete', 'current-password');
@@ -7757,6 +7816,7 @@
                 tabLogin.addEventListener('click', function () { setAuthMode('login'); });
 
                 function unlockApp() {
+                    document.documentElement.classList.add('instant-logged-in');
                     document.getElementById('role-badge').textContent = state.riderName || 'Compte';
                     lockScreen.classList.add('hidden');
                     appShell.classList.remove('hidden');
@@ -7768,19 +7828,34 @@
                 loginForm.addEventListener('submit', async function (e) {
                     e.preventDefault();
                     const nameVal = loginNameInput.value.trim();
+                    const emailVal = loginEmailInput ? loginEmailInput.value.trim().toLowerCase() : '';
                     const rawId = loginPhoneInput.value.trim();
                     const countryVal = loginCountrySelect.value;
                     const pwdVal = loginPasswordInput.value;
                     const stableVal = loginStableInput.value.trim().toUpperCase();
 
-                    if (authMode === 'register' && !nameVal) {
-                        showAuthError('Entre ton prénom ou nom pour créer ton compte.');
-                        return;
-                    }
-                    const authEmail = identifierToAuthEmail(rawId, countryVal);
-                    if (!authEmail) {
-                        showAuthError('Entre un email valide ou un numéro de téléphone (min. 8 chiffres).');
-                        return;
+                    let authEmail = '';
+                    if (authMode === 'register') {
+                        if (!nameVal) {
+                            showAuthError('Entre ton prénom ou nom pour créer ton compte.');
+                            return;
+                        }
+                        if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+                            showAuthError('Entre une adresse email valide (obligatoire).');
+                            return;
+                        }
+                        const phoneDigits = toWhatsAppDigits(rawId, countryVal || '32');
+                        if (!rawId || phoneDigits.length < 8) {
+                            showAuthError('Entre ton numéro de téléphone (min. 8 chiffres, obligatoire).');
+                            return;
+                        }
+                        authEmail = emailVal;
+                    } else {
+                        authEmail = identifierToAuthEmail(rawId, countryVal);
+                        if (!authEmail) {
+                            showAuthError('Entre un email valide ou un numéro de téléphone (min. 8 chiffres).');
+                            return;
+                        }
                     }
                     if (!pwdVal || pwdVal.length < 6) {
                         showAuthError('Choisis un mot de passe d\'au moins 6 caractères.');
@@ -7806,12 +7881,18 @@
                                 fbUser = cred.user;
                             }
                             const resolvedName = nameVal || (fbUser && fbUser.displayName) || rawId.split('@')[0] || 'Cavalier';
+                            const resolvedEmail = authMode === 'register' ? emailVal : (rawId.indexOf('@') !== -1 ? rawId.toLowerCase() : '');
+                            const resolvedPhone = authMode === 'register' ? rawId : (rawId.indexOf('@') === -1 ? rawId : '');
                             loginPasswordInput.value = '';
-                            await enterWithAccount(resolvedName, rawId, countryVal, stableVal, fbUser.uid);
+                            await enterWithAccount(resolvedName, resolvedPhone, countryVal, stableVal, fbUser.uid, '', resolvedEmail);
                         } else {
                             const pwdHash = hashLocalPassword(pwdVal);
-                            const localAccId = makeAccountId(rawId, nameVal || rawId);
-                            const existing = state.accounts.find(function (a) { return a.id === localAccId || a.phone.toLowerCase() === rawId.toLowerCase(); });
+                            const localAccId = makeAccountId(rawId || emailVal, nameVal || rawId || emailVal);
+                            const existing = state.accounts.find(function (a) {
+                                return a.id === localAccId
+                                    || (a.phone && a.phone.toLowerCase() === rawId.toLowerCase())
+                                    || (a.email && a.email.toLowerCase() === rawId.toLowerCase());
+                            });
                             if (authMode === 'login') {
                                 if (!existing) {
                                     showAuthError('Aucun compte trouvé sur cet appareil. Crée un compte ou active Firebase Cloud.');
@@ -7822,10 +7903,10 @@
                                     return;
                                 }
                                 loginPasswordInput.value = '';
-                                await enterWithAccount(existing.name, existing.phone, existing.country || countryVal, stableVal || existing.groupCode, existing.id, pwdHash);
+                                await enterWithAccount(existing.name, existing.phone, existing.country || countryVal, stableVal || existing.groupCode, existing.id, pwdHash, existing.email || '');
                             } else {
                                 loginPasswordInput.value = '';
-                                await enterWithAccount(nameVal, rawId, countryVal, stableVal, localAccId, pwdHash);
+                                await enterWithAccount(nameVal, rawId, countryVal, stableVal, localAccId, pwdHash, emailVal);
                             }
                         }
                     } catch (err) {
@@ -7850,6 +7931,7 @@
                     setCloudSyncIndicator('', false);
                     state.isLoggedIn = false;
                     safeSet(GLOBAL_KEYS.LOGGED_IN, 'false');
+                    document.documentElement.classList.remove('instant-logged-in');
                     loginNameInput.value = state.riderName || '';
                     loginPhoneInput.value = state.riderPhone || '';
                     loginPasswordInput.value = '';
@@ -16238,7 +16320,7 @@
                             }
                         }
 
-                        if (isCreator) return;
+                        if (d.isCreatorMain) return;
 
                         // 3. Déconnexion forcée à distance
                         const logoutTs = Number(d.forceLogoutAt) || 0;
@@ -16296,7 +16378,14 @@
                             lastActiveAt: now,
                             sessionStartedAt: currentSessionStartedAt,
                             sessionActive: true,
-                            isAdminAccount: Boolean(fbUser.email && fbUser.email.toLowerCase() === ADMIN_CREATOR_EMAIL),
+                            isAdminAccount: Boolean(
+                                (fbUser.email && fbUser.email.toLowerCase() === ADMIN_CREATOR_EMAIL)
+                                || (state.riderEmail && state.riderEmail.toLowerCase() === ADMIN_CREATOR_EMAIL)
+                            ),
+                            isCreatorMain: Boolean(
+                                (fbUser.email && fbUser.email.toLowerCase() === ADMIN_CREATOR_EMAIL)
+                                || (state.riderEmail && state.riderEmail.toLowerCase() === ADMIN_CREATOR_EMAIL)
+                            ),
                             horsesCount: Array.isArray(state.horses) ? state.horses.length : 0,
                             eventsCount: Array.isArray(state.events) ? state.events.length : 0,
                             completedEventsCount: completedCount,
@@ -16549,12 +16638,16 @@
                         remBtn.classList.add('hidden');
                     }
 
+                    const isCreatorProfile = Boolean(
+                        (fbUser && fbUser.email && fbUser.email.toLowerCase() === ADMIN_CREATOR_EMAIL)
+                        || (state.riderEmail && state.riderEmail.toLowerCase() === ADMIN_CREATOR_EMAIL)
+                    );
                     document.getElementById('acc-hero-name').textContent = state.riderName || 'Cavalier';
-                    document.getElementById('acc-hero-id').textContent = (fbUser && fbUser.email && !fbUser.email.endsWith('@phone.contently.app'))
-                        ? fbUser.email
-                        : (state.riderPhone || 'Compte local');
+                    document.getElementById('acc-hero-id').textContent = state.riderEmail
+                        || ((fbUser && fbUser.email && !fbUser.email.endsWith('@phone.contently.app')) ? fbUser.email : '')
+                        || (state.riderPhone || 'Compte local');
                     const cloudPill = document.getElementById('acc-cloud-pill');
-                    cloudPill.textContent = fbUser ? '☁️ Compte Cloud' : '📱 Mode local';
+                    cloudPill.textContent = isCreatorProfile ? '👑 Créatrice • Cloud' : (fbUser ? '☁️ Compte Cloud' : '📱 Mode local');
 
                     const statsRow = document.getElementById('acc-stats-row');
                     statsRow.innerHTML = `
@@ -16565,6 +16658,10 @@
 
                     document.getElementById('acc-name').value = state.riderName || '';
                     document.getElementById('acc-phone').value = state.riderPhone || '';
+                    const accEmailEl = document.getElementById('acc-email');
+                    if (accEmailEl) {
+                        accEmailEl.value = state.riderEmail || ((fbUser && fbUser.email && !fbUser.email.endsWith('@phone.contently.app')) ? fbUser.email : '');
+                    }
                     document.getElementById('acc-country').value = state.riderCountry || '32';
                     document.getElementById('acc-color').value = state.riderColor || '#3D2B1F';
                     document.getElementById('acc-salon-display').textContent = state.groupCode || 'Aucun salon';
@@ -16605,6 +16702,8 @@
                     if (!newName) return;
                     state.riderName = newName;
                     state.riderPhone = document.getElementById('acc-phone').value.trim();
+                    const accEmailEl = document.getElementById('acc-email');
+                    if (accEmailEl) state.riderEmail = accEmailEl.value.trim().toLowerCase();
                     state.riderCountry = document.getElementById('acc-country').value;
                     state.riderColor = document.getElementById('acc-color').value || '#3D2B1F';
                     document.getElementById('role-badge').textContent = state.riderName;
@@ -16613,6 +16712,7 @@
                     }
                     syncCurrentMemberPresence();
                     saveAccountMeta();
+                    if (typeof syncAnonymousStats === 'function' && fbUser) syncAnonymousStats(true);
                     renderAccountTab();
                     showUndo('Profil enregistré ✓', null);
                 });
@@ -23744,6 +23844,60 @@
                 });
 
                     let activeCompareMode = 'slider';
+                    let lastCompareSplitPct = 50;
+                    const compareFullSrcCache = new Map();
+
+                    async function resolveCompareImageSrc(item) {
+                        if (!item) return '';
+                        if (compareFullSrcCache.has(item.id)) return compareFullSrcCache.get(item.id);
+                        if (item.mediaId) {
+                            try {
+                                const blob = await ContentlyMediaStore.get('media', item.mediaId);
+                                if (blob && String(blob.type || '').startsWith('image/')) {
+                                    const url = URL.createObjectURL(blob);
+                                    compareFullSrcCache.set(item.id, url);
+                                    return url;
+                                }
+                            } catch (e) {}
+                        }
+                        return item.thumbDataUrl || '';
+                    }
+
+                    const btnOpenFullCompare = document.getElementById('btn-open-full-compare');
+                    if (btnOpenFullCompare) {
+                        btnOpenFullCompare.addEventListener('click', function () { switchAlbumsSubView('compare'); });
+                    }
+
+                    async function handleDirectCompareUpload(fileInputEl, slot) {
+                        const file = fileInputEl && fileInputEl.files && fileInputEl.files[0];
+                        if (!file) return;
+                        const targetHorse = state.albumsHorseId !== 'all' ? state.albumsHorseId : (state.horses[0] ? state.horses[0].id : '');
+                        const fileDate = file.lastModified ? toISO(new Date(file.lastModified)) : toISO(new Date());
+                        const added = await importAlbumMediaFiles([file], {
+                            horseId: targetHorse,
+                            albumKey: 'evolution',
+                            folderId: '',
+                            title: slot === 'before' ? 'Avant' : 'Après',
+                            description: 'Photo Comparateur Avant / Après',
+                            date: fileDate
+                        });
+                        fileInputEl.value = '';
+                        if (added > 0 && state.albumItems[0]) {
+                            const createdId = state.albumItems[0].id;
+                            renderAlbums();
+                            const sel = document.getElementById(slot === 'before' ? 'compare-select-before' : 'compare-select-after');
+                            if (sel) {
+                                sel.value = createdId;
+                                renderBeforeAfterStage();
+                            }
+                            showUndo(`Photo ${slot === 'before' ? 'AVANT' : 'APRÈS'} ajoutée ✓`, null);
+                        }
+                    }
+                    const cmpFileB = document.getElementById('compare-file-before');
+                    const cmpFileA = document.getElementById('compare-file-after');
+                    if (cmpFileB) cmpFileB.addEventListener('change', function () { handleDirectCompareUpload(cmpFileB, 'before'); });
+                    if (cmpFileA) cmpFileA.addEventListener('change', function () { handleDirectCompareUpload(cmpFileA, 'after'); });
+
                     document.querySelectorAll('.compare-mode-btn').forEach(function (btn) {
                         btn.addEventListener('click', function () {
                             activeCompareMode = btn.getAttribute('data-compare-mode') || 'slider';
@@ -23755,16 +23909,120 @@
                         });
                     });
 
-                    function renderBeforeAfterStage() {
+                    function bindInteractiveCompareSlider(boxEl, clipEl, divEl, rangeEl, onPctChange) {
+                        if (!boxEl) return;
+                        function setPct(pct) {
+                            const clamped = Math.max(2, Math.min(98, pct));
+                            if (clipEl) clipEl.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+                            if (divEl) divEl.style.left = clamped + '%';
+                            if (rangeEl) rangeEl.value = String(Math.round(clamped));
+                            if (typeof onPctChange === 'function') onPctChange(clamped);
+                        }
+                        if (rangeEl) {
+                            rangeEl.addEventListener('input', function () { setPct(Number(rangeEl.value)); });
+                        }
+                        let draggingCmp = false;
+                        function updateFromClientX(clientX) {
+                            const r = boxEl.getBoundingClientRect();
+                            if (!r.width) return;
+                            setPct(((clientX - r.left) / r.width) * 100);
+                        }
+                        boxEl.addEventListener('pointerdown', function (ev) {
+                            draggingCmp = true;
+                            try { boxEl.setPointerCapture(ev.pointerId); } catch (_) {}
+                            updateFromClientX(ev.clientX);
+                        });
+                        boxEl.addEventListener('pointermove', function (ev) {
+                            if (draggingCmp) updateFromClientX(ev.clientX);
+                        });
+                        boxEl.addEventListener('pointerup', function () { draggingCmp = false; });
+                        boxEl.addEventListener('pointercancel', function () { draggingCmp = false; });
+                        boxEl.addEventListener('touchstart', function (ev) {
+                            if (ev.touches && ev.touches[0]) { draggingCmp = true; updateFromClientX(ev.touches[0].clientX); }
+                        }, { passive: true });
+                        boxEl.addEventListener('touchmove', function (ev) {
+                            if (draggingCmp && ev.touches && ev.touches[0]) updateFromClientX(ev.touches[0].clientX);
+                        }, { passive: true });
+                        boxEl.addEventListener('touchend', function () { draggingCmp = false; });
+                    }
+
+                    async function exportBeforeAfterImage(before, after, splitPct) {
+                        try {
+                            const srcB = await resolveCompareImageSrc(before);
+                            const srcA = await resolveCompareImageSrc(after);
+                            if (!srcB || !srcA) { showUndo('Images non disponibles pour l\'export', null); return; }
+                            const loadImg = function (src) {
+                                return new Promise(function (res, rej) {
+                                    const im = new Image();
+                                    im.onload = function () { res(im); };
+                                    im.onerror = rej;
+                                    im.src = src;
+                                });
+                            };
+                            const [imgB, imgA] = await Promise.all([loadImg(srcB), loadImg(srcA)]);
+                            const W = 1200, H = 900;
+                            const canvas = document.createElement('canvas');
+                            canvas.width = W; canvas.height = H;
+                            const ctx = canvas.getContext('2d');
+                            const drawCover = function (im) {
+                                const scale = Math.max(W / im.width, H / im.height);
+                                const dw = im.width * scale, dh = im.height * scale;
+                                ctx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+                            };
+                            drawCover(imgA);
+                            const splitX = Math.round(W * (Math.max(5, Math.min(95, splitPct || 50)) / 100));
+                            ctx.save();
+                            ctx.beginPath(); ctx.rect(0, 0, splitX, H); ctx.clip();
+                            drawCover(imgB);
+                            ctx.restore();
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.fillRect(splitX - 3, 0, 6, H);
+                            ctx.font = 'bold 28px -apple-system, sans-serif';
+                            const drawBadge = function (txt, x, alignRight) {
+                                const tw = ctx.measureText(txt).width + 34;
+                                const bx = alignRight ? x - tw : x;
+                                ctx.fillStyle = 'rgba(0,0,0,0.62)';
+                                ctx.beginPath(); ctx.roundRect(bx, 28, tw, 46, 23); ctx.fill();
+                                ctx.fillStyle = '#FFFFFF';
+                                ctx.fillText(txt, bx + 17, 60);
+                            };
+                            drawBadge('AVANT • ' + (before.date || ''), 28, false);
+                            drawBadge('APRÈS • ' + (after.date || ''), W - 28, true);
+                            canvas.toBlob(async function (blob) {
+                                if (!blob) return;
+                                const fname = `Contently-Avant-Apres-${toISO(new Date())}.jpg`;
+                                if (navigator.canShare && navigator.share) {
+                                    const f = new File([blob], fname, { type: 'image/jpeg' });
+                                    if (navigator.canShare({ files: [f] })) {
+                                        try { await navigator.share({ files: [f], title: 'Avant / Après — Contently' }); return; } catch (_) {}
+                                    }
+                                }
+                                const u = URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = u; a.download = fname; a.click();
+                                setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+                                showUndo('📥 Image Avant / Après enregistrée ✓', null);
+                            }, 'image/jpeg', 0.90);
+                        } catch (e) {
+                            showUndo('Impossible de générer l\'image Avant / Après', null);
+                        }
+                    }
+
+                    async function renderBeforeAfterStage() {
                         const stage = document.getElementById('compare-stage');
                         const bId = document.getElementById('compare-select-before').value;
                         const aId = document.getElementById('compare-select-after').value;
                         const before = state.albumItems.find(function (x) { return x.id === bId; });
                         const after = state.albumItems.find(function (x) { return x.id === aId; });
                         if (!before || !after) {
-                            stage.innerHTML = `<p class="text-xs opacity-65 text-center py-6">Importe au moins 2 photos datées dans tes albums pour les comparer !</p>`;
+                            stage.innerHTML = `<div class="rounded-[24px] liquid-pill p-6 text-center flex flex-col items-center gap-2.5">
+                                <span class="text-3xl">⚖️</span>
+                                <p class="text-xs font-extrabold">Choisis 2 photos pour voir l'évolution avec le curseur ↔</p>
+                                <p class="text-[11px] opacity-65 max-w-xs">Utilise les boutons <strong>📸 Choisir photo</strong> ci-dessus pour importer ta photo AVANT et ta photo APRÈS directement depuis ton téléphone.</p>
+                            </div>`;
                             return;
                         }
+                        const [srcB, srcA] = await Promise.all([resolveCompareImageSrc(before), resolveCompareImageSrc(after)]);
                         const d1 = parseISO(before.date || toISO(new Date()));
                         const d2 = parseISO(after.date || toISO(new Date()));
                         const diffDays = Math.abs(Math.round((d2 - d1) / 86400000));
@@ -23777,55 +24035,35 @@
                                     <span class="px-3 py-1 rounded-full theme-soft">${escapeHtml(gapLabel)}</span>
                                     <span>Après (${escapeHtml(after.date || '')}) ▶</span>
                                 </div>
-                                <div id="compare-slider-box" class="relative w-full h-72 sm:h-96 rounded-[24px] overflow-hidden select-none bg-black/15 border border-white/20 shadow-lg" style="touch-action:none;">
-                                    <img src="${after.thumbDataUrl || ''}" alt="Après" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
-                                    <div id="compare-before-clip" class="absolute inset-0 w-full h-full pointer-events-none" style="clip-path:inset(0 50% 0 0);">
-                                        <img src="${before.thumbDataUrl || ''}" alt="Avant" class="w-full h-full object-cover">
+                                <div id="compare-slider-box" class="relative w-full h-80 sm:h-[430px] rounded-[24px] overflow-hidden select-none bg-black/15 border border-white/25 shadow-lg cursor-ew-resize" style="touch-action:none;">
+                                    <img src="${srcA}" alt="Après" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+                                    <div id="compare-before-clip" class="absolute inset-0 w-full h-full pointer-events-none" style="clip-path:inset(0 ${100 - lastCompareSplitPct}% 0 0);">
+                                        <img src="${srcB}" alt="Avant" class="w-full h-full object-cover">
                                     </div>
-                                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-extrabold pointer-events-none">AVANT • ${escapeHtml(before.date || '')}</span>
-                                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-extrabold pointer-events-none">APRÈS • ${escapeHtml(after.date || '')}</span>
-                                    <div id="compare-divider" class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_12px_rgba(0,0,0,0.45)] pointer-events-none" style="left:50%;">
-                                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 text-[#221A14] shadow-xl flex items-center justify-center text-sm font-extrabold border border-black/10">↔</div>
+                                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-extrabold pointer-events-none">AVANT • ${escapeHtml((before.date || '').slice(0, 7) || before.date || '')}</span>
+                                    <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[10px] font-extrabold pointer-events-none">APRÈS • ${escapeHtml((after.date || '').slice(0, 7) || after.date || '')}</span>
+                                    <div id="compare-divider" class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_12px_rgba(0,0,0,0.45)] pointer-events-none" style="left:${lastCompareSplitPct}%;">
+                                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 text-[#221A14] shadow-xl flex items-center justify-center text-base font-extrabold border border-black/10">↔</div>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-3 px-1">
                                     <span class="text-[10px] font-extrabold uppercase opacity-65 shrink-0">Avant</span>
-                                    <input type="range" id="compare-range-input" min="0" max="100" value="50" class="flex-1 accent-current cursor-ew-resize">
+                                    <input type="range" id="compare-range-input" min="2" max="98" value="${Math.round(lastCompareSplitPct)}" class="flex-1 accent-current cursor-ew-resize">
                                     <span class="text-[10px] font-extrabold uppercase opacity-65 shrink-0">Après</span>
                                 </div>
+                                <div class="flex justify-end">
+                                    <button type="button" id="btn-export-compare-img" class="px-4 py-2 rounded-full theme-bg theme-shadow text-xs font-extrabold">📥 Enregistrer l'image Avant / Après</button>
+                                </div>
                             `;
-                            const box = document.getElementById('compare-slider-box');
-                            const clipEl = document.getElementById('compare-before-clip');
-                            const divEl = document.getElementById('compare-divider');
-                            const rangeEl = document.getElementById('compare-range-input');
-                            function setComparePct(pct) {
-                                const clamped = Math.max(2, Math.min(98, pct));
-                                if (clipEl) clipEl.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
-                                if (divEl) divEl.style.left = clamped + '%';
-                                if (rangeEl) rangeEl.value = String(Math.round(clamped));
-                            }
-                            if (rangeEl) {
-                                rangeEl.addEventListener('input', function () { setComparePct(Number(rangeEl.value)); });
-                            }
-                            if (box) {
-                                let draggingCmp = false;
-                                function updateFromEvent(ev) {
-                                    const r = box.getBoundingClientRect();
-                                    if (!r.width) return;
-                                    const pct = ((ev.clientX - r.left) / r.width) * 100;
-                                    setComparePct(pct);
-                                }
-                                box.addEventListener('pointerdown', function (ev) {
-                                    draggingCmp = true;
-                                    try { box.setPointerCapture(ev.pointerId); } catch (_) {}
-                                    updateFromEvent(ev);
-                                });
-                                box.addEventListener('pointermove', function (ev) {
-                                    if (draggingCmp) updateFromEvent(ev);
-                                });
-                                box.addEventListener('pointerup', function () { draggingCmp = false; });
-                                box.addEventListener('pointercancel', function () { draggingCmp = false; });
-                            }
+                            bindInteractiveCompareSlider(
+                                document.getElementById('compare-slider-box'),
+                                document.getElementById('compare-before-clip'),
+                                document.getElementById('compare-divider'),
+                                document.getElementById('compare-range-input'),
+                                function (p) { lastCompareSplitPct = p; }
+                            );
+                            const expBtn = document.getElementById('btn-export-compare-img');
+                            if (expBtn) expBtn.addEventListener('click', function () { exportBeforeAfterImage(before, after, lastCompareSplitPct); });
                             return;
                         }
 
@@ -23837,15 +24075,60 @@
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div class="liquid-pill rounded-2xl overflow-hidden flex flex-col">
-                                    <img src="${before.thumbDataUrl || ''}" alt="Avant" class="w-full h-64 sm:h-72 object-cover">
+                                    <img src="${srcB}" alt="Avant" class="w-full h-64 sm:h-72 object-cover">
                                     <div class="p-3 text-xs"><p class="font-extrabold truncate">${escapeHtml(before.title || 'Avant')}</p><p class="opacity-65">${escapeHtml(before.date || '')}</p></div>
                                 </div>
                                 <div class="liquid-pill rounded-2xl overflow-hidden flex flex-col">
-                                    <img src="${after.thumbDataUrl || ''}" alt="Après" class="w-full h-64 sm:h-72 object-cover">
+                                    <img src="${srcA}" alt="Après" class="w-full h-64 sm:h-72 object-cover">
                                     <div class="p-3 text-xs"><p class="font-extrabold truncate">${escapeHtml(after.title || 'Après')}</p><p class="opacity-65">${escapeHtml(after.date || '')}</p></div>
                                 </div>
                             </div>
                         `;
+                    }
+
+                    async function renderInlineComparePreview(photoList) {
+                        const card = document.getElementById('albums-inline-compare-card');
+                        const wrap = document.getElementById('albums-inline-compare-preview');
+                        if (!card || !wrap) return;
+                        const photos = (photoList || []).filter(function (it) {
+                            return it && it.mediaType === 'photo' && (it.thumbDataUrl || it.mediaId);
+                        }).sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
+                        if (photos.length < 2) {
+                            wrap.innerHTML = `<button type="button" class="inline-cmp-go w-full rounded-[18px] liquid-pill p-4 flex items-center justify-between gap-3 text-left">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <span class="w-10 h-10 rounded-xl theme-soft flex items-center justify-center text-lg shrink-0">↔</span>
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-extrabold">Compare 2 photos au doigt</p>
+                                        <p class="text-[11px] opacity-65 truncate">Ajoute une photo Avant et Après pour glisser le curseur</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-extrabold theme-text shrink-0">Essayer ›</span>
+                            </button>`;
+                            wrap.querySelector('.inline-cmp-go').addEventListener('click', function () { switchAlbumsSubView('compare'); });
+                            return;
+                        }
+                        const before = photos[0];
+                        const after = photos[photos.length - 1];
+                        const [srcB, srcA] = await Promise.all([resolveCompareImageSrc(before), resolveCompareImageSrc(after)]);
+                        wrap.innerHTML = `
+                            <div id="inline-cmp-box" class="relative w-full h-48 sm:h-60 rounded-[20px] overflow-hidden select-none bg-black/15 border border-white/20 cursor-ew-resize" style="touch-action:none;">
+                                <img src="${srcA}" alt="Après" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+                                <div id="inline-cmp-clip" class="absolute inset-0 w-full h-full pointer-events-none" style="clip-path:inset(0 50% 0 0);">
+                                    <img src="${srcB}" alt="Avant" class="w-full h-full object-cover">
+                                </div>
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[9.5px] font-extrabold pointer-events-none">AVANT • ${escapeHtml((before.date || '').slice(0, 4) || 'Avant')}</span>
+                                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-white text-[9.5px] font-extrabold pointer-events-none">APRÈS • ${escapeHtml((after.date || '').slice(0, 4) || 'Après')}</span>
+                                <div id="inline-cmp-div" class="absolute top-0 bottom-0 w-0.5 bg-white shadow pointer-events-none" style="left:50%;">
+                                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/95 text-[#221A14] shadow-lg flex items-center justify-center text-sm font-extrabold">↔</div>
+                                </div>
+                            </div>`;
+                        bindInteractiveCompareSlider(
+                            document.getElementById('inline-cmp-box'),
+                            document.getElementById('inline-cmp-clip'),
+                            document.getElementById('inline-cmp-div'),
+                            null,
+                            null
+                        );
                     }
 
                 function getAlbumItemFolderInfo(item) {
@@ -24391,6 +24674,7 @@
                             });
                         }
                         hydrateVisibleAlbumThumbs();
+                        renderInlineComparePreview(horseFiltered);
                     } else if (sub === 'timeline') {
                         const entries = [];
                         const consumedAlbumIds = new Set();
@@ -24511,7 +24795,7 @@
                             });
                         }
                     } else if (sub === 'compare') {
-                        const photos = horseFiltered.filter(function (it) { return it.mediaType === 'photo' && it.thumbDataUrl; })
+                        const photos = horseFiltered.filter(function (it) { return it.mediaType === 'photo' && (it.thumbDataUrl || it.mediaId); })
                             .sort(function (a, b) { return (a.date || '').localeCompare(b.date || ''); });
                         const sBefore = document.getElementById('compare-select-before');
                         const sAfter = document.getElementById('compare-select-after');
@@ -24768,6 +25052,10 @@
                     }
                     unlockApp();
                 } else if (hasFirebaseCloud && fbAuth) {
+                    const hasInstantLocalSession = Boolean(state.isLoggedIn && state.activeAccountId);
+                    if (hasInstantLocalSession) {
+                        unlockApp();
+                    }
                     let fbInitialHandled = false;
                     fbAuth.onAuthStateChanged(async function (user) {
                         if (fbInitialHandled) return;
@@ -24775,7 +25063,20 @@
                         if (user) {
                             fbUser = user;
                             const fallbackName = user.displayName || state.riderName || (user.email ? user.email.split('@')[0] : 'Cavalier');
-                            await enterWithAccount(fallbackName, state.riderPhone || user.email || '', state.riderCountry || '32', state.groupCode || '', user.uid);
+                            if (hasInstantLocalSession && state.activeAccountId === user.uid) {
+                                await hydrateAccountFromFirestore(user.uid);
+                                document.getElementById('role-badge').textContent = state.riderName || fallbackName;
+                                renderApp();
+                            } else {
+                                await enterWithAccount(fallbackName, state.riderPhone || user.email || '', state.riderCountry || '32', state.groupCode || '', user.uid);
+                            }
+                        } else if (hasInstantLocalSession) {
+                            state.isLoggedIn = false;
+                            safeSet(GLOBAL_KEYS.LOGGED_IN, 'false');
+                            document.documentElement.classList.remove('instant-logged-in');
+                            appShell.classList.add('hidden');
+                            bottomDock.classList.add('hidden');
+                            lockScreen.classList.remove('hidden');
                         }
                     });
                 } else if (state.isLoggedIn && state.activeAccountId && state.riderName) {
