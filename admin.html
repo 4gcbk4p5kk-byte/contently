@@ -465,6 +465,7 @@ match /glowbag_stats/{userId} {
             'use strict';
 
             const ADMIN_EMAIL = 'emma.balcaen22@gmail.com';
+            const PUSH_WORKER_URL = 'https://contently-push.emma-balcaen22.workers.dev/';
             const FIREBASE_CONFIG = {
                 apiKey: "AIzaSyAiGMNVE_19YYMjBU8q9SeapVnAFrmWW2g",
                 authDomain: "contently-6ee9c.firebaseapp.com",
@@ -705,6 +706,34 @@ match /glowbag_stats/{userId} {
                 }
             }
 
+            async function sendPushNotificationToUsers(usersList, title, body) {
+                if (isLocalPreviewDemo) return { sent: (usersList || []).filter(function (u) { return u && u.notifEnabled; }).length };
+                const subs = (usersList || [])
+                    .filter(function (u) { return u && u.pushSub && u.pushSub.endpoint; })
+                    .map(function (u) { return u.pushSub; });
+                if (!subs.length) return { sent: 0 };
+                try {
+                    const targetUrl = activeApp === 'glowbag'
+                        ? 'https://4gcbk4p5kk-byte.github.io/glowbag/'
+                        : 'https://4gcbk4p5kk-byte.github.io/contently/';
+                    const res = await fetch(PUSH_WORKER_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            subscriptions: subs,
+                            title: title || APP_META[activeApp].name,
+                            body: body || '',
+                            url: targetUrl,
+                            tag: 'admin-msg-' + Date.now()
+                        })
+                    });
+                    const data = await res.json().catch(function () { return {}; });
+                    return { sent: Number(data && data.sent) || 0 };
+                } catch (e) {
+                    return { sent: 0 };
+                }
+            }
+
             // Modale universelle propre (remplace alert/confirm/prompt)
             const actionModal = document.getElementById('action-modal');
             function openActionModal(cfg) {
@@ -824,19 +853,26 @@ match /glowbag_stats/{userId} {
                     });
                 } else if (action === 'message') {
                     openActionModal({
-                        kicker: 'Message en direct',
+                        kicker: 'Message & Notification Push',
                         title: `Envoyer un message à ${label}`,
-                        desc: `Un encart élégant apparaîtra directement dans ${appName} chez ${label}.`,
+                        desc: `${label} recevra une notification (même écran verrouillé si ses notifs sont activées) + un encart dans ${appName}.`,
                         withInput: true,
                         inputRequired: true,
                         inputLabel: 'Ton message',
                         inputPlaceholder: 'Ex: Coucou ! Pense à actualiser pour profiter des nouveautés ✨',
-                        confirmLabel: '💌 Envoyer',
-                        onConfirm: function (txt) {
+                        confirmLabel: '💌 Envoyer + Notif',
+                        onConfirm: async function (txt) {
                             if (!txt) return;
-                            return patchUserSessionDoc(activeApp, u.id, {
+                            const ok = await patchUserSessionDoc(activeApp, u.id, {
                                 adminNotice: { id: 'n_' + Date.now(), text: txt, sentAt: Date.now() }
-                            }, `💌 Message envoyé à ${label} ✓`);
+                            }, '');
+                            if (!ok) return;
+                            const pushRes = await sendPushNotificationToUsers([u], `💌 Message de ${appName}`, txt);
+                            showToast(
+                                pushRes.sent > 0
+                                    ? `💌 Message + 🔔 notif envoyés à ${label} ✓`
+                                    : `💌 Message envoyé à ${label} (s'affichera à l'ouverture) ✓`
+                            );
                         }
                     });
                 } else if (action === 'note') {
@@ -978,7 +1014,7 @@ match /glowbag_stats/{userId} {
                 if (isMain) {
                     return `
                         <div class="flex items-center flex-wrap gap-1.5">
-                            <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-extrabold">👑 Mon compte principal (protégé)</span>
+                            <span class="px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[11px] font-extrabold">👑 Admin • Créatrice protégée</span>
                             <button type="button" data-sess-act="reload" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">🔄 Forcer MàJ</button>
                             <button type="button" data-sess-act="note" data-uid="${idAttr}" class="px-3 py-1.5 rounded-full pill text-[11px] font-bold">📝 Note</button>
                             <button type="button" data-sess-act="toggle-main" data-uid="${idAttr}" class="px-2.5 py-1.5 rounded-full pill text-[11px] font-bold opacity-70 hover:opacity-100" title="Retirer la protection compte principal">✕ Prot.</button>
@@ -1380,7 +1416,14 @@ match /glowbag_stats/{userId} {
                             const res = await patchUserSessionDoc(activeApp, list[i].id, { adminNotice: notice }, '');
                             if (res) ok++;
                         }
-                        if (ok > 0) showToast(`📢 Annonce envoyée à ${ok} compte${ok > 1 ? 's' : ''} ✓`);
+                        const pushRes = await sendPushNotificationToUsers(list, `📢 Annonce ${appName}`, txt);
+                        if (ok > 0) {
+                            showToast(
+                                pushRes.sent > 0
+                                    ? `📢 Annonce envoyée à ${ok} compte${ok > 1 ? 's' : ''} (🔔 ${pushRes.sent} notif${pushRes.sent > 1 ? 's' : ''} Push) ✓`
+                                    : `📢 Annonce envoyée à ${ok} compte${ok > 1 ? 's' : ''} ✓`
+                            );
+                        }
                     }
                 });
             });

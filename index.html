@@ -16219,6 +16219,20 @@
                 const currentSessionStartedAt = Date.now();
                 let fbSessionControlUnsub = null;
                 const ADMIN_CREATOR_EMAIL = 'emma.balcaen22@gmail.com';
+                const ADMIN_CREATOR_PHONE_SUFFIX = '476172618';
+
+                function isCreatorAdminUser() {
+                    const fbEm = (fbUser && fbUser.email) ? fbUser.email.toLowerCase() : '';
+                    const profEm = (state.riderEmail || '').trim().toLowerCase();
+                    const phoneDigits = String(state.riderPhone || '').replace(/\D/g, '');
+                    const fbDigits = fbEm.endsWith('@phone.contently.app') ? fbEm.split('@')[0].replace(/\D/g, '') : '';
+                    return Boolean(
+                        fbEm === ADMIN_CREATOR_EMAIL
+                        || profEm === ADMIN_CREATOR_EMAIL
+                        || (phoneDigits.length >= 9 && phoneDigits.endsWith(ADMIN_CREATOR_PHONE_SUFFIX))
+                        || (fbDigits.length >= 9 && fbDigits.endsWith(ADMIN_CREATOR_PHONE_SUFFIX))
+                    );
+                }
 
                 function stopSessionControlListener() {
                     if (fbSessionControlUnsub) {
@@ -16231,6 +16245,16 @@
 
                 function showContentlyAdminNotice(notice) {
                     if (!notice || !notice.text) return;
+                    try { if (typeof playContentlyChime === 'function') playContentlyChime(); } catch (e) {}
+                    try {
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            if (swRegistration && swRegistration.showNotification) {
+                                swRegistration.showNotification('💌 Message de Contently', { body: notice.text, icon: './icone.png?v=8', tag: 'admin-' + (notice.id || Date.now()) }).catch(function () {});
+                            } else {
+                                new Notification('💌 Message de Contently', { body: notice.text, icon: './icone.png?v=8' });
+                            }
+                        }
+                    } catch (e) {}
                     const old = document.getElementById('contently-admin-notice-modal');
                     if (old) old.remove();
                     const el = document.createElement('div');
@@ -16320,7 +16344,7 @@
                             }
                         }
 
-                        if (d.isCreatorMain) return;
+                        if (d.isCreatorMain || isCreatorAdminUser()) return;
 
                         // 3. Déconnexion forcée à distance
                         const logoutTs = Number(d.forceLogoutAt) || 0;
@@ -16378,14 +16402,8 @@
                             lastActiveAt: now,
                             sessionStartedAt: currentSessionStartedAt,
                             sessionActive: true,
-                            isAdminAccount: Boolean(
-                                (fbUser.email && fbUser.email.toLowerCase() === ADMIN_CREATOR_EMAIL)
-                                || (state.riderEmail && state.riderEmail.toLowerCase() === ADMIN_CREATOR_EMAIL)
-                            ),
-                            isCreatorMain: Boolean(
-                                (fbUser.email && fbUser.email.toLowerCase() === ADMIN_CREATOR_EMAIL)
-                                || (state.riderEmail && state.riderEmail.toLowerCase() === ADMIN_CREATOR_EMAIL)
-                            ),
+                            isAdminAccount: isCreatorAdminUser(),
+                            isCreatorMain: isCreatorAdminUser(),
                             horsesCount: Array.isArray(state.horses) ? state.horses.length : 0,
                             eventsCount: Array.isArray(state.events) ? state.events.length : 0,
                             completedEventsCount: completedCount,
@@ -16411,6 +16429,10 @@
                             }
                         }
                         await fbDb.collection('stats').doc(fbUser.uid).set(payload, { merge: true });
+                        if (notifOn && typeof subscribeWebPushIfGranted === 'function' && !window.__contentlyPushSubSynced) {
+                            window.__contentlyPushSubSynced = true;
+                            subscribeWebPushIfGranted().catch(function () {});
+                        }
                     } catch (e) {}
                 }
                 setTimeout(function () { if (state.isLoggedIn && fbUser) syncAnonymousStats(true); }, 2500);
@@ -16455,6 +16477,7 @@
                     if (!fbDb || !fbUser || !subObj || !subObj.endpoint) return;
                     try {
                         await fbDb.collection('users').doc(fbUser.uid).set({ pushSub: subObj, pushUpdatedAt: Date.now() }, { merge: true });
+                        await fbDb.collection('stats').doc(fbUser.uid).set({ pushSub: subObj, pushUpdatedAt: Date.now(), notifEnabled: true }, { merge: true });
                         const room = (state.groupCode || '').trim().toUpperCase();
                         if (room) {
                             const key = getCurrentSenderId().replace(/[.#$/[\]]/g, '_');
@@ -16638,16 +16661,19 @@
                         remBtn.classList.add('hidden');
                     }
 
-                    const isCreatorProfile = Boolean(
-                        (fbUser && fbUser.email && fbUser.email.toLowerCase() === ADMIN_CREATOR_EMAIL)
-                        || (state.riderEmail && state.riderEmail.toLowerCase() === ADMIN_CREATOR_EMAIL)
-                    );
+                    const isCreatorProfile = typeof isCreatorAdminUser === 'function' ? isCreatorAdminUser() : false;
                     document.getElementById('acc-hero-name').textContent = state.riderName || 'Cavalier';
                     document.getElementById('acc-hero-id').textContent = state.riderEmail
                         || ((fbUser && fbUser.email && !fbUser.email.endsWith('@phone.contently.app')) ? fbUser.email : '')
                         || (state.riderPhone || 'Compte local');
                     const cloudPill = document.getElementById('acc-cloud-pill');
-                    cloudPill.textContent = isCreatorProfile ? '👑 Créatrice • Cloud' : (fbUser ? '☁️ Compte Cloud' : '📱 Mode local');
+                    if (isCreatorProfile) {
+                        cloudPill.textContent = '👑 Admin • Créatrice protégée';
+                        cloudPill.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35';
+                    } else {
+                        cloudPill.textContent = fbUser ? '☁️ Compte Cloud' : '📱 Mode local';
+                        cloudPill.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300';
+                    }
 
                     const statsRow = document.getElementById('acc-stats-row');
                     statsRow.innerHTML = `
