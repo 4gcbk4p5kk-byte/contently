@@ -1861,18 +1861,6 @@
 
                     <!-- Grille médias sans déformation -->
                     <div id="albums-media-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
-
-                    <!-- Carte Aperçu Comparateur Avant / Après (comme dans la présentation) -->
-                    <div id="albums-inline-compare-card" class="liquid-card rounded-[24px] p-4 flex flex-col gap-3 mt-1">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <h4 class="text-xs sm:text-sm font-extrabold">⚖️ Comparateur Avant / Après</h4>
-                                <p class="text-[11px] opacity-65 truncate">Fais glisser le curseur ↔ pour voir l'évolution</p>
-                            </div>
-                            <button type="button" id="btn-open-full-compare" class="h-8 px-3 rounded-full theme-soft theme-text text-[11px] font-extrabold shrink-0">Ouvrir ›</button>
-                        </div>
-                        <div id="albums-inline-compare-preview"></div>
-                    </div>
                 </div>
             </div>
 
@@ -6356,7 +6344,8 @@
                                 { key: accKey(accountId, 'health_weights'), prop: 'healthWeights', mediaField: 'thumbDataUrl' },
                                 { key: accKey(accountId, 'exercise_logs'), prop: 'exerciseLogs', mediaField: 'thumbDataUrl' },
                                 { key: accKey(accountId, 'horse_milestones'), prop: 'horseMilestones', mediaField: 'thumbDataUrl' },
-                                { key: accKey(accountId, 'before_after_items'), prop: 'beforeAfterItems', mediaField: 'beforeThumb' }
+                                { key: accKey(accountId, 'before_after_items'), prop: 'beforeAfterItems', mediaField: 'beforeThumb' },
+                                { key: accKey(accountId, 'album_custom_cats'), prop: 'albumCustomCategories', mediaField: 'coverThumb' }
                             ];
                             for (let i = 0; i < accTargets.length; i++) {
                                 const t = accTargets[i];
@@ -6381,9 +6370,35 @@
                                                 item.afterThumb = full.afterThumb;
                                                 changed = true;
                                             }
+                                            if (t.prop === 'albumCustomCategories' && full && !item.coverMediaId && full.coverMediaId) {
+                                                item.coverMediaId = full.coverMediaId;
+                                                changed = true;
+                                            }
                                         }
                                     });
                                 }
+                            }
+                            const ovRaw = await ContentlyKVStore.get(accKey(accountId, 'album_overrides'));
+                            if (ovRaw) {
+                                try {
+                                    const parsedOv = JSON.parse(ovRaw);
+                                    if (parsedOv && typeof parsedOv === 'object') {
+                                        if (!state.albumOverrides || typeof state.albumOverrides !== 'object') state.albumOverrides = {};
+                                        Object.keys(parsedOv).forEach(function (k) {
+                                            const fullOv = parsedOv[k];
+                                            if (!fullOv || typeof fullOv !== 'object') return;
+                                            const curOv = state.albumOverrides[k] || {};
+                                            if (!curOv.coverThumb && fullOv.coverThumb) {
+                                                state.albumOverrides[k] = Object.assign({}, fullOv, curOv, { coverThumb: fullOv.coverThumb });
+                                                changed = true;
+                                            }
+                                            if (!curOv.coverMediaId && fullOv.coverMediaId) {
+                                                state.albumOverrides[k] = Object.assign({}, state.albumOverrides[k] || curOv, { coverMediaId: fullOv.coverMediaId });
+                                                changed = true;
+                                            }
+                                        });
+                                    }
+                                } catch (e) {}
                             }
                             const avatarRaw = await ContentlyKVStore.get(accKey(accountId, 'rider_avatar'));
                             if (avatarRaw && !state.riderAvatar) {
@@ -6497,6 +6512,7 @@
                     safeSet(accKey(state.activeAccountId, 'rations'), state.rations);
                     safeSet(accKey(state.activeAccountId, 'horse_rations'), JSON.stringify(state.horseRations || {}));
                     safeSet(accKey(state.activeAccountId, 'contacts'), state.contacts);
+                    safeSet(accKey(state.activeAccountId, 'local_modified_at'), String(Date.now()));
                     scheduleAccountCloudPush();
                 }
 
@@ -6548,6 +6564,35 @@
                             }
                         }
 
+                        // Déplace les couvertures d'albums vers la sous-collection /media pour ne jamais saturer le doc principal (1 Mo)
+                        const lightAlbumOverrides = {};
+                        Object.keys(state.albumOverrides || {}).forEach(function (k) {
+                            const ov = state.albumOverrides[k];
+                            if (!ov || typeof ov !== 'object') return;
+                            const copy = Object.assign({}, ov);
+                            if (copy.coverThumb && copy.coverThumb.length > 100) {
+                                const mKey = 'alb_cov_' + k;
+                                copy.hasCloudCover = true;
+                                if (syncedMediaCache[mKey] !== copy.coverThumb) {
+                                    mediaToWrite.push({ key: mKey, data: copy.coverThumb });
+                                }
+                                copy.coverThumb = '';
+                            }
+                            lightAlbumOverrides[k] = copy;
+                        });
+                        const lightAlbumCustomCats = (state.albumCustomCategories || []).map(function (c) {
+                            const copy = Object.assign({}, c);
+                            if (copy.coverThumb && copy.coverThumb.length > 100) {
+                                const mKey = 'alb_cov_' + copy.id;
+                                copy.hasCloudCover = true;
+                                if (syncedMediaCache[mKey] !== copy.coverThumb) {
+                                    mediaToWrite.push({ key: mKey, data: copy.coverThumb });
+                                }
+                                copy.coverThumb = '';
+                            }
+                            return copy;
+                        });
+
                         const docPayload = {
                             updatedAt: Date.now(),
                             writerId: clientInstanceId,
@@ -6574,12 +6619,12 @@
                             favoriteExercises: state.favoriteExercises || [],
                             horseTrainingProfiles: state.horseTrainingProfiles || {},
                             exerciseLogs: (state.exerciseLogs || []).map(function (lg) {
-                                return Object.assign({}, lg, { thumbDataUrl: lg.thumbDataUrl && lg.thumbDataUrl.length < 35000 ? lg.thumbDataUrl : '' });
+                                return Object.assign({}, lg, { thumbDataUrl: lg.thumbDataUrl && lg.thumbDataUrl.length < 18000 ? lg.thumbDataUrl : '' });
                             }),
                             trainingGoals: state.trainingGoals || [],
                             weeklyPrograms: state.weeklyPrograms || {},
                             salonGroups: (state.salonGroups || []).map(function (g) {
-                                return Object.assign({}, g, { photo: g.photo && g.photo.length < 25000 ? g.photo : '' });
+                                return Object.assign({}, g, { photo: g.photo && g.photo.length < 18000 ? g.photo : '' });
                             }),
                             checklist: state.checklist,
                             quickNotes: state.quickNotes || [],
@@ -6591,7 +6636,7 @@
                                         if (!cl || !cl.result || !cl.result.photoThumb) return cl;
                                         return Object.assign({}, cl, {
                                             result: Object.assign({}, cl.result, {
-                                                photoThumb: cl.result.photoThumb.length < 28000 ? cl.result.photoThumb : ''
+                                                photoThumb: cl.result.photoThumb.length < 18000 ? cl.result.photoThumb : ''
                                             })
                                         });
                                     })
@@ -6606,21 +6651,21 @@
                             healthCares: state.healthCares,
                             healthDocs: state.healthDocs,
                             healthWeights: state.healthWeights.map(function (w) {
-                                return Object.assign({}, w, { thumbDataUrl: w.thumbDataUrl && w.thumbDataUrl.length < 35000 ? w.thumbDataUrl : '' });
+                                return Object.assign({}, w, { thumbDataUrl: w.thumbDataUrl && w.thumbDataUrl.length < 18000 ? w.thumbDataUrl : '' });
                             }),
-                            albumCustomCategories: state.albumCustomCategories,
-                            albumOverrides: state.albumOverrides || {},
+                            albumCustomCategories: lightAlbumCustomCats,
+                            albumOverrides: lightAlbumOverrides,
                             albumFolders: state.albumFolders || [],
                             albumItems: state.albumItems.map(function (it) {
-                                return Object.assign({}, it, { thumbDataUrl: it.thumbDataUrl && it.thumbDataUrl.length < 48000 ? it.thumbDataUrl : '' });
+                                return Object.assign({}, it, { thumbDataUrl: it.thumbDataUrl && it.thumbDataUrl.length < 16000 ? it.thumbDataUrl : '' });
                             }),
                             horseMilestones: state.horseMilestones.map(function (ms) {
-                                return Object.assign({}, ms, { thumbDataUrl: ms.thumbDataUrl && ms.thumbDataUrl.length < 42000 ? ms.thumbDataUrl : '' });
+                                return Object.assign({}, ms, { thumbDataUrl: ms.thumbDataUrl && ms.thumbDataUrl.length < 18000 ? ms.thumbDataUrl : '' });
                             }),
                             beforeAfterItems: (state.beforeAfterItems || []).map(function (ba) {
                                 return Object.assign({}, ba, {
-                                    beforeThumb: ba.beforeThumb && ba.beforeThumb.length < 40000 ? ba.beforeThumb : '',
-                                    afterThumb: ba.afterThumb && ba.afterThumb.length < 40000 ? ba.afterThumb : ''
+                                    beforeThumb: ba.beforeThumb && ba.beforeThumb.length < 18000 ? ba.beforeThumb : '',
+                                    afterThumb: ba.afterThumb && ba.afterThumb.length < 18000 ? ba.afterThumb : ''
                                 });
                             }),
                             rations: state.rations,
@@ -6629,7 +6674,27 @@
                             waContacts: state.waContacts
                         };
 
+                        // Garde-fou anti-saturation Firestore (limite 1 Mo) : si le doc dépasse 680 Ko, on allège les vignettes Cloud uniquement (les originaux HD restent en local dans IndexedDB)
+                        if (JSON.stringify(docPayload).length > 680000) {
+                            docPayload.albumItems = docPayload.albumItems.map(function (it) { return Object.assign({}, it, { thumbDataUrl: '' }); });
+                            docPayload.beforeAfterItems = docPayload.beforeAfterItems.map(function (ba) { return Object.assign({}, ba, { beforeThumb: '', afterThumb: '' }); });
+                            docPayload.horseMilestones = docPayload.horseMilestones.map(function (ms) { return Object.assign({}, ms, { thumbDataUrl: '' }); });
+                            docPayload.healthWeights = docPayload.healthWeights.map(function (w) { return Object.assign({}, w, { thumbDataUrl: '' }); });
+                            docPayload.exerciseLogs = docPayload.exerciseLogs.map(function (lg) { return Object.assign({}, lg, { thumbDataUrl: '' }); });
+                            docPayload.competitions = docPayload.competitions.map(function (c) {
+                                if (!c || !Array.isArray(c.classes)) return c;
+                                return Object.assign({}, c, {
+                                    classes: c.classes.map(function (cl) {
+                                        return (cl && cl.result && cl.result.photoThumb)
+                                            ? Object.assign({}, cl, { result: Object.assign({}, cl.result, { photoThumb: '' }) })
+                                            : cl;
+                                    })
+                                });
+                            });
+                        }
+
                         await fbDb.collection('users').doc(uid).set(docPayload, { merge: true });
+                        if (state.activeAccountId) safeSet(accKey(state.activeAccountId, 'local_modified_at'), String(docPayload.updatedAt));
                         if (typeof syncAnonymousStats === 'function') syncAnonymousStats();
 
                         for (let i = 0; i < mediaToWrite.length; i++) {
@@ -6679,22 +6744,74 @@
                             safeSet(GLOBAL_KEYS.CUSTOM_APPEARANCE, JSON.stringify(state.customAppearance));
                             if (typeof applyCustomAppearanceOverrides === 'function') applyCustomAppearanceOverrides();
                         }
-                        if (Array.isArray(data.competitions)) state.competitions = data.competitions;
-                        if (Array.isArray(data.compSeasons)) state.compSeasons = data.compSeasons;
+                        const localModAt = state.activeAccountId ? (Number(safeGet(accKey(state.activeAccountId, 'local_modified_at'), '0')) || 0) : 0;
+                        const cloudIsOlder = localModAt > 0 && Number(data.updatedAt || 0) < localModAt;
+                        const preserveLocalField = function (cloudArr, localArr, fields) {
+                            const localById = new Map((localArr || []).map(function (x) { return [x && x.id, x]; }));
+                            const merged = (cloudArr || []).map(function (cItem) {
+                                const loc = cItem && localById.get(cItem.id);
+                                if (!loc) return cItem;
+                                const out = Object.assign({}, cItem);
+                                (fields || []).forEach(function (f) {
+                                    if (!out[f] && loc[f]) out[f] = loc[f];
+                                });
+                                return out;
+                            });
+                            if (cloudIsOlder) {
+                                const seenIds = new Set(merged.map(function (x) { return x && x.id; }));
+                                (localArr || []).forEach(function (loc) {
+                                    if (loc && loc.id && !seenIds.has(loc.id)) merged.unshift(loc);
+                                });
+                            }
+                            return merged;
+                        };
+                        if (Array.isArray(data.competitions)) state.competitions = cloudIsOlder ? mergeById(data.competitions, state.competitions || []) : data.competitions;
+                        if (Array.isArray(data.compSeasons)) state.compSeasons = cloudIsOlder ? mergeById(data.compSeasons, state.compSeasons || []) : data.compSeasons;
                         if (Array.isArray(data.compChecklist)) state.compChecklist = data.compChecklist;
                         if (data.compChecklistChecks && typeof data.compChecklistChecks === 'object') state.compChecklistChecks = Object.assign({}, data.compChecklistChecks);
                         if (data.dashboardLayout && typeof data.dashboardLayout === 'object') state.dashboardLayout = data.dashboardLayout;
                         if (typeof data.monthlyBudgetGoal === 'number') state.monthlyBudgetGoal = data.monthlyBudgetGoal;
                         if (data.healthProfiles && typeof data.healthProfiles === 'object') state.healthProfiles = data.healthProfiles;
-                        if (Array.isArray(data.healthCares)) state.healthCares = data.healthCares;
-                        if (Array.isArray(data.healthDocs)) state.healthDocs = data.healthDocs;
-                        if (Array.isArray(data.healthWeights)) state.healthWeights = data.healthWeights;
-                        if (Array.isArray(data.albumCustomCategories)) state.albumCustomCategories = data.albumCustomCategories;
-                        if (data.albumOverrides && typeof data.albumOverrides === 'object') state.albumOverrides = Object.assign({}, data.albumOverrides);
-                        if (Array.isArray(data.albumFolders)) state.albumFolders = data.albumFolders;
-                        if (Array.isArray(data.albumItems)) state.albumItems = data.albumItems;
-                        if (Array.isArray(data.horseMilestones)) state.horseMilestones = data.horseMilestones;
-                        if (Array.isArray(data.beforeAfterItems)) state.beforeAfterItems = data.beforeAfterItems;
+                        if (Array.isArray(data.healthCares)) state.healthCares = cloudIsOlder ? mergeById(data.healthCares, state.healthCares || []) : data.healthCares;
+                        if (Array.isArray(data.healthDocs)) state.healthDocs = cloudIsOlder ? mergeById(data.healthDocs, state.healthDocs || []) : data.healthDocs;
+                        if (Array.isArray(data.healthWeights)) state.healthWeights = preserveLocalField(data.healthWeights, state.healthWeights, ['thumbDataUrl']);
+                        if (Array.isArray(data.albumCustomCategories)) {
+                            const restoredCats = data.albumCustomCategories.map(function (c) {
+                                const copy = Object.assign({}, c);
+                                const mKey = 'alb_cov_' + copy.id;
+                                if (!copy.coverThumb && mediaMap && mediaMap[mKey]) copy.coverThumb = mediaMap[mKey];
+                                else if (!copy.coverThumb && syncedMediaCache[mKey]) copy.coverThumb = syncedMediaCache[mKey];
+                                return copy;
+                            });
+                            state.albumCustomCategories = preserveLocalField(restoredCats, state.albumCustomCategories, ['coverThumb', 'coverMediaId']);
+                        }
+                        if (data.albumOverrides && typeof data.albumOverrides === 'object') {
+                            const prevOv = state.albumOverrides || {};
+                            const nextOv = {};
+                            Object.keys(data.albumOverrides).forEach(function (k) {
+                                const cOv = Object.assign({}, data.albumOverrides[k] || {});
+                                const lOv = prevOv[k] || {};
+                                const mKey = 'alb_cov_' + k;
+                                if (!cOv.coverThumb && mediaMap && mediaMap[mKey]) cOv.coverThumb = mediaMap[mKey];
+                                else if (!cOv.coverThumb && syncedMediaCache[mKey]) cOv.coverThumb = syncedMediaCache[mKey];
+                                if (!cOv.coverThumb && lOv.coverThumb && cOv.hasCloudCover !== false) cOv.coverThumb = lOv.coverThumb;
+                                if (!cOv.coverMediaId && lOv.coverMediaId) cOv.coverMediaId = lOv.coverMediaId;
+                                nextOv[k] = cloudIsOlder ? Object.assign({}, cOv, lOv) : cOv;
+                            });
+                            if (cloudIsOlder) {
+                                Object.keys(prevOv).forEach(function (k) {
+                                    if (!nextOv[k]) nextOv[k] = prevOv[k];
+                                });
+                            }
+                            state.albumOverrides = nextOv;
+                        }
+                        if (Array.isArray(data.albumFolders)) state.albumFolders = cloudIsOlder ? mergeById(data.albumFolders, state.albumFolders || []) : data.albumFolders;
+                        if (Array.isArray(data.albumItems)) state.albumItems = preserveLocalField(data.albumItems, state.albumItems, ['thumbDataUrl', 'mediaId']);
+                        if (Array.isArray(data.horseMilestones)) state.horseMilestones = preserveLocalField(data.horseMilestones, state.horseMilestones, ['thumbDataUrl', 'mediaId']);
+                        if (Array.isArray(data.beforeAfterItems)) state.beforeAfterItems = preserveLocalField(data.beforeAfterItems, state.beforeAfterItems, ['beforeThumb', 'afterThumb', 'beforeMediaId', 'afterMediaId']);
+                        if (cloudIsOlder) {
+                            setTimeout(function () { if (typeof scheduleAccountCloudPush === 'function') scheduleAccountCloudPush(); }, 400);
+                        }
                         if (data.notifPrefs && typeof data.notifPrefs === 'object') {
                             state.notifPrefs = mergeNotifPrefs(data.notifPrefs);
                             safeSet(GLOBAL_KEYS.NOTIF_PREFS, JSON.stringify(state.notifPrefs));
@@ -6770,7 +6887,15 @@
                     safeSet(accKey(state.activeAccountId, 'rations'), state.rations);
                     safeSet(accKey(state.activeAccountId, 'horse_rations'), JSON.stringify(state.horseRations || {}));
                     safeSet(accKey(state.activeAccountId, 'contacts'), state.contacts);
+                    safeSet(accKey(state.activeAccountId, 'album_custom_cats'), JSON.stringify(state.albumCustomCategories || []));
+                    safeSet(accKey(state.activeAccountId, 'album_overrides'), JSON.stringify(state.albumOverrides || {}));
                     safeSet(accKey(state.activeAccountId, 'album_folders'), JSON.stringify(state.albumFolders || []));
+                    safeSet(accKey(state.activeAccountId, 'album_items'), JSON.stringify(state.albumItems || []));
+                    safeSet(accKey(state.activeAccountId, 'horse_milestones'), JSON.stringify(state.horseMilestones || []));
+                    safeSet(accKey(state.activeAccountId, 'before_after_items'), JSON.stringify(state.beforeAfterItems || []));
+                    safeSet(accKey(state.activeAccountId, 'competitions'), JSON.stringify(state.competitions || []));
+                    safeSet(accKey(state.activeAccountId, 'comp_seasons'), JSON.stringify(state.compSeasons || []));
+                    safeSet(accKey(state.activeAccountId, 'health_cares'), JSON.stringify(state.healthCares || []));
                     safeSet(accKey(state.activeAccountId, 'comp_checklist_checks'), JSON.stringify(state.compChecklistChecks || {}));
                 }
 
@@ -22755,26 +22880,42 @@
                             icon: o.icon || a.icon,
                             color: o.color || getModuleColor(a.colorKey, a.fallback),
                             coverThumb: o.coverThumb || '',
+                            coverMediaId: o.coverMediaId || '',
                             isCustom: false
                         };
                     });
-                    const customs = (state.albumCustomCategories || []).filter(function (c) {
-                        return !hid || hid === 'all' || !c.horseId || c.horseId === hid;
-                    }).map(function (c) {
-                        return { key: c.id, name: c.name, icon: c.icon || '✨', color: c.color || '#C08497', coverThumb: c.coverThumb || '', isCustom: true };
+                    // Tous les albums personnalisés restent toujours visibles quel que soit le filtre cheval
+                    const customs = (state.albumCustomCategories || []).map(function (c) {
+                        return {
+                            key: c.id,
+                            name: c.name,
+                            icon: c.icon || '✨',
+                            color: c.color || '#C08497',
+                            coverThumb: c.coverThumb || '',
+                            coverMediaId: c.coverMediaId || '',
+                            isCustom: true
+                        };
                     });
                     return defs.concat(customs);
                 }
 
-                function setAlbumCoverThumb(albumKey, dataUrl) {
+                function setAlbumCoverThumb(albumKey, dataUrl, coverMediaId) {
                     if (!albumKey) return;
                     const isDefault = DEFAULT_ALBUMS.some(function (d) { return d.key === albumKey; });
+                    const covVal = dataUrl || '';
+                    const covMid = coverMediaId || '';
                     if (isDefault) {
                         if (!state.albumOverrides || typeof state.albumOverrides !== 'object') state.albumOverrides = {};
-                        state.albumOverrides[albumKey] = Object.assign({}, state.albumOverrides[albumKey] || {}, { coverThumb: dataUrl || '' });
+                        state.albumOverrides[albumKey] = Object.assign({}, state.albumOverrides[albumKey] || {}, {
+                            coverThumb: covVal,
+                            coverMediaId: covMid,
+                            hasCloudCover: Boolean(covVal)
+                        });
                     } else {
                         state.albumCustomCategories = (state.albumCustomCategories || []).map(function (c) {
-                            return c.id === albumKey ? Object.assign({}, c, { coverThumb: dataUrl || '' }) : c;
+                            return c.id === albumKey
+                                ? Object.assign({}, c, { coverThumb: covVal, coverMediaId: covMid, hasCloudCover: Boolean(covVal) })
+                                : c;
                         });
                     }
                     savePersonalLocal();
@@ -23207,11 +23348,20 @@
                     if (!files.length) return 0;
                     const o = opts || {};
                     if (!Array.isArray(state.albumItems)) state.albumItems = [];
+                    const withTimeout = function (promise, ms) {
+                        return Promise.race([
+                            promise,
+                            new Promise(function (resolve) { setTimeout(function () { resolve(''); }, ms); })
+                        ]);
+                    };
                     let added = 0;
                     for (let i = 0; i < files.length; i++) {
                         try {
                             const file = files[i];
                             if (!file) continue;
+                            if (typeof o.onProgress === 'function') {
+                                try { o.onProgress(i + 1, files.length); } catch (_) {}
+                            }
                             const isVid = String(file.type || '').startsWith('video/') || /\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(file.name || '');
                             const mId = 'alb_' + Date.now() + '_' + i + '_' + Math.floor(Math.random() * 9999);
                             try { await ContentlyMediaStore.save('media', mId, file); } catch (saveErr) {}
@@ -23223,13 +23373,13 @@
                             let thumb = '';
                             try {
                                 if (!isVid) {
-                                    thumb = await compressImageFile(file, 680, 0.85);
+                                    thumb = await withTimeout(compressImageFile(file, 680, 0.85), 4500);
                                 } else {
-                                    thumb = await extractVideoThumbDataUrl(file, 600);
+                                    thumb = await withTimeout(extractVideoThumbDataUrl(file, 600), 4500);
                                 }
                             } catch (thumbErr) { thumb = ''; }
                             if (thumb && thumb.length > 150000) {
-                                try { thumb = await compressImageFile(file, 520, 0.78); } catch (_) { thumb = ''; }
+                                try { thumb = await withTimeout(compressImageFile(file, 520, 0.78), 3000); } catch (_) { thumb = ''; }
                             }
                             state.albumItems.unshift({
                                 id: mId,
@@ -23248,9 +23398,10 @@
                                 createdAt: Date.now() + i
                             });
                             added += 1;
+                            // Sauvegarde progressive à chaque fichier pour ne jamais rien perdre en cours de lot sur iPhone
+                            savePersonalLocal();
                         } catch (fileErr) {}
                     }
-                    savePersonalLocal();
                     return added;
                 }
 
@@ -23348,7 +23499,8 @@
                     grid.innerHTML = '';
                     albums.forEach(function (alb) {
                         const cnt = (state.albumItems || []).filter(function (it) { return it.albumKey === alb.key; }).length;
-                        const cov = alb.coverThumb || ((state.albumItems || []).find(function (it) { return it.albumKey === alb.key && it.thumbDataUrl; }) || {}).thumbDataUrl || '';
+                        const cachedCov = alb.coverMediaId ? albumLiveBlobUrlCache.get(alb.coverMediaId) : null;
+                        const cov = (cachedCov && cachedCov.url) || alb.coverThumb || ((state.albumItems || []).find(function (it) { return it.albumKey === alb.key && it.thumbDataUrl; }) || {}).thumbDataUrl || '';
                         const active = alb.key === resolved;
                         const btn = document.createElement('button');
                         btn.type = 'button';
@@ -23421,6 +23573,7 @@
                 }
 
                 function openAlbumUploadModal() {
+                    if (typeof pendingAlbumUploadFiles !== 'undefined') pendingAlbumUploadFiles = [];
                     const hSel = document.getElementById('au-horse');
                     hSel.innerHTML = `<option value="">Général (tous)</option>` + state.horses.map(function (h) {
                         return `<option value="${escapeHtml(h.id)}">${escapeHtml(h.name)}</option>`;
@@ -23494,19 +23647,31 @@
                     showUndo(`Album « ${name} » créé et sélectionné ✓`, null);
                 });
 
-                document.getElementById('btn-open-upload-media').addEventListener('click', openAlbumUploadModal);
-                document.getElementById('btn-close-album-upload').addEventListener('click', function () { closeModalEl(albumUploadModal); });
+                let pendingAlbumUploadFiles = [];
+                let pendingAlbumCoverMediaId = '';
+                let pendingAlbumCoverPromise = null;
+
+                document.getElementById('btn-open-upload-media').addEventListener('click', function () {
+                    pendingAlbumUploadFiles = [];
+                    openAlbumUploadModal();
+                });
+                document.getElementById('btn-close-album-upload').addEventListener('click', function () {
+                    pendingAlbumUploadFiles = [];
+                    closeModalEl(albumUploadModal);
+                });
                 document.getElementById('album-files-input').addEventListener('change', function (e) {
-                    const n = e.target.files ? e.target.files.length : 0;
+                    pendingAlbumUploadFiles = Array.from((e.target && e.target.files) || []);
+                    const n = pendingAlbumUploadFiles.length;
                     document.getElementById('album-files-count').textContent = n ? `${n} fichier${n > 1 ? 's' : ''} sélectionné${n > 1 ? 's' : ''} ✓` : 'Aucun fichier sélectionné';
                 });
                 document.getElementById('album-upload-form').addEventListener('submit', async function (e) {
                     e.preventDefault();
-                    const files = document.getElementById('album-files-input').files;
-                    if (!files || !files.length) { showUndo('Sélectionne au moins une photo ou vidéo', null); return; }
+                    const inputFiles = Array.from((document.getElementById('album-files-input') && document.getElementById('album-files-input').files) || []);
+                    const filesToSave = pendingAlbumUploadFiles.length ? pendingAlbumUploadFiles.slice() : inputFiles;
+                    if (!filesToSave.length) { showUndo('Sélectionne au moins une photo ou vidéo', null); return; }
                     const btn = document.getElementById('btn-submit-album-upload');
                     btn.disabled = true;
-                    btn.textContent = '⏳ Enregistrement...';
+                    btn.textContent = `⏳ Enregistrement (0/${filesToSave.length})...`;
                     try {
                         const chosenCompId = document.getElementById('au-comp-select') ? document.getElementById('au-comp-select').value : '';
                         const chosenComp = chosenCompId ? (state.competitions || []).find(function (c) { return c.id === chosenCompId; }) : null;
@@ -23514,15 +23679,20 @@
                         const chosenAlbKey = document.getElementById('au-album').value || 'souvenirs';
                         const chosenFolderId = document.getElementById('au-folder') ? document.getElementById('au-folder').value : '';
                         const finalAlbumKey = (!chosenFolderId && chosenComp) ? 'concours' : chosenAlbKey;
-                        const count = await importAlbumMediaFiles(files, {
+                        const count = await importAlbumMediaFiles(filesToSave, {
                             horseId: document.getElementById('au-horse').value,
                             albumKey: finalAlbumKey,
                             folderId: chosenFolderId,
                             title: rawTitle || (chosenComp ? chosenComp.name : ''),
                             description: document.getElementById('au-desc').value.trim(),
                             date: document.getElementById('au-date').value || (chosenComp && chosenComp.startDate) || toISO(new Date()),
-                            linkedCompId: chosenComp ? chosenComp.id : ''
+                            linkedCompId: chosenComp ? chosenComp.id : '',
+                            onProgress: function (cur, tot) {
+                                btn.textContent = `⏳ Enregistrement (${cur}/${tot})...`;
+                            }
                         });
+                        pendingAlbumUploadFiles = [];
+                        document.getElementById('album-files-input').value = '';
                         const destLabel = getFolderDisplayLabel(finalAlbumKey, chosenFolderId);
                         closeModalEl(albumUploadModal);
                         renderApp();
@@ -23537,22 +23707,38 @@
                     const prev = document.getElementById('ac-cover-preview');
                     const clearBtn = document.getElementById('btn-ac-clear-cover');
                     if (!prev) return;
-                    if (pendingAlbumCoverDataUrl) {
-                        prev.innerHTML = `<img src="${pendingAlbumCoverDataUrl}" alt="Couverture" class="w-full h-full object-cover">`;
+                    const cachedCover = pendingAlbumCoverMediaId ? albumLiveBlobUrlCache.get(pendingAlbumCoverMediaId) : null;
+                    const showSrc = (cachedCover && cachedCover.url) || pendingAlbumCoverDataUrl;
+                    if (showSrc) {
+                        prev.innerHTML = `<img src="${showSrc}" alt="Couverture" class="w-full h-full object-cover">`;
                         if (clearBtn) clearBtn.classList.remove('hidden');
                     } else {
                         prev.textContent = iconStr || '✨';
                         if (clearBtn) clearBtn.classList.add('hidden');
                     }
                 }
-                document.getElementById('ac-cover-file').addEventListener('change', async function (e) {
+                document.getElementById('ac-cover-file').addEventListener('change', function (e) {
                     const f = e.target.files && e.target.files[0];
                     if (!f) return;
-                    pendingAlbumCoverDataUrl = await compressImageFile(f, 480, 0.78);
-                    refreshAlbumCatCoverPreview(document.getElementById('ac-icon').value);
+                    const covMid = 'alb_cov_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+                    pendingAlbumCoverMediaId = covMid;
+                    try {
+                        const liveUrl = URL.createObjectURL(f);
+                        albumLiveBlobUrlCache.set(covMid, { url: liveUrl, isVideo: false });
+                        refreshAlbumCatCoverPreview(document.getElementById('ac-icon').value);
+                    } catch (_) {}
+                    pendingAlbumCoverPromise = (async function () {
+                        try { await ContentlyMediaStore.save('media', covMid, f); } catch (_) {}
+                        try {
+                            pendingAlbumCoverDataUrl = await compressImageFile(f, 520, 0.80);
+                        } catch (_) {}
+                        refreshAlbumCatCoverPreview(document.getElementById('ac-icon').value);
+                    })();
                 });
                 document.getElementById('btn-ac-clear-cover').addEventListener('click', function () {
                     pendingAlbumCoverDataUrl = '';
+                    pendingAlbumCoverMediaId = '';
+                    pendingAlbumCoverPromise = null;
                     document.getElementById('ac-cover-file').value = '';
                     refreshAlbumCatCoverPreview(document.getElementById('ac-icon').value);
                 });
@@ -23569,6 +23755,8 @@
                     document.getElementById('ac-color').value = isEdit && /^#[0-9a-f]{6}$/i.test(albumToEdit.color || '') ? albumToEdit.color : '#C08497';
                     document.getElementById('ac-cover-file').value = '';
                     pendingAlbumCoverDataUrl = isEdit ? (albumToEdit.coverThumb || '') : '';
+                    pendingAlbumCoverMediaId = isEdit ? (albumToEdit.coverMediaId || '') : '';
+                    pendingAlbumCoverPromise = null;
                     refreshAlbumCatCoverPreview(targetIcon);
                     document.getElementById('btn-delete-album-cat').classList.toggle('hidden', !isEdit);
                     openModalEl(albumCatModal);
@@ -23643,22 +23831,38 @@
                     showUndo('Albums par défaut restaurés ✓', null);
                 });
 
-                document.getElementById('album-cat-form').addEventListener('submit', function (e) {
+                document.getElementById('album-cat-form').addEventListener('submit', async function (e) {
                     e.preventDefault();
+                    if (pendingAlbumCoverPromise) {
+                        try { await pendingAlbumCoverPromise; } catch (_) {}
+                        pendingAlbumCoverPromise = null;
+                    }
                     const editKey = document.getElementById('ac-edit-key').value;
                     const name = document.getElementById('ac-name').value.trim();
                     if (!name) return;
                     const icon = document.getElementById('ac-icon').value || '✨';
                     const color = document.getElementById('ac-color').value || '#C08497';
+                    const covThumb = pendingAlbumCoverDataUrl || '';
+                    const covMid = pendingAlbumCoverMediaId || '';
 
                     if (editKey) {
                         const isDefault = DEFAULT_ALBUMS.some(function (d) { return d.key === editKey; });
                         if (isDefault) {
                             if (!state.albumOverrides || typeof state.albumOverrides !== 'object') state.albumOverrides = {};
-                            state.albumOverrides[editKey] = Object.assign({}, state.albumOverrides[editKey] || {}, { name: name, icon: icon, color: color, coverThumb: pendingAlbumCoverDataUrl || '', deleted: false });
+                            state.albumOverrides[editKey] = Object.assign({}, state.albumOverrides[editKey] || {}, {
+                                name: name,
+                                icon: icon,
+                                color: color,
+                                coverThumb: covThumb,
+                                coverMediaId: covMid,
+                                hasCloudCover: Boolean(covThumb),
+                                deleted: false
+                            });
                         } else {
                             state.albumCustomCategories = (state.albumCustomCategories || []).map(function (c) {
-                                return c.id === editKey ? Object.assign({}, c, { name: name, icon: icon, color: color, coverThumb: pendingAlbumCoverDataUrl || '' }) : c;
+                                return c.id === editKey
+                                    ? Object.assign({}, c, { name: name, icon: icon, color: color, coverThumb: covThumb, coverMediaId: covMid, hasCloudCover: Boolean(covThumb) })
+                                    : c;
                             });
                         }
                         savePersonalLocal();
@@ -23668,11 +23872,13 @@
                     } else {
                         const newCat = {
                             id: 'albcat_' + Date.now(),
-                            horseId: state.albumsHorseId !== 'all' ? state.albumsHorseId : '',
+                            horseId: '',
                             name: name,
                             icon: icon,
                             color: color,
-                            coverThumb: pendingAlbumCoverDataUrl || ''
+                            coverThumb: covThumb,
+                            coverMediaId: covMid,
+                            hasCloudCover: Boolean(covThumb)
                         };
                         state.albumCustomCategories.push(newCat);
                         state.activeAlbumKey = newCat.id;
@@ -23834,14 +24040,27 @@
                 });
                 const btnLbSetCover = document.getElementById('btn-lb-set-cover');
                 if (btnLbSetCover) {
-                    btnLbSetCover.addEventListener('click', function () {
+                    btnLbSetCover.addEventListener('click', async function () {
                         const item = state.albumItems.find(function (x) { return x.id === lbIds[lbIndex]; });
-                        if (!item || !item.thumbDataUrl) { showUndo('Choisis une photo pour la définir en couverture', null); return; }
+                        if (!item) { showUndo('Choisis une photo pour la définir en couverture', null); return; }
+                        let covThumb = item.thumbDataUrl || '';
+                        if (!covThumb && item.mediaId) {
+                            try {
+                                const blob = await ContentlyMediaStore.get('media', item.mediaId);
+                                if (blob && !String(blob.type || '').startsWith('video/')) {
+                                    covThumb = await compressImageFile(blob, 520, 0.80);
+                                }
+                            } catch (_) {}
+                        }
+                        if (!covThumb && !item.mediaId) {
+                            showUndo('Choisis une photo pour la définir en couverture', null);
+                            return;
+                        }
                         const parsedDest = parseAlbumFolderTarget(document.getElementById('lb-move-album').value, item.albumKey || 'souvenirs');
                         const albKey = parsedDest.albumKey || item.albumKey || 'souvenirs';
-                        setAlbumCoverThumb(albKey, item.thumbDataUrl);
+                        setAlbumCoverThumb(albKey, covThumb, item.mediaType !== 'video' ? (item.mediaId || '') : '');
                         renderAlbums();
-                        showUndo(`Photo définie comme couverture de « ${getAlbumMeta(albKey).name} » ✓`, null);
+                        showUndo(`Couverture de « ${getAlbumMeta(albKey).name} » mise à jour ✓`, null);
                     });
                 }
                 document.getElementById('btn-lb-delete').addEventListener('click', function () {
@@ -24711,8 +24930,11 @@
                                 const albItems = horseFiltered.filter(function (it) { return it.albumKey === alb.key; });
                                 const albFoldersCnt = (state.albumFolders || []).filter(function (f) { return f.albumKey === alb.key; }).length;
                                 const autoCover = albItems.find(function (it) { return it.mediaType === 'photo' && (it.mediaId || it.thumbDataUrl); }) || albItems.find(function (it) { return it.thumbDataUrl || it.mediaId; }) || null;
-                                const coverSrc = alb.coverThumb || '';
-                                const hasVisualAlbCover = Boolean(coverSrc || autoCover);
+                                const customCoverObj = (alb.coverMediaId || alb.coverThumb)
+                                    ? { id: 'cov_' + alb.key, mediaId: alb.coverMediaId || '', thumbDataUrl: alb.coverThumb || '', mediaType: 'photo' }
+                                    : null;
+                                const activeCoverObj = customCoverObj || autoCover;
+                                const hasVisualAlbCover = Boolean(activeCoverObj);
                                 const subParts = [];
                                 if (albFoldersCnt) subParts.push(`${albFoldersCnt} dossier${albFoldersCnt > 1 ? 's' : ''}`);
                                 if (albItems.length) subParts.push(`${albItems.length} média${albItems.length > 1 ? 's' : ''}`);
@@ -24723,11 +24945,9 @@
                                 card.className = 'pressable liquid-card rounded-[24px] overflow-hidden text-left flex flex-col group cursor-pointer';
                                 card.innerHTML = `
                                     <div class="relative aspect-[4/3] w-full overflow-hidden flex items-center justify-center" style="background:linear-gradient(135deg, ${escapeHtml(alb.color)}33 0%, ${escapeHtml(alb.color)}14 100%)">
-                                        ${coverSrc
-                                            ? `<img src="${coverSrc}" alt="${escapeHtml(alb.name)}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"><div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none"></div>`
-                                            : (autoCover
-                                                ? `${renderMediaThumbSlotHtml(autoCover, alb.name, 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-105')}<div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none"></div>`
-                                                : `<div class="w-12 h-12 rounded-2xl liquid-pill flex items-center justify-center text-2xl shadow-sm">${alb.icon}</div>`)
+                                        ${activeCoverObj
+                                            ? `${renderMediaThumbSlotHtml(activeCoverObj, alb.name, 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-105')}<div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none"></div>`
+                                            : `<div class="w-12 h-12 rounded-2xl liquid-pill flex items-center justify-center text-2xl shadow-sm">${alb.icon}</div>`
                                         }
                                         <div class="absolute top-2 left-2 flex items-center gap-1 z-10">
                                             <button type="button" class="edit-alb-card-btn w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold backdrop-blur-md ${hasVisualAlbCover ? 'bg-black/45 text-white' : 'liquid-pill'}" title="Renommer / changer la couverture">✎</button>
@@ -25119,7 +25339,6 @@
                             });
                         }
                         hydrateVisibleAlbumThumbs();
-                        renderInlineComparePreview(horseFiltered);
                     } else if (sub === 'timeline') {
                         const entries = [];
                         const consumedAlbumIds = new Set();
