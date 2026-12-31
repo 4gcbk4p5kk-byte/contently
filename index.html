@@ -2824,42 +2824,6 @@
                     <div id="salon-quick-members-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1"></div>
                 </div>
 
-                <!-- 2. Barre Contacts WhatsApp EN HAUT (toujours visible sans scroller !) -->
-                <div id="salon-col-whatsapp" class="liquid-card rounded-[26px] px-4 py-3.5 flex flex-col gap-3">
-                    <div class="flex items-center justify-between gap-2 flex-wrap">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-8 h-8 rounded-xl bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-sm shrink-0">💬</span>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-xs sm:text-sm font-extrabold">Contacts WhatsApp</span>
-                                    <span id="wa-contacts-count" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300">0</span>
-                                </div>
-                                <p class="text-[10px] opacity-60 hidden sm:block">Écris en 1 clic à tes amis d'écurie, ton maréchal ou ton véto</p>
-                            </div>
-                        </div>
-                        <button type="button" id="btn-toggle-wa-form" class="h-8 px-3 rounded-full liquid-pill text-[11px] font-extrabold theme-text shrink-0 inline-flex items-center gap-1">+ Ajouter un contact</button>
-                    </div>
-
-                    <!-- Liste horizontale des contacts enregistrés (1 clic pour écrire) -->
-                    <div id="wa-contacts-list" class="flex flex-wrap items-center gap-1.5"></div>
-
-                    <!-- Formulaire compact d'ajout (dépliable en 1 clic) -->
-                    <form id="wa-contact-form" class="hidden flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-current/10">
-                        <input type="text" id="wa-contact-name" placeholder="Prénom (ex: Emma, Maréchal...)" class="flex-1 min-w-0 px-3.5 py-2 rounded-xl liquid-pill text-xs font-semibold focus:outline-none">
-                        <div class="flex gap-1.5 sm:w-auto">
-                            <select id="wa-contact-country" aria-label="Indicatif" class="w-24 shrink-0 px-2 py-2 rounded-xl liquid-pill text-xs font-bold focus:outline-none">
-                                <option value="32">🇧🇪 +32</option>
-                                <option value="33">🇫🇷 +33</option>
-                                <option value="41">🇨🇭 +41</option>
-                                <option value="352">🇱🇺 +352</option>
-                                <option value="">🌍 +</option>
-                            </select>
-                            <input type="tel" inputmode="tel" id="wa-contact-phone" placeholder="0470123456" class="flex-1 sm:w-40 min-w-0 px-3 py-2 rounded-xl liquid-pill text-xs font-mono focus:outline-none">
-                            <button type="submit" class="px-4 py-2 rounded-xl theme-bg theme-shadow text-xs font-extrabold shrink-0">Ajouter</button>
-                        </div>
-                    </form>
-                </div>
-
                 <!-- Sous-onglets iPhone / Tablette portrait (Chat | Activités & Sondages) -->
                 <div class="grid grid-cols-2 gap-1 p-1 rounded-full liquid-card lg:hidden">
                     <button type="button" id="salon-sub-chat" class="py-2 rounded-full text-xs font-extrabold theme-bg theme-shadow">💬 Discussion</button>
@@ -3835,10 +3799,6 @@
                 <button type="button" id="btn-close-wa-share" class="w-9 h-9 rounded-full liquid-pill flex items-center justify-center font-bold text-sm">✕</button>
             </div>
             <textarea id="wa-share-textarea" rows="5" class="w-full p-3.5 rounded-2xl liquid-pill text-sm leading-relaxed focus:outline-none resize-none"></textarea>
-            <div id="wa-share-contacts-box" class="flex flex-col gap-2">
-                <span class="text-[10px] font-bold uppercase tracking-wider opacity-65">Envoyer directement à un contact :</span>
-                <div id="wa-share-contacts-list" class="flex flex-wrap gap-1.5"></div>
-            </div>
             <div class="flex items-center gap-2 pt-1">
                 <button type="button" id="btn-wa-copy-only" class="px-4 py-3 rounded-2xl liquid-pill text-xs font-bold">Copier</button>
                 <a id="wa-share-open-any" href="https://wa.me/" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold text-center">Choisir dans WhatsApp ↗</a>
@@ -6880,7 +6840,15 @@
                 function isSameMember(a, b) {
                     if (!a || !b) return false;
                     if (a.uid && b.uid) return a.uid === b.uid;
-                    return Boolean(a.senderId && b.senderId && a.senderId === b.senderId);
+                    const sa = String(a.senderId || '').trim().toLowerCase();
+                    const sb = String(b.senderId || '').trim().toLowerCase();
+                    if (sa && sb && sa === sb) return true;
+                    const na = String(a.name || '').trim().toLowerCase();
+                    const nb = String(b.name || '').trim().toLowerCase();
+                    const pa = String(a.phone || '').replace(/\D/g, '').slice(-9);
+                    const pb = String(b.phone || '').replace(/\D/g, '').slice(-9);
+                    if (na && nb && na === nb && pa.length >= 8 && pa === pb) return true;
+                    return false;
                 }
 
                 function isMemberCurrentUser(m) {
@@ -6919,32 +6887,50 @@
 
                 function mergeSalonMembersFromDoc(d) {
                     const kicked = Array.isArray(state.kickedMembers) ? state.kickedMembers : [];
-                    const map = new Map();
+                    const list = [];
                     const addOne = function (m) {
                         if (!m || !m.senderId) return;
                         if (kicked.includes(m.senderId) || (m.uid && kicked.includes(m.uid))) return;
-                        const k = getMemberMapKey(m);
-                        const prev = map.get(k);
-                        if (!prev || (Number(m.updatedAt || m.lastActiveAt || 0) >= Number(prev.updatedAt || prev.lastActiveAt || 0))) {
-                            map.set(k, m);
+                        const idx = list.findIndex(function (x) { return isSameMember(x, m); });
+                        if (idx < 0) {
+                            list.push(m);
+                        } else {
+                            const prev = list[idx];
+                            const prevTs = Number(prev.updatedAt || prev.lastActiveAt || 0);
+                            const nextTs = Number(m.updatedAt || m.lastActiveAt || 0);
+                            const mergedUid = m.uid || prev.uid || '';
+                            if ((m.uid && !prev.uid) || nextTs >= prevTs) {
+                                list[idx] = Object.assign({}, prev, m, { uid: mergedUid });
+                            } else if (mergedUid && !prev.uid) {
+                                list[idx] = Object.assign({}, prev, { uid: mergedUid });
+                            }
                         }
                     };
-                    if (Array.isArray(d && d.members)) d.members.forEach(addOne);
                     if (d && d.membersMap && typeof d.membersMap === 'object') {
                         Object.values(d.membersMap).forEach(addOne);
                     }
-                    return Array.from(map.values());
+                    if (Array.isArray(d && d.members)) d.members.forEach(addOne);
+                    return list;
                 }
 
                 function syncCurrentMemberPresence() {
                     if (!state.groupCode) return;
                     const memberObj = buildCurrentMemberPayload();
                     if (state.kickedMembers.includes(memberObj.senderId) || (memberObj.uid && state.kickedMembers.includes(memberObj.uid))) return;
-                    const idx = state.salonMembers.findIndex(function (m) {
-                        return isSameMember(m, memberObj);
+                    let replaced = false;
+                    const nextMembers = [];
+                    (state.salonMembers || []).forEach(function (m) {
+                        if (isSameMember(m, memberObj)) {
+                            if (!replaced) {
+                                nextMembers.push(memberObj);
+                                replaced = true;
+                            }
+                        } else {
+                            nextMembers.push(m);
+                        }
                     });
-                    if (idx >= 0) state.salonMembers[idx] = memberObj;
-                    else state.salonMembers.push(memberObj);
+                    if (!replaced) nextMembers.push(memberObj);
+                    state.salonMembers = nextMembers;
                     saveRoomLocal();
                 }
 
@@ -7473,8 +7459,20 @@
                             if (d.groupMeta && typeof d.groupMeta === 'object') state.salonGroupMeta = Object.assign({}, state.salonGroupMeta || {}, d.groupMeta);
                             if (Array.isArray(d.kickedMembers)) state.kickedMembers = d.kickedMembers;
                             if (Array.isArray(d.removedMembers)) state.removedMembers = d.removedMembers;
-                            state.salonMembers = mergeSalonMembersFromDoc(d);
+                            const mergedMembers = mergeSalonMembersFromDoc(d);
+                            state.salonMembers = mergedMembers;
                             syncCurrentMemberPresence();
+                            const rawArr = Array.isArray(d.members) ? d.members : [];
+                            const needsLegacyHeal = rawArr.length !== mergedMembers.length || rawArr.some(function (oldM) {
+                                if (!oldM || !oldM.senderId) return true;
+                                if (!oldM.uid) {
+                                    return mergedMembers.some(function (nm) { return isSameMember(nm, oldM) && nm.uid; });
+                                }
+                                return false;
+                            });
+                            if (needsLegacyHeal && mergedMembers.length > 0) {
+                                salonRef.set({ members: mergedMembers }, { merge: true }).catch(function () {});
+                            }
                             saveRoomLocal();
                             renderPartage(false);
                         }, function () {
@@ -8713,17 +8711,6 @@
                 function refreshWaShareLinks() {
                     const txt = waShareTextarea.value;
                     waShareOpenAny.href = 'https://wa.me/?text=' + encodeURIComponent(txt);
-                    const box = document.getElementById('wa-share-contacts-box');
-                    const list = document.getElementById('wa-share-contacts-list');
-                    if (!state.waContacts.length) {
-                        box.classList.add('hidden');
-                        return;
-                    }
-                    box.classList.remove('hidden');
-                    list.innerHTML = state.waContacts.map(function (c) {
-                        const digits = toWhatsAppDigits(c.phone, c.country || state.riderCountry);
-                        return `<a href="https://wa.me/${encodeURIComponent(digits)}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold inline-flex items-center gap-1">${escapeHtml(c.name)} ↗</a>`;
-                    }).join('');
                 }
 
                 function openWaShareModal(title, messageText) {
@@ -11148,21 +11135,6 @@
                 });
                 document.getElementById('salon-sub-chat').addEventListener('click', function () { state.salonMobileSubTab = 'chat'; applySalonLayoutAndSubTabs(); });
                 document.getElementById('salon-sub-events').addEventListener('click', function () { state.salonMobileSubTab = 'events'; applySalonLayoutAndSubTabs(); });
-                const toggleWaFormBtn = document.getElementById('btn-toggle-wa-form');
-                if (toggleWaFormBtn) {
-                    toggleWaFormBtn.addEventListener('click', function () {
-                        const f = document.getElementById('wa-contact-form');
-                        if (!f) return;
-                        const opening = f.classList.contains('hidden');
-                        f.classList.toggle('hidden', !opening);
-                        f.classList.toggle('flex', opening);
-                        toggleWaFormBtn.textContent = opening ? '✕ Fermer' : '+ Ajouter un contact';
-                        if (opening) {
-                            const inp = document.getElementById('wa-contact-name');
-                            if (inp) inp.focus();
-                        }
-                    });
-                }
                 window.addEventListener('resize', function () {
                     if (state.activeTab === 'partage') applySalonLayoutAndSubTabs();
                     if (state.activeTab === 'planning') renderPlanning();
@@ -11174,8 +11146,7 @@
 
                 function openMemberProfileModal(member) {
                     if (!member) return;
-                    const myId = getCurrentSenderId();
-                    const isMe = member.senderId === myId;
+                    const isMe = isMemberCurrentUser(member);
                     const adminId = state.salonAdmins[state.groupCode] || '';
                     const isMainAdmin = Boolean(adminId && member.senderId === adminId);
                     const isCoAdmin = Array.isArray(state.salonCoAdmins) && state.salonCoAdmins.includes(member.senderId);
@@ -11386,8 +11357,6 @@
                                 const initial = (m.name || 'C').slice(0, 1).toUpperCase();
                                 const row = document.createElement('div');
                                 row.className = 'liquid-pill rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2';
-                                const digits = m.phone ? toWhatsAppDigits(m.phone, state.riderCountry) : '';
-                                const waInvite = digits ? `https://wa.me/${encodeURIComponent(digits)}?text=${encodeURIComponent(`Salut ${m.name} ! ${buildInviteMessage()}`)}` : '';
 
                                 row.innerHTML = `
                                     <button type="button" class="open-member-prof-btn flex items-center gap-2.5 min-w-0 text-left flex-1">
@@ -11406,7 +11375,6 @@
                                     </button>
                                     <div class="flex items-center gap-1 shrink-0">
                                         ${(!isMe && !isThisAdmin && canManage) ? `<button type="button" class="toggle-coadmin-btn px-2 py-1 rounded-full liquid-card text-[10px] font-bold" title="Promouvoir / Retirer Co-admin">${isCoAdm ? '− Admin' : '+ Admin'}</button>` : ''}
-                                        ${waInvite ? `<a href="${waInvite}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">WA</a>` : ''}
                                         ${(!isMe && canManage) ? `<button type="button" class="remove-member-btn px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-bold">Retirer</button>` : ''}
                                     </div>
                                 `;
@@ -11488,58 +11456,6 @@
                         });
                     }
                 }
-
-                function renderWaContacts() {
-                    const countEl = document.getElementById('wa-contacts-count');
-                    const listEl = document.getElementById('wa-contacts-list');
-                    if (!countEl || !listEl) return;
-                    countEl.textContent = String(state.waContacts.length);
-                    listEl.innerHTML = '';
-                    if (!state.waContacts.length) {
-                        listEl.innerHTML = `<p class="text-xs opacity-60">Ajoute tes amis d'écurie, ton maréchal ou ton véto pour leur écrire en 1 clic.</p>`;
-                        return;
-                    }
-                    state.waContacts.forEach(function (c) {
-                        const digits = toWhatsAppDigits(c.phone, c.country || state.riderCountry);
-                        const inviteMsg = `Salut ${c.name} ! ${buildInviteMessage()}`;
-                        const pill = document.createElement('div');
-                        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-pill text-xs font-bold';
-                        pill.innerHTML = `
-                            <span>${escapeHtml(c.name)}</span>
-                            <span class="font-mono text-[10px] opacity-65">${escapeHtml(c.phone)}</span>
-                            <a href="https://wa.me/${encodeURIComponent(digits)}?text=${encodeURIComponent(inviteMsg)}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 dark:text-emerald-400 font-extrabold px-1" title="Écrire sur WhatsApp">↗</a>
-                            <button type="button" class="del-wa-contact text-rose-500 font-bold px-0.5">✕</button>
-                        `;
-                        pill.querySelector('.del-wa-contact').addEventListener('click', function () {
-                            state.waContacts = state.waContacts.filter(function (x) { return x.id !== c.id; });
-                            savePersonalLocal();
-                            renderWaContacts();
-                        });
-                        listEl.appendChild(pill);
-                    });
-                }
-
-                document.getElementById('wa-contact-form').addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    const nameInput = document.getElementById('wa-contact-name');
-                    const countrySelect = document.getElementById('wa-contact-country');
-                    const phoneInput = document.getElementById('wa-contact-phone');
-                    const name = nameInput.value.trim();
-                    const country = countrySelect.value;
-                    const phone = normalizePhoneDisplay(phoneInput.value.trim());
-                    if (!name || phone.replace(/[^\d]/g, '').length < 8) {
-                        showUndo('Entre un prénom et un numéro valide', null);
-                        return;
-                    }
-                    const existing = state.waContacts.find(function (c) { return toWhatsAppDigits(c.phone, c.country) === toWhatsAppDigits(phone, country); });
-                    if (existing) { existing.name = name; existing.country = country; existing.phone = phone; }
-                    else state.waContacts.push({ id: 'wa_' + Date.now(), name: name, phone: phone, country: country });
-                    nameInput.value = '';
-                    phoneInput.value = '';
-                    savePersonalLocal();
-                    renderWaContacts();
-                    showUndo(`${name} ajouté(e) aux contacts WhatsApp`, null);
-                });
 
                 function buildWaveformBars(seed) {
                     const heights = [28, 52, 76, 40, 92, 64, 34, 84, 58, 46, 96, 68, 42, 78, 50, 32, 72, 44];
@@ -11833,7 +11749,6 @@
                     renderSalonGroupsBar();
                     applySalonLayoutAndSubTabs();
                     renderSalonMembers();
-                    renderWaContacts();
                     renderSalonPolls();
 
                     const actCountEl = document.getElementById('salon-activities-count');
@@ -19539,9 +19454,6 @@
                     (state.structuredContacts || []).forEach(function (c) {
                         if (c && c.name) pushRider(c.name, `${c.name}${c.role ? ' — ' + c.role : ''}`, 'contact');
                     });
-                    (state.waContacts || []).forEach(function (c) {
-                        if (c && c.name) pushRider(c.name, `${c.name} (WhatsApp)`, 'wa');
-                    });
                     (state.salonMembers || []).forEach(function (m) {
                         if (m && m.name) pushRider(m.name, `${m.name} (Salon)`, 'salon');
                     });
@@ -22360,16 +22272,6 @@
                         if (sc) {
                             name = name || (sc.name + (sc.role ? ' (' + sc.role + ')' : ''));
                             phone = sc.phone || '';
-                        }
-                    }
-                    if (!phone) {
-                        const wa = (state.waContacts || []).find(function (c) {
-                            const hay = String(c.name || '').toLowerCase();
-                            return keywords.some(function (kw) { return hay.includes(kw); });
-                        });
-                        if (wa) {
-                            name = name || wa.name;
-                            phone = wa.phone || '';
                         }
                     }
                     return { name: name || 'Non renseigné', phone: phone };
