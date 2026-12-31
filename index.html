@@ -1344,7 +1344,6 @@
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" id="btn-comp-edit-active-season" class="hidden h-8 px-2.5 rounded-full liquid-pill text-[11px] font-bold" title="Modifier la saison sélectionnée">✎ Saison</button>
                             <button type="button" id="btn-open-new-season" class="h-8 px-3 rounded-full theme-soft theme-text text-[11px] font-extrabold inline-flex items-center gap-1">+ Saison</button>
-                            <button type="button" id="btn-comp-view-calendar" class="hidden sm:inline-flex h-8 px-3 rounded-full liquid-pill text-[11px] font-bold opacity-80 items-center gap-1">📅 Planning</button>
                         </div>
                     </div>
 
@@ -1588,7 +1587,7 @@
                     <!-- 4 Jauges Visuelles Santé (Maréchal, Vaccins, Vermifuge, Ostéo/Dentiste) -->
                     <div id="carnet-countdown-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
-                    <details class="airy-fold liquid-card rounded-[28px] p-5" open>
+                    <details class="airy-fold liquid-card rounded-[28px] p-5">
                         <summary class="flex items-center justify-between gap-2 select-none">
                             <div>
                                 <h3 class="text-sm sm:text-base font-extrabold">📋 Fiche santé & praticiens</h3>
@@ -2078,10 +2077,7 @@
                             <div id="dsg-phases-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                                 <button type="button" id="btn-dsg-reroll" class="px-3.5 py-2 rounded-full liquid-pill text-xs font-bold">🔄 Autre variante</button>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <button type="button" id="btn-dsg-timer" class="px-3.5 py-2 rounded-full liquid-pill text-xs font-extrabold">⏱️ Lancer Chrono</button>
-                                    <button type="button" id="btn-dsg-to-planning" class="px-4 py-2 rounded-full theme-bg theme-shadow text-xs font-extrabold">📅 Ajouter au Planning</button>
-                                </div>
+                                <button type="button" id="btn-dsg-to-planning" class="px-4 py-2 rounded-full theme-bg theme-shadow text-xs font-extrabold">📅 Ajouter au Planning</button>
                             </div>
                         </div>
                     </div>
@@ -2182,8 +2178,6 @@
                         <!-- Piste SVG interactive (touch-action: none pour glisser fluide sur iPhone) -->
                         <div class="relative w-full rounded-[22px] overflow-hidden border border-amber-900/20 dark:border-amber-200/20 shadow-inner bg-[#D9BC8E]">
                             <svg id="arena-svg" viewBox="0 0 600 320" class="w-full h-auto block select-none" style="touch-action: none;"></svg>
-                            <!-- Bouton "+" flottant sur le bord droit de la piste -->
-                            <button type="button" id="btn-arena-side-plus" title="Ajouter un obstacle" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full theme-bg theme-shadow flex items-center justify-center text-2xl font-extrabold leading-none ring-2 ring-white/80 hover:scale-105 active:scale-95 transition">+</button>
                         </div>
 
                         <p class="text-[11px] opacity-65">💡 Ajoute plusieurs <strong>obstacles</strong> et <strong>figures</strong> (cercle, volte, serpentine…) sur la même piste, puis touche une figure pour la <strong>déplacer</strong>, la <strong>rétrécir</strong> ou changer sa couleur.</p>
@@ -2237,7 +2231,7 @@
                 </div>
 
                 <!-- Sections secondaires repliables pour alléger la vue Piste -->
-                <details class="airy-fold liquid-card rounded-[28px] p-4 sm:p-5" open>
+                <details class="airy-fold liquid-card rounded-[28px] p-4 sm:p-5">
                     <summary class="flex items-center justify-between gap-2 select-none">
                         <div>
                             <h3 class="text-sm font-extrabold">🔗 Relier 2 obstacles (foulées & distances)</h3>
@@ -2888,7 +2882,6 @@
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     <button type="button" id="btn-toggle-chat-search" class="w-8 h-8 rounded-full liquid-pill flex items-center justify-center text-xs font-bold" title="Rechercher dans la conversation">🔍</button>
-                                    <button type="button" id="btn-enable-notifs" class="px-3 py-1.5 rounded-full liquid-pill text-[11px] font-bold theme-text shrink-0">🔔 Notifs</button>
                                 </div>
                             </div>
 
@@ -3065,33 +3058,8 @@
                 </div>
 
                 <div class="flex sm:flex-col items-center gap-2 shrink-0">
-                    <label for="acc-avatar-file" class="cursor-pointer px-4 py-2 rounded-full liquid-pill text-xs font-bold">📸 Photo</label>
-                    <button type="button" id="btn-acc-remove-avatar" class="hidden px-3 py-1.5 rounded-full text-[11px] font-bold text-rose-600 dark:text-rose-400">Retirer</button>
+                    <button type="button" id="btn-acc-remove-avatar" class="hidden px-3 py-1.5 rounded-full liquid-pill text-[11px] font-bold text-rose-600 dark:text-rose-400">Retirer photo</button>
                 </div>
-            </div>
-
-            <!-- Accès rapides Préférences (Thèmes & Notifications) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <button type="button" id="btn-acc-open-themes" class="pressable liquid-card rounded-[26px] p-4 sm:p-5 flex items-center justify-between gap-3 text-left">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-11 h-11 rounded-2xl theme-soft flex items-center justify-center text-lg shrink-0">🎨</span>
-                        <div class="min-w-0">
-                            <p class="text-sm font-extrabold truncate">Thèmes & Couleurs</p>
-                            <p id="acc-theme-summary" class="text-xs opacity-65 truncate">21 ambiances & couleurs par catégorie</p>
-                        </div>
-                    </div>
-                    <span class="text-sm opacity-50 font-bold">›</span>
-                </button>
-                <button type="button" id="btn-acc-open-notifs" class="pressable liquid-card rounded-[26px] p-4 sm:p-5 flex items-center justify-between gap-3 text-left">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-11 h-11 rounded-2xl theme-soft flex items-center justify-center text-lg shrink-0">🔔</span>
-                        <div class="min-w-0">
-                            <p class="text-sm font-extrabold truncate">Notifications & Sonneries</p>
-                            <p id="acc-notif-summary" class="text-xs opacity-65 truncate">Sons, catégories & horaires</p>
-                        </div>
-                    </div>
-                    <span class="text-sm opacity-50 font-bold">›</span>
-                </button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
@@ -3346,36 +3314,21 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODALE 1B : RÉGLAGES DU SALON & MEMBRES (SANS ENCOMBRER LE CHAT)      -->
+    <!-- MODALE 1B : RÉGLAGES DU GROUPE (ÉPURÉE, SANS DOUBLONS)                -->
     <!-- ===================================================================== -->
     <div id="salon-settings-modal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-md">
         <div class="w-full sm:max-w-lg liquid-elevated rounded-t-[32px] sm:rounded-[32px] p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-5 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto modal-scroll">
             <div class="flex items-center justify-between">
                 <div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest opacity-60">Gestion du salon</span>
-                    <h3 class="text-lg font-extrabold">Profil, Membres & Synchro</h3>
+                    <span class="text-[10px] font-bold uppercase tracking-widest opacity-60">Réglages du groupe</span>
+                    <h3 class="text-lg font-extrabold">Personnaliser le salon</h3>
                 </div>
                 <button type="button" id="btn-close-salon-settings" class="w-9 h-9 rounded-full liquid-pill flex items-center justify-center font-bold text-sm">✕</button>
             </div>
 
-            <!-- Profil cavalier -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div class="flex items-center gap-2.5 liquid-pill rounded-2xl px-3.5 py-2">
-                    <input type="color" id="rider-color-input" value="#3D2B1F" class="w-7 h-7 rounded-full cursor-pointer bg-transparent border-0 shrink-0" title="Ta couleur">
-                    <div class="min-w-0 flex-1">
-                        <label for="rider-name-input" class="text-[9px] font-bold uppercase tracking-wider opacity-60 block">Ton prénom</label>
-                        <input type="text" id="rider-name-input" placeholder="Camille" class="w-full bg-transparent text-sm font-bold focus:outline-none">
-                    </div>
-                </div>
-                <div class="liquid-pill rounded-2xl px-3.5 py-2">
-                    <label for="rider-phone-input" class="text-[9px] font-bold uppercase tracking-wider opacity-60 block">Ton numéro</label>
-                    <input type="tel" id="rider-phone-input" placeholder="0470123456" class="w-full bg-transparent text-sm font-mono font-bold focus:outline-none">
-                </div>
-            </div>
-
             <!-- Personnaliser le groupe actif (nom, photo & autorisations) -->
             <div class="liquid-pill rounded-2xl p-3.5 flex flex-col gap-2.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider opacity-65">Personnaliser ce groupe</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider opacity-65">Nom, photo & autorisations</span>
                 <div class="flex items-center gap-2.5">
                     <label for="salon-group-photo-input" class="cursor-pointer w-12 h-12 rounded-2xl theme-soft flex items-center justify-center text-lg font-extrabold shrink-0 overflow-hidden" title="Changer la photo du groupe">
                         <span id="salon-settings-photo-preview">🏡</span>
@@ -3390,74 +3343,26 @@
                 </label>
             </div>
 
-            <!-- Changer / Créer un salon -->
-            <div class="liquid-pill rounded-2xl p-3.5 flex flex-col gap-2.5">
-                <label for="group-code-input" class="text-[10px] font-bold uppercase tracking-wider opacity-65">Code du salon actif</label>
-                <div class="flex gap-2">
-                    <input type="text" id="group-code-input" placeholder="ECURIE-4829" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/60 dark:bg-black/25 font-mono font-bold uppercase focus:outline-none">
-                    <button type="button" id="btn-join-salon" class="px-3.5 py-2 rounded-xl theme-bg text-xs font-bold shrink-0">Changer</button>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" id="btn-create-salon" class="px-3.5 py-2 rounded-xl liquid-card text-xs font-bold theme-text">✨ Nouveau salon</button>
-                    <button type="button" id="btn-leave-salon" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold">Quitter le salon</button>
-                </div>
+            <!-- Quitter ce salon -->
+            <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="text-[11px] opacity-65">Tu peux créer ou rejoindre d'autres groupes depuis « + Groupe ».</span>
+                <button type="button" id="btn-leave-salon" class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-extrabold shrink-0">Quitter le salon</button>
             </div>
-
-            <!-- Membres -->
-            <div class="liquid-pill rounded-2xl p-3.5 flex flex-col gap-2">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-[10px] font-bold uppercase tracking-wider opacity-65">Membres du salon</span>
-                        <span id="salon-members-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full theme-soft">0</span>
-                    </div>
-                    <button type="button" id="btn-settings-open-members" class="text-xs font-bold theme-text">Gérer →</button>
-                </div>
-                <div id="salon-members-list" class="flex flex-wrap gap-1.5"></div>
-            </div>
-
-            <!-- Sauvegarde JSON -->
-            <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" id="btn-export-salon-pack" class="flex-1 py-2.5 px-3.5 rounded-xl liquid-pill text-xs font-bold text-center">⬇ Exporter sauvegarde (.json)</button>
-                <label for="import-salon-pack-file" class="flex-1 cursor-pointer py-2.5 px-3.5 rounded-xl liquid-pill text-xs font-bold text-center">⬆ Importer (.json)</label>
-                <input type="file" id="import-salon-pack-file" accept=".json,application/json" class="hidden">
-            </div>
-
-            <!-- Accordéon discret : Synchro Cloud avancée (Firebase) -->
-            <details class="liquid-pill rounded-2xl p-3.5">
-                <summary class="text-xs font-bold opacity-75 cursor-pointer select-none">⚙️ Synchro avancée (optionnel — photos/vocaux multi-appareils)</summary>
-                <div class="mt-3 flex flex-col gap-2">
-                    <p class="text-[11px] opacity-70 leading-relaxed">La discussion texte et les activités partagées fonctionnent déjà automatiquement sans URL. Ajoute une URL Firebase Realtime Database uniquement si tu veux synchroniser aussi les photos/vocaux à long terme (elle sera incluse automatiquement dans ton lien d'invitation).</p>
-                    <input type="url" id="cloud-db-url-input" placeholder="https://ton-projet.firebasedatabase.app" class="w-full px-3 py-2 rounded-xl bg-white/60 dark:bg-black/25 font-mono text-xs focus:outline-none">
-                </div>
-            </details>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODALE 1D : GESTION DES MEMBRES DE L'ÉCURIE (AJOUTER/RETIRER/REMETTRE)-->
+    <!-- MODALE 1D : GESTION DES MEMBRES DU SALON                              -->
     <!-- ===================================================================== -->
     <div id="salon-members-modal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-md">
         <div class="w-full sm:max-w-lg liquid-elevated rounded-t-[32px] sm:rounded-[32px] p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-5 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto modal-scroll">
             <div class="flex items-center justify-between">
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-widest opacity-60">Écurie & Salon</span>
-                    <h3 class="text-lg font-extrabold">Gérer les membres</h3>
+                    <h3 class="text-lg font-extrabold">Membres du salon</h3>
                 </div>
                 <button type="button" id="btn-close-members-modal" class="w-9 h-9 rounded-full liquid-pill flex items-center justify-center font-bold text-sm">✕</button>
             </div>
-
-            <!-- Ajouter un membre manuellement -->
-            <form id="add-member-form" class="liquid-pill rounded-2xl p-3.5 flex flex-col gap-2.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider opacity-65">Ajouter un membre à l'écurie</span>
-                <div class="flex items-center gap-2">
-                    <input type="color" id="add-member-color" value="#6E4F3A" class="w-8 h-8 rounded-full cursor-pointer bg-transparent border-0 shrink-0" title="Couleur">
-                    <input type="text" id="add-member-name" required placeholder="Prénom (ex: Emma)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/65 dark:bg-black/25 font-bold focus:outline-none">
-                </div>
-                <div class="flex gap-2">
-                    <input type="tel" inputmode="tel" id="add-member-phone" placeholder="Téléphone (optionnel, ex: 0470...)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/65 dark:bg-black/25 font-mono focus:outline-none">
-                    <button type="submit" class="px-4 py-2 rounded-xl theme-bg theme-shadow text-xs font-bold shrink-0">+ Ajouter</button>
-                </div>
-            </form>
 
             <!-- Membres actifs -->
             <div class="flex flex-col gap-2">
@@ -6901,6 +6806,7 @@
 
                 async function hydrateAccountFromFirestore(uid) {
                     if (!fbDb || !uid) return;
+                    if (typeof startSessionControlListener === 'function') startSessionControlListener(uid);
                     setCloudSyncIndicator('☁️ Chargement...', true);
                     try {
                         const userRef = fbDb.collection('users').doc(uid);
@@ -6920,11 +6826,19 @@
                                 state.groupCode = state.pendingInvite.salon;
                                 loadRoomData(state.groupCode);
                                 pushAccountToFirestore();
+                            } else if (state.groupCode) {
+                                loadRoomData(state.groupCode);
+                            }
+                            if (state.groupCode && typeof connectSalonRealtime === 'function') {
+                                connectSalonRealtime();
                             }
                             setCloudSyncIndicator('☁️ Sync', false);
                             if (typeof syncAnonymousStats === 'function') syncAnonymousStats(true);
                         } else {
                             await pushAccountToFirestore();
+                            if (state.groupCode && typeof connectSalonRealtime === 'function') {
+                                connectSalonRealtime();
+                            }
                         }
 
                         if (fbUserUnsub) { fbUserUnsub(); fbUserUnsub = null; }
@@ -6956,6 +6870,26 @@
                     return p ? `${n}_${p}` : n;
                 }
 
+                function getMemberMapKey(memberOrId) {
+                    const raw = (memberOrId && typeof memberOrId === 'object')
+                        ? (memberOrId.uid || memberOrId.senderId || '')
+                        : String(memberOrId || '');
+                    return String(raw).trim().replace(/[.#$/[\]]/g, '_') || 'member';
+                }
+
+                function isSameMember(a, b) {
+                    if (!a || !b) return false;
+                    if (a.uid && b.uid) return a.uid === b.uid;
+                    return Boolean(a.senderId && b.senderId && a.senderId === b.senderId);
+                }
+
+                function isMemberCurrentUser(m) {
+                    if (!m) return false;
+                    const myUid = (fbUser && fbUser.uid) ? fbUser.uid : '';
+                    if (myUid && m.uid) return m.uid === myUid;
+                    return m.senderId === getCurrentSenderId();
+                }
+
                 function buildCurrentMemberPayload() {
                     const name = (state.riderName || '').trim() || 'Cavalier';
                     const phone = normalizePhoneDisplay(state.riderPhone || '');
@@ -6971,6 +6905,7 @@
                         };
                     });
                     return {
+                        uid: (fbUser && fbUser.uid) ? fbUser.uid : '',
                         senderId: senderId,
                         name: name,
                         phone: phone,
@@ -6982,15 +6917,32 @@
                     };
                 }
 
+                function mergeSalonMembersFromDoc(d) {
+                    const kicked = Array.isArray(state.kickedMembers) ? state.kickedMembers : [];
+                    const map = new Map();
+                    const addOne = function (m) {
+                        if (!m || !m.senderId) return;
+                        if (kicked.includes(m.senderId) || (m.uid && kicked.includes(m.uid))) return;
+                        const k = getMemberMapKey(m);
+                        const prev = map.get(k);
+                        if (!prev || (Number(m.updatedAt || m.lastActiveAt || 0) >= Number(prev.updatedAt || prev.lastActiveAt || 0))) {
+                            map.set(k, m);
+                        }
+                    };
+                    if (Array.isArray(d && d.members)) d.members.forEach(addOne);
+                    if (d && d.membersMap && typeof d.membersMap === 'object') {
+                        Object.values(d.membersMap).forEach(addOne);
+                    }
+                    return Array.from(map.values());
+                }
+
                 function syncCurrentMemberPresence() {
                     if (!state.groupCode) return;
-                    const phone = normalizePhoneDisplay(state.riderPhone || '');
-                    const senderId = getCurrentSenderId();
-                    if (state.kickedMembers.includes(senderId)) return;
-                    const idx = state.salonMembers.findIndex(function (m) {
-                        return m.senderId === senderId || (phone && m.phone === phone);
-                    });
                     const memberObj = buildCurrentMemberPayload();
+                    if (state.kickedMembers.includes(memberObj.senderId) || (memberObj.uid && state.kickedMembers.includes(memberObj.uid))) return;
+                    const idx = state.salonMembers.findIndex(function (m) {
+                        return isSameMember(m, memberObj);
+                    });
                     if (idx >= 0) state.salonMembers[idx] = memberObj;
                     else state.salonMembers.push(memberObj);
                     saveRoomLocal();
@@ -7328,16 +7280,46 @@
                                 await salonRef.collection('polls').doc(full.poll.id).set(full.poll, { merge: true });
                             } else if (full.kind === 'poll_del' && full.id) {
                                 await salonRef.collection('polls').doc(full.id).delete();
-                            } else if (full.kind === 'group_meta' || full.kind === 'member_join' || full.kind === 'member_kick' || full.kind === 'member_restore') {
+                            } else if (full.kind === 'group_meta') {
                                 await salonRef.set({
                                     updatedAt: Date.now(),
                                     admins: state.salonAdmins || {},
                                     coAdmins: state.salonCoAdmins || [],
-                                    groupMeta: state.salonGroupMeta || {},
-                                    members: state.salonMembers || [],
+                                    groupMeta: state.salonGroupMeta || {}
+                                }, { merge: true });
+                            } else if (full.kind === 'member_join') {
+                                const mObj = full.member || buildCurrentMemberPayload();
+                                const mKey = getMemberMapKey(mObj);
+                                const membersMapPatch = {};
+                                membersMapPatch[mKey] = mObj;
+                                await salonRef.set({
+                                    updatedAt: Date.now(),
+                                    membersMap: membersMapPatch
+                                }, { merge: true });
+                            } else if (full.kind === 'member_restore' && full.member) {
+                                const mKey = getMemberMapKey(full.member);
+                                const membersMapPatch = {};
+                                membersMapPatch[mKey] = full.member;
+                                await salonRef.set({
+                                    updatedAt: Date.now(),
+                                    membersMap: membersMapPatch,
                                     kickedMembers: state.kickedMembers || [],
                                     removedMembers: state.removedMembers || []
                                 }, { merge: true });
+                            } else if (full.kind === 'member_kick') {
+                                const kickPatch = {
+                                    updatedAt: Date.now(),
+                                    coAdmins: state.salonCoAdmins || [],
+                                    members: state.salonMembers || [],
+                                    kickedMembers: state.kickedMembers || [],
+                                    removedMembers: state.removedMembers || []
+                                };
+                                if (firebase && firebase.firestore && firebase.firestore.FieldValue) {
+                                    const delKey = getMemberMapKey(full.member || full.targetId);
+                                    kickPatch.membersMap = {};
+                                    kickPatch.membersMap[delKey] = firebase.firestore.FieldValue.delete();
+                                }
+                                await salonRef.set(kickPatch, { merge: true });
                             }
                             updateSyncStatusBadge('cloud', 'Cloud');
                         } catch (e) {}
@@ -7472,10 +7454,14 @@
                         fbSalonUnsubs.push(salonRef.onSnapshot(function (doc) {
                             updateSyncStatusBadge('cloud', 'Cloud');
                             if (!doc.exists) {
+                                const myObj = buildCurrentMemberPayload();
+                                const initMap = {};
+                                initMap[getMemberMapKey(myObj)] = myObj;
                                 salonRef.set({
                                     updatedAt: Date.now(),
                                     admins: state.salonAdmins || {},
-                                    members: state.salonMembers || [],
+                                    membersMap: initMap,
+                                    members: [myObj],
                                     kickedMembers: state.kickedMembers || [],
                                     removedMembers: state.removedMembers || []
                                 }, { merge: true }).catch(function () {});
@@ -7487,9 +7473,7 @@
                             if (d.groupMeta && typeof d.groupMeta === 'object') state.salonGroupMeta = Object.assign({}, state.salonGroupMeta || {}, d.groupMeta);
                             if (Array.isArray(d.kickedMembers)) state.kickedMembers = d.kickedMembers;
                             if (Array.isArray(d.removedMembers)) state.removedMembers = d.removedMembers;
-                            if (Array.isArray(d.members)) {
-                                state.salonMembers = d.members.filter(function (m) { return m && m.senderId && !state.kickedMembers.includes(m.senderId); });
-                            }
+                            state.salonMembers = mergeSalonMembersFromDoc(d);
                             syncCurrentMemberPresence();
                             saveRoomLocal();
                             renderPartage(false);
@@ -7606,7 +7590,12 @@
 
                 document.addEventListener('visibilitychange', function () {
                     if (document.visibilityState === 'visible' && state.isLoggedIn && state.groupCode) {
-                        connectSalonRealtime();
+                        if (fbDb && fbUser && fbSalonUnsubs.length > 0 && state.syncMode === 'cloud') {
+                            syncCurrentMemberPresence();
+                            publishRelayPacket({ kind: 'member_join', member: buildCurrentMemberPayload() });
+                        } else {
+                            connectSalonRealtime();
+                        }
                     }
                 });
 
@@ -8890,6 +8879,8 @@
                     });
                     const accBtn = document.getElementById('btn-account-tab');
                     if (accBtn) accBtn.classList.toggle('theme-ring', target === 'account');
+                    const headerShareBtn = document.getElementById('btn-share-modal');
+                    if (headerShareBtn) headerShareBtn.classList.toggle('hidden', target === 'partage');
                     renderApp();
                     animateAppleCardCascade(sectionEl);
                     if (typeof syncAnonymousStats === 'function' && state.isLoggedIn && fbUser) syncAnonymousStats(false);
@@ -9681,6 +9672,8 @@
                     panelList.classList.toggle('hidden', !isList);
                     panelVideos.classList.toggle('hidden', isList);
                     if (!isList) panelVideos.classList.add('flex');
+                    const addHorseTopBtn = document.getElementById('btn-open-new-horse');
+                    if (addHorseTopBtn) addHorseTopBtn.classList.toggle('hidden', !isList);
 
                     if (isList) renderHorses();
                     else renderVideosGallery();
@@ -11042,11 +11035,6 @@
 
                 const salonSettingsModal = document.getElementById('salon-settings-modal');
                 document.getElementById('btn-salon-settings').addEventListener('click', function () {
-                    document.getElementById('rider-name-input').value = state.riderName;
-                    document.getElementById('rider-phone-input').value = state.riderPhone;
-                    document.getElementById('rider-color-input').value = state.riderColor;
-                    document.getElementById('group-code-input').value = state.groupCode;
-                    document.getElementById('cloud-db-url-input').value = state.cloudDbUrl;
                     const grp = (state.salonGroups || []).find(function (g) { return g.code === state.groupCode; }) || {};
                     const gName = (state.salonGroupMeta && state.salonGroupMeta.name) || grp.name || state.groupCode;
                     const gPhoto = (state.salonGroupMeta && state.salonGroupMeta.photo) || grp.photo || '';
@@ -11055,7 +11043,6 @@
                     document.getElementById('salon-settings-photo-preview').innerHTML = gPhoto ? `<img src="${gPhoto}" class="w-full h-full object-cover">` : escapeHtml(gEmoji);
                     document.getElementById('salon-perm-admin-only').checked = Boolean(state.salonGroupMeta && state.salonGroupMeta.adminOnlyPinAndDelete);
                     document.getElementById('salon-perm-admin-only').disabled = !isCurrentUserSalonAdmin();
-                    renderSalonMembers();
                     openModalEl(salonSettingsModal);
                 });
                 document.getElementById('btn-close-salon-settings').addEventListener('click', function () { closeModalEl(salonSettingsModal); });
@@ -11095,18 +11082,6 @@
                     showUndo(e.target.checked ? 'Autorisations admin activées ✓' : 'Autorisations ouvertes à tous ✓', null);
                 });
 
-                document.getElementById('btn-create-salon').addEventListener('click', function () {
-                    const rand = `ECURIE-${Math.floor(1000 + Math.random() * 9000)}`;
-                    enterSalonRoom(rand, true, { name: 'Nouveau groupe', emoji: '🏡' });
-                    document.getElementById('group-code-input').value = state.groupCode;
-                    renderSalonMembers();
-                });
-                document.getElementById('btn-join-salon').addEventListener('click', function () {
-                    const val = document.getElementById('group-code-input').value.trim();
-                    if (!val) { showUndo('Entre un code de salon', null); return; }
-                    enterSalonRoom(val, false);
-                    renderSalonMembers();
-                });
                 document.getElementById('btn-leave-salon').addEventListener('click', function () {
                     const leftCode = state.groupCode;
                     stopSalonConnection();
@@ -11123,26 +11098,6 @@
                         renderPartage(true);
                     }
                     showUndo(`Groupe ${leftCode} quitté`, null);
-                });
-
-                document.getElementById('rider-name-input').addEventListener('input', function (e) {
-                    state.riderName = e.target.value.trim();
-                    saveAccountMeta();
-                    document.getElementById('role-badge').textContent = state.riderName || 'Compte';
-                });
-                document.getElementById('rider-phone-input').addEventListener('input', function (e) {
-                    state.riderPhone = normalizePhoneDisplay(e.target.value);
-                    saveAccountMeta();
-                });
-                document.getElementById('rider-color-input').addEventListener('input', function (e) {
-                    state.riderColor = e.target.value;
-                    saveAccountMeta();
-                });
-                document.getElementById('cloud-db-url-input').addEventListener('change', function (e) {
-                    state.cloudDbUrl = e.target.value.trim();
-                    saveAccountMeta();
-                    connectSalonRealtime();
-                    showUndo(state.cloudDbUrl ? 'Synchro Cloud activée' : 'Retour au mode Direct sans URL', null);
                 });
 
                 // Redimensionner (Agrandir / Réduire) la zone Activités communes sur Desktop
@@ -11347,46 +11302,18 @@
                 }
 
                 document.getElementById('btn-open-members-modal').addEventListener('click', openMembersModal);
-                document.getElementById('btn-settings-open-members').addEventListener('click', function () {
-                    closeModalEl(salonSettingsModal);
-                    openMembersModal();
-                });
                 document.getElementById('btn-close-members-modal').addEventListener('click', function () { closeModalEl(salonMembersModal); });
-
-                document.getElementById('add-member-form').addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    const nameInp = document.getElementById('add-member-name');
-                    const phoneInp = document.getElementById('add-member-phone');
-                    const colorInp = document.getElementById('add-member-color');
-                    const name = nameInp.value.trim();
-                    if (!name) return;
-                    const phone = normalizePhoneDisplay(phoneInp.value.trim());
-                    const cleanDigits = phone.replace(/[^\d]/g, '');
-                    const senderId = cleanDigits ? `${name.toLowerCase()}_${cleanDigits}` : name.toLowerCase();
-                    const newMember = {
-                        senderId: senderId,
-                        name: name,
-                        phone: phone,
-                        color: colorInp.value || '#6E4F3A',
-                        horses: [],
-                        lastActiveAt: Date.now(),
-                        updatedAt: Date.now()
-                    };
-                    restoreMemberToStable(newMember);
-                    nameInp.value = '';
-                    phoneInp.value = '';
-                });
 
                 function renderSalonMembers() {
                     const activeMembers = state.salonMembers.filter(function (m) {
-                        return m && m.senderId && !state.kickedMembers.includes(m.senderId);
+                        return m && m.senderId && !state.kickedMembers.includes(m.senderId) && !(m.uid && state.kickedMembers.includes(m.uid));
                     });
 
                     const topBtnCount = document.getElementById('salon-members-btn-count');
                     if (topBtnCount) topBtnCount.textContent = String(activeMembers.length);
 
                     const myId = getCurrentSenderId();
-                    const onlineCount = activeMembers.filter(function (m) { return m.senderId === myId || isMemberOnline(m); }).length;
+                    const onlineCount = activeMembers.filter(function (m) { return isMemberCurrentUser(m) || isMemberOnline(m); }).length;
                     const onlineSumEl = document.getElementById('salon-online-summary');
                     if (onlineSumEl) onlineSumEl.textContent = `● ${Math.max(1, onlineCount)} en ligne`;
 
@@ -11395,8 +11322,9 @@
                     if (quickStrip) {
                         quickStrip.innerHTML = '';
                         activeMembers.forEach(function (m) {
-                            const online = m.senderId === myId || isMemberOnline(m);
-                            const horseCnt = m.senderId === myId ? (state.horses || []).length : ((m.horses && m.horses.length) || 0);
+                            const isMeChip = isMemberCurrentUser(m);
+                            const online = isMeChip || isMemberOnline(m);
+                            const horseCnt = isMeChip ? (state.horses || []).length : ((m.horses && m.horses.length) || 0);
                             const chip = document.createElement('button');
                             chip.type = 'button';
                             chip.className = 'px-2.5 py-1.5 rounded-full liquid-card text-[11px] font-bold inline-flex items-center gap-1.5 shrink-0 hover:opacity-100';
@@ -11451,7 +11379,7 @@
                             modalActiveList.innerHTML = `<p class="text-xs opacity-60 text-center py-3">Aucun membre actif pour le moment.</p>`;
                         } else {
                             activeMembers.forEach(function (m) {
-                                const isMe = m.senderId === myId;
+                                const isMe = isMemberCurrentUser(m);
                                 const isThisAdmin = Boolean(adminId && m.senderId === adminId);
                                 const isCoAdm = Array.isArray(state.salonCoAdmins) && state.salonCoAdmins.includes(m.senderId);
                                 const online = isMe || isMemberOnline(m);
@@ -12430,52 +12358,6 @@
 
                     if (force || wasAtBottom) feedList.scrollTop = feedList.scrollHeight;
                 }
-
-                document.getElementById('btn-enable-notifs').addEventListener('click', function () {
-                    enableWebPushNotifications();
-                });
-
-                document.getElementById('btn-export-salon-pack').addEventListener('click', function () {
-                    const pack = {
-                        app: 'CONTENTLY',
-                        groupCode: state.groupCode || '',
-                        groupMeta: state.salonGroupMeta || {},
-                        sharedEvents: state.sharedEvents,
-                        salonPolls: state.salonPolls || [],
-                        feedMessages: state.feedMessages,
-                        exportedAt: new Date().toISOString()
-                    };
-                    const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = `contently-salon-${(state.groupCode || 'ecurie').toLowerCase()}.json`;
-                    document.body.appendChild(a);
-                    a.click();
-                    a.remove();
-                    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-                    showUndo('Sauvegarde exportée (.json)', null);
-                });
-
-                const importPackInput = document.getElementById('import-salon-pack-file');
-                importPackInput.addEventListener('change', function (e) {
-                    const file = e.target.files[0];
-                    if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = function () {
-                        try {
-                            const parsed = JSON.parse(String(reader.result || '{}'));
-                            if (Array.isArray(parsed.sharedEvents)) state.sharedEvents = mergeById(state.sharedEvents, parsed.sharedEvents);
-                            if (Array.isArray(parsed.feedMessages)) state.feedMessages = mergeById(state.feedMessages, parsed.feedMessages);
-                            if (Array.isArray(parsed.salonPolls)) state.salonPolls = mergeById(state.salonPolls || [], parsed.salonPolls);
-                            saveRoomLocal();
-                            renderPartage(true);
-                            showUndo('Données du salon importées ✓', null);
-                        } catch (err) { showUndo('Fichier invalide', null); }
-                    };
-                    reader.readAsText(file);
-                    importPackInput.value = '';
-                });
 
                 const chatPhotoInput = document.getElementById('chat-photo-input');
                 const chatDocInput = document.getElementById('chat-doc-input');
@@ -14416,9 +14298,6 @@
                 document.getElementById('btn-toggle-obstacle-palette').addEventListener('click', function () {
                     setObstaclePaletteOpen(!exerciseEditor.paletteOpen);
                 });
-                document.getElementById('btn-arena-side-plus').addEventListener('click', function () {
-                    setObstaclePaletteOpen(!exerciseEditor.paletteOpen);
-                });
                 document.getElementById('btn-close-obstacle-palette').addEventListener('click', function () {
                     setObstaclePaletteOpen(false);
                 });
@@ -15499,10 +15378,6 @@
 
                 document.getElementById('btn-generate-daily-session').addEventListener('click', function () { generateDailySessionPlan(false); });
                 document.getElementById('btn-dsg-reroll').addEventListener('click', function () { generateDailySessionPlan(true); });
-                document.getElementById('btn-dsg-timer').addEventListener('click', function () {
-                    const btnT = document.getElementById('btn-open-timer-ex');
-                    if (btnT) btnT.click();
-                });
                 document.getElementById('btn-dsg-to-planning').addEventListener('click', function () {
                     if (!lastGeneratedDailySession) return;
                     const plan = lastGeneratedDailySession;
@@ -16397,8 +16272,65 @@
                 let fbSessionControlUnsub = null;
                 const ADMIN_CREATOR_EMAIL = 'emma.balcaen22@gmail.com';
                 const ADMIN_CREATOR_PHONE_SUFFIX = '476172618';
+                let remoteAccountRole = {
+                    uid: '',
+                    hasCreatorMainFlag: false,
+                    isCreatorMain: false,
+                    isTestAccount: false
+                };
 
-                function isCreatorAdminUser() {
+                function getCachedAccountRole(uid) {
+                    if (!uid) return null;
+                    try {
+                        const raw = safeGet('contently_role_' + uid, '');
+                        if (!raw) return null;
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') return parsed;
+                    } catch (e) {}
+                    return null;
+                }
+
+                function applyRemoteAccountRole(uid, data) {
+                    if (!uid || !data) return;
+                    const isTest = Boolean(data.isTestAccount);
+                    const hasMainFlag = typeof data.isCreatorMain === 'boolean';
+                    const isMain = isTest ? false : (hasMainFlag ? Boolean(data.isCreatorMain) : false);
+                    remoteAccountRole = {
+                        uid: uid,
+                        hasCreatorMainFlag: hasMainFlag || isTest,
+                        isCreatorMain: isMain,
+                        isTestAccount: isTest
+                    };
+                    try {
+                        safeSet('contently_role_' + uid, JSON.stringify({
+                            hasCreatorMainFlag: remoteAccountRole.hasCreatorMainFlag,
+                            isCreatorMain: remoteAccountRole.isCreatorMain,
+                            isTestAccount: remoteAccountRole.isTestAccount
+                        }));
+                    } catch (e) {}
+                    if (typeof renderAccountTab === 'function' && state && state.isLoggedIn) {
+                        try { renderAccountTab(); } catch (e) {}
+                    }
+                }
+
+                function getActiveRoleState() {
+                    const uid = (fbUser && fbUser.uid) ? fbUser.uid : (state && state.activeAccountId ? state.activeAccountId : '');
+                    if (uid && remoteAccountRole.uid === uid) return remoteAccountRole;
+                    if (uid) {
+                        const cached = getCachedAccountRole(uid);
+                        if (cached) {
+                            return {
+                                uid: uid,
+                                hasCreatorMainFlag: Boolean(cached.hasCreatorMainFlag),
+                                isCreatorMain: Boolean(cached.isCreatorMain),
+                                isTestAccount: Boolean(cached.isTestAccount)
+                            };
+                        }
+                    }
+                    return null;
+                }
+
+                function matchesCreatorIdentity() {
                     const fbEm = (fbUser && fbUser.email) ? fbUser.email.toLowerCase() : '';
                     const profEm = (state.riderEmail || '').trim().toLowerCase();
                     const phoneDigits = String(state.riderPhone || '').replace(/\D/g, '');
@@ -16411,11 +16343,31 @@
                     );
                 }
 
+                function isTestAccountUser() {
+                    const rs = getActiveRoleState();
+                    return Boolean(rs && rs.isTestAccount);
+                }
+
+                function isCreatorAdminUser() {
+                    const rs = getActiveRoleState();
+                    if (rs) {
+                        if (rs.isTestAccount) return false;
+                        if (rs.hasCreatorMainFlag) return Boolean(rs.isCreatorMain);
+                    }
+                    return matchesCreatorIdentity();
+                }
+
                 function stopSessionControlListener() {
                     if (fbSessionControlUnsub) {
                         try { fbSessionControlUnsub(); } catch (e) {}
                         fbSessionControlUnsub = null;
                     }
+                    remoteAccountRole = {
+                        uid: '',
+                        hasCreatorMainFlag: false,
+                        isCreatorMain: false,
+                        isTestAccount: false
+                    };
                     const ov = document.getElementById('contently-session-blocked-overlay');
                     if (ov) ov.remove();
                 }
@@ -16489,10 +16441,18 @@
                         try { fbSessionControlUnsub(); } catch (e) {}
                         fbSessionControlUnsub = null;
                     }
-                    const isCreator = Boolean(fbUser && fbUser.email && fbUser.email.toLowerCase() === ADMIN_CREATOR_EMAIL);
                     fbSessionControlUnsub = fbDb.collection('stats').doc(uid).onSnapshot(async function (docSnap) {
                         if (!docSnap.exists) return;
                         const d = docSnap.data() || {};
+
+                        // 0. Synchronisation en temps réel du statut choisi dans l'App Manager (Test / Créatrice / Standard)
+                        const hasManagerRole = typeof d.isCreatorMain === 'boolean' || typeof d.isTestAccount === 'boolean';
+                        if (d.isTestAccount && (d.isCreatorMain || d.isAdminAccount)) {
+                            fbDb.collection('stats').doc(uid).set({ isCreatorMain: false, isAdminAccount: false }, { merge: true }).catch(function () {});
+                        } else if (!hasManagerRole && matchesCreatorIdentity()) {
+                            fbDb.collection('stats').doc(uid).set({ isAdminAccount: true, isCreatorMain: true }, { merge: true }).catch(function () {});
+                        }
+                        applyRemoteAccountRole(uid, d);
 
                         // 1. Message / annonce en direct de la créatrice
                         if (d.adminNotice && d.adminNotice.id && d.adminNotice.text) {
@@ -16521,7 +16481,8 @@
                             }
                         }
 
-                        if (d.isCreatorMain || isCreatorAdminUser()) return;
+                        const isProtectedCreator = !d.isTestAccount && (typeof d.isCreatorMain === 'boolean' ? d.isCreatorMain : isCreatorAdminUser());
+                        if (isProtectedCreator) return;
 
                         // 3. Déconnexion forcée à distance
                         const logoutTs = Number(d.forceLogoutAt) || 0;
@@ -16579,8 +16540,6 @@
                             lastActiveAt: now,
                             sessionStartedAt: currentSessionStartedAt,
                             sessionActive: true,
-                            isAdminAccount: isCreatorAdminUser(),
-                            isCreatorMain: isCreatorAdminUser(),
                             horsesCount: Array.isArray(state.horses) ? state.horses.length : 0,
                             eventsCount: Array.isArray(state.events) ? state.events.length : 0,
                             completedEventsCount: completedCount,
@@ -16838,13 +16797,17 @@
                         remBtn.classList.add('hidden');
                     }
 
-                    const isCreatorProfile = typeof isCreatorAdminUser === 'function' ? isCreatorAdminUser() : false;
+                    const isTestProfile = typeof isTestAccountUser === 'function' ? isTestAccountUser() : false;
+                    const isCreatorProfile = !isTestProfile && (typeof isCreatorAdminUser === 'function' ? isCreatorAdminUser() : false);
                     document.getElementById('acc-hero-name').textContent = state.riderName || 'Cavalier';
                     document.getElementById('acc-hero-id').textContent = state.riderEmail
                         || ((fbUser && fbUser.email && !fbUser.email.endsWith('@phone.contently.app')) ? fbUser.email : '')
                         || (state.riderPhone || 'Compte local');
                     const cloudPill = document.getElementById('acc-cloud-pill');
-                    if (isCreatorProfile) {
+                    if (isTestProfile) {
+                        cloudPill.textContent = '🧪 Compte Test';
+                        cloudPill.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-800 dark:text-violet-300 border border-violet-500/35';
+                    } else if (isCreatorProfile) {
                         cloudPill.textContent = '👑 Admin • Créatrice protégée';
                         cloudPill.className = 'text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/35';
                     } else {
@@ -16871,13 +16834,6 @@
                     document.getElementById('acc-pwd-feedback').classList.add('hidden');
                     if (typeof updateAccountQuickSummaries === 'function') updateAccountQuickSummaries();
                 }
-
-                document.getElementById('btn-acc-open-themes').addEventListener('click', function () {
-                    openThemeStudioModal('ambiances');
-                });
-                document.getElementById('btn-acc-open-notifs').addEventListener('click', function () {
-                    if (typeof openNotifStudioModal === 'function') openNotifStudioModal('alerts');
-                });
 
                 document.getElementById('acc-avatar-file').addEventListener('change', async function (e) {
                     const file = e.target.files && e.target.files[0];
@@ -21300,7 +21256,6 @@
                 document.querySelectorAll('.comp-sub-btn').forEach(function (b) {
                     b.addEventListener('click', function () { switchCompSubView(b.getAttribute('data-comp-sub')); });
                 });
-                document.getElementById('btn-comp-view-calendar').addEventListener('click', function () { switchCompSubView('calendar'); });
                 const btnCompCalPlan = document.getElementById('btn-comp-cal-open-planning');
                 if (btnCompCalPlan) btnCompCalPlan.addEventListener('click', function () { switchTab('planning'); });
                 document.getElementById('btn-comp-open-finances').addEventListener('click', function () { switchTab('health'); });
@@ -24861,9 +24816,13 @@
                         b.addEventListener('click', function () { state.albumsHorseId = h.id; state.activeAlbumCompFolder = ''; renderAlbums(); });
                         hSelWrap.appendChild(b);
                     });
-                    hSelWrap.classList.toggle('hidden', state.horses.length <= 1);
-
                     const sub = state.albumsSubView || 'gallery';
+                    hSelWrap.classList.toggle('hidden', state.horses.length <= 1 || sub === 'compare');
+                    const topActionsRoot = document.getElementById('albums-top-actions');
+                    if (topActionsRoot) {
+                        const insideAlb = Boolean(state.activeAlbumKey && state.activeAlbumKey !== 'all');
+                        topActionsRoot.classList.toggle('hidden', sub !== 'gallery' || insideAlb);
+                    }
                     const horseFiltered = allItems.filter(function (it) {
                         return state.albumsHorseId === 'all' || it.horseId === state.albumsHorseId;
                     });
